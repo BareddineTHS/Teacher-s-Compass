@@ -1,0 +1,41 @@
+/* Design 9 · "Sahara": desert sand and deep indigo, like the south of Morocco at dusk.
+   Soft dune gradients, rounded cards and a warm humanist font. Light in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600;700&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --paper: #F6EEE2; --surface: #FFFBF5; --ink: #1F1B3A; --muted: #5C566F; --line: #E6D8C2;
+  --teal: #2E2A7A; --saffron: #D9822B; --saffron-soft: #F6E2C8; --blue: #2E2A7A; --green: #4E7A3A; --plum: #7B3A73; --amber: #B8621B;
+  --band-teachers: #2E2A7A; --band-applicants: #3B356F; --band-crmef: #3E5A3A; --band-neutral: #3A3150; --band-communication: #5A2E58; --band-improvement: #8A4A1A;
+  --on-band: #FFF6EA; --on-band-muted: #E8D9C6; --star: #F2A541; --ok: #4E7A3A;
+  --font-display: "DM Serif Display", Georgia, serif; --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif; --radius: 20px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #F6EEE2; --surface: #FFFBF5; --ink: #1F1B3A; --muted: #5C566F; --line: #E6D8C2; --teal: #2E2A7A; --saffron-soft: #F6E2C8; --blue: #2E2A7A; --green: #4E7A3A; --plum: #7B3A73; --amber: #B8621B; --band-teachers: #2E2A7A; --band-applicants: #3B356F; --band-crmef: #3E5A3A; --band-neutral: #3A3150; --band-communication: #5A2E58; --band-improvement: #8A4A1A; --on-band: #FFF6EA; --on-band-muted: #E8D9C6; color-scheme: light; } }
+h1, h2, h3 { font-weight: 400; letter-spacing: 0; }
+.site-header { background: #1F1B3A; }
+.nav a[aria-current="page"] { background: var(--star); color: #1F1B3A; box-shadow: none; border-radius: 999px; }
+.nav a { border-radius: 999px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner { background: linear-gradient(180deg, #2E2A7A 0%, #5A3A7A 45%, #C8643A 85%, #F2A541 100%); padding-bottom: 5rem; position: relative; }
+.banner::after, .page-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 60px; background: var(--paper);
+  -webkit-mask: radial-gradient(120% 60px at 30% 100%, #000 98%, transparent) , radial-gradient(90% 50px at 85% 100%, #000 98%, transparent); mask: radial-gradient(120% 60px at 30% 100%, #000 98%, transparent), radial-gradient(90% 50px at 85% 100%, #000 98%, transparent); }
+.page-head { position: relative; padding-bottom: 4rem; }
+.banner-pattern { opacity: 0.08; }
+.btn { border-radius: 999px; }
+.btn-primary, .btn-light { background: var(--star); color: #1F1B3A; }
+.btn-ghost { border-color: #FFF6EA; }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  border: 1px solid var(--line); box-shadow: 0 14px 30px -24px rgba(46, 42, 122, .5); background: var(--surface);
+}
+.path { border-top: 0; border-bottom: 5px solid var(--saffron); }
+.path-applicants { border-bottom-color: var(--blue); } .path-crmef { border-bottom-color: var(--green); }
+.path-communication { border-bottom-color: var(--plum); } .path-improvement { border-bottom-color: var(--amber); }
+.path-list li { background: var(--saffron-soft); color: var(--ink); border-radius: 999px; }
+.chip { border-radius: 999px; background: var(--surface); }
+.chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.stage-switch button[aria-selected="true"] { background: var(--star); color: #1F1B3A; }
+.lib-folder::before { background: var(--saffron); }
+.btn-download { border-radius: 999px; border-color: var(--teal); color: var(--teal); }
+.btn-download:hover { background: var(--teal); color: #fff; }
+.book { border-radius: 6px 16px 16px 6px; }
+.site-footer { background: #1F1B3A; color: #E8D9C6; }
+.site-footer .muted, .footer-nav a { color: #C9BCD8; }

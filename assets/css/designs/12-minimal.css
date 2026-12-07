@@ -1,0 +1,52 @@
+/* Design 12 · "Minimal": calm and quiet, like a well-kept document. Almost black and white,
+   one small blue accent, no patterns, thin lines and plenty of space. Dark version included. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap");
+:root {
+  --paper: #FFFFFF; --surface: #FFFFFF; --ink: #191919; --muted: #6B6B6B; --line: #EAEAEA;
+  --teal: #2F6FEB; --saffron: #2F6FEB; --saffron-soft: #F2F5FD; --blue: #191919; --green: #191919; --plum: #191919; --amber: #191919;
+  --band-teachers: #FFFFFF; --band-applicants: #FFFFFF; --band-crmef: #FFFFFF; --band-neutral: #FFFFFF; --band-communication: #FFFFFF; --band-improvement: #FFFFFF;
+  --on-band: #191919; --on-band-muted: #6B6B6B; --star: #2F6FEB; --ok: #1F8A4C;
+  --font-display: "Inter", "Segoe UI", system-ui, sans-serif; --font-body: "Inter", "Segoe UI", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace; --radius: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #191919; --surface: #202020; --ink: #EDEDED; --muted: #9B9B9B; --line: #2F2F2F; --teal: #6F9BFF; --saffron: #6F9BFF; --saffron-soft: #232A3A;
+  --blue: #EDEDED; --green: #EDEDED; --plum: #EDEDED; --amber: #EDEDED; --band-teachers: #191919; --band-applicants: #191919; --band-crmef: #191919; --band-neutral: #191919; --band-communication: #191919; --band-improvement: #191919;
+  --on-band: #EDEDED; --on-band-muted: #9B9B9B; --star: #6F9BFF; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #191919; --surface: #202020; --ink: #EDEDED; --muted: #9B9B9B; --line: #2F2F2F; --teal: #6F9BFF; --saffron: #6F9BFF; --saffron-soft: #232A3A;
+  --blue: #EDEDED; --green: #EDEDED; --plum: #EDEDED; --amber: #EDEDED; --band-teachers: #191919; --band-applicants: #191919; --band-crmef: #191919; --band-neutral: #191919; --band-communication: #191919; --band-improvement: #191919;
+  --on-band: #EDEDED; --on-band-muted: #9B9B9B; --star: #6F9BFF; color-scheme: dark; }
+body { font-size: 1rem; line-height: 1.7; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.02em; }
+.site-header { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); }
+.brand-mark { color: var(--ink); }
+.nav a { color: var(--muted); font-weight: 500; }
+.nav a:hover { color: var(--ink); background: var(--saffron-soft); }
+.nav a[aria-current="page"] { color: var(--ink); background: var(--saffron-soft); box-shadow: none; border-radius: 6px; }
+.nav .nav-contact { border-color: var(--line); }
+.menu-btn { color: var(--ink); border-color: var(--line); }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner, .page-head { background: var(--paper) !important; border-bottom: 1px solid var(--line); }
+.banner-pattern, .page-head .banner-pattern { display: none; }
+.banner-logo { color: var(--ink); opacity: .9; transform: scale(.8); }
+.banner h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.4rem); }
+.eyebrow { color: var(--muted); letter-spacing: .08em; }
+.btn { border-radius: 6px; font-weight: 500; }
+.btn-primary, .btn-light { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); }
+.btn-ghost { color: var(--ink); border: 1px solid var(--line); }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  background: var(--surface); border: 1px solid var(--line); box-shadow: none;
+}
+.path { border-top: 1px solid var(--line); }
+.path:hover, .lib-folder:hover { border-color: var(--muted); }
+.path-list li { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.chip { background: transparent; border-color: var(--line); color: var(--ink); font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.stage-switch { background: var(--saffron-soft); border-color: var(--line); }
+.stage-switch button { color: var(--muted); }
+.stage-switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.lib-folder::before { background: var(--muted); }
+.btn-download { border-color: var(--line); color: var(--teal); }
+.btn-download:hover { background: var(--teal); color: #fff; border-color: var(--teal); }
+.site-footer { background: var(--paper); color: var(--ink); border-top: 1px solid var(--line); }
+.site-footer .muted, .footer-nav a { color: var(--muted); }

@@ -1,0 +1,76 @@
+/* Design 1 · "Clearer": the current Teacher's Compass look, tuned for reading and finding things.
+   Bigger text, stronger contrast, the menu always visible, shorter page banners,
+   a filter bar that stays on screen, and larger buttons and file rows. */
+:root { --muted: #3E5458; --line: #C9D6D4; --step-0: 1.0625rem; --step--1: 0.94rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --muted: #B2C4C6; --line: #2E4447; } }
+:root[data-theme="dark"] { --muted: #B2C4C6; --line: #2E4447; }
+body { line-height: 1.7; }
+
+/* Menu: always visible. On smaller screens it becomes one scrollable row under the logo. */
+@media (max-width: 1100px) {
+  .menu-btn { display: none !important; }
+  .header-row { padding-bottom: 0; }
+  .nav, .nav.open {
+    display: flex !important; flex-direction: row; flex-wrap: nowrap; width: 100%; overflow-x: auto; padding-bottom: 0.5rem;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 0.15rem;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { white-space: nowrap; flex: none; }
+  .nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--star); }
+}
+.nav a { font-size: 1rem; padding: 0.55rem 0.8rem; }
+.nav a[aria-current="page"] { background: color-mix(in srgb, var(--on-band) 12%, transparent); border-radius: 6px 6px 0 0; }
+
+/* Shorter page banners, so the content starts higher up */
+.page-head { padding-block: clamp(1.6rem, 3.5vw, 2.4rem); }
+.page-head .lede { font-size: 1.08rem; margin-top: 0.5rem; }
+.page-head .cta-row { margin-top: 1rem; }
+.banner-inner { padding-block: clamp(2.4rem, 5vw, 4rem); }
+
+/* Headings and sections breathe a little more */
+.section { gap: 1.5rem; }
+.section-title { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.85rem); }
+
+/* Filters stay on screen while you scroll the Teachers library */
+.filters {
+  position: sticky; top: 64px; z-index: 20; padding: 0.75rem; margin-inline: -0.75rem;
+  background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius);
+}
+@media (max-width: 1100px) { .filters { top: 110px; } }
+@media (max-width: 720px) { .filters { position: static; margin-inline: 0; padding: 0; background: none; border: 0; backdrop-filter: none; } }
+.field > span { color: var(--ink); font-size: 0.95rem; }
+input, select, textarea { padding: 0.8rem 0.9rem; border-width: 1.5px; }
+
+/* Bigger chips with a clear "selected" state */
+.chip { padding: 0.65rem 1rem; font-size: 0.95rem; border-width: 1.5px; }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 25%, transparent); }
+.chip[aria-pressed="true"]::before { content: "\2713  "; }
+.result-count { font-size: 1rem; font-weight: 700; color: var(--ink); }
+
+/* Folder breadcrumbs as a clear bar with a way back */
+.lib-crumbs { padding: 0.6rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 0.98rem; }
+.lib-crumbs button:first-child::before { content: "\2190  "; text-decoration: none; display: inline-block; }
+
+/* Folders and files: larger, easier to tap, with a filled Download button */
+.lib-folders { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0.75rem; }
+.lib-folder { padding: 1rem 1rem 1rem 2.9rem; border-width: 1.5px; }
+.lib-folder::before { top: 1.2rem; left: 1rem; }
+.lib-folder b { font-size: 1.05rem; }
+.lib-folder:hover { background: color-mix(in srgb, var(--teal) 6%, var(--surface)); }
+.lib-file { padding: 0.8rem 1rem; gap: 0.9rem; }
+.lib-file:hover { background: color-mix(in srgb, var(--teal) 5%, var(--surface)); }
+.lib-name b { font-size: 1.02rem; font-weight: 700; }
+.lib-name .muted { font-size: 0.88rem; }
+.btn-download { background: var(--teal); color: #fff; border-color: var(--teal); padding: 0.6rem 0.95rem; font-size: 0.95rem; }
+.btn-download:hover { filter: brightness(1.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-download { color: #0B1719; } }
+:root[data-theme="dark"] .btn-download { color: #0B1719; }
+.ext { font-size: 0.75rem; padding: 0.35rem 0.45rem; }
+
+/* Book tiles and versions a bit larger */
+.version { padding: 1rem; }
+.version b { font-size: 1.05rem; }
+.version .muted { font-size: 0.88rem; }
+.material h3 { font-size: 1.08rem; }
+.path p, .resource p { color: var(--ink); opacity: 0.82; }

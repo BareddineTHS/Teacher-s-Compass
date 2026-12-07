@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teacher's Compass</title>
+<meta name="description" content="Free English teaching materials for Moroccan high schools: lesson plans, worksheets, exit tickets, warm-ups, review games, assessments and remedial work.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/designs/15-library.css">
+</head>
+<body>
+<!--SITE-START-->
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Shared SVG symbols: logo and the zellige star -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 64 64">
+      <!-- Compass rose: red north point, green star at the centre -->
+      <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="32" cy="32" r="24.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+      <polygon points="45.44,18.56 36.0,32.0 45.44,45.44 32.0,36.0 18.56,45.44 28.0,32.0 18.56,18.56 32.0,28.0" fill="#E2B04A"/>
+      <polygon points="32.0,5.0 28.46,28.46 32,32" fill="#C1272D"/>
+      <polygon points="32.0,5.0 35.54,28.46 32,32" fill="#8E1B20"/>
+      <polygon points="59.0,32.0 35.54,28.46 32,32" fill="currentColor"/>
+      <polygon points="59.0,32.0 35.54,35.54 32,32" fill="currentColor" opacity=".55"/>
+      <polygon points="32.0,59.0 35.54,35.54 32,32" fill="currentColor"/>
+      <polygon points="32.0,59.0 28.46,35.54 32,32" fill="currentColor" opacity=".55"/>
+      <polygon points="5.0,32.0 28.46,35.54 32,32" fill="currentColor"/>
+      <polygon points="5.0,32.0 28.46,28.46 32,32" fill="currentColor" opacity=".55"/>
+      <circle cx="32" cy="32" r="5.2" fill="#F4F7F6"/>
+      <polygon points="32.0,28.0 32.94,30.71 35.8,30.76 33.52,32.49 34.35,35.24 32.0,33.6 29.65,35.24 30.48,32.49 28.2,30.76 31.06,30.71" fill="#0A7A45"/>
+    </symbol>
+    <pattern id="zellige" width="60" height="60" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="18" y="18" width="24" height="24"/>
+        <rect x="18" y="18" width="24" height="24" transform="rotate(45 30 30)"/>
+        <path d="M0 0 L13 13 M60 0 L47 13 M0 60 L13 47 M60 60 L47 47"/>
+        <path d="M30 0 v6 M30 54 v6 M0 30 h6 M54 30 h6"/>
+      </g>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#home" aria-label="Teacher's Compass home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="brand-name">Teacher's <b>Compass</b></span>
+    </a>
+    <button class="search-btn" id="searchBtn" type="button" aria-haspopup="dialog" aria-label="Search all materials">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="search-btn-text">Search</span><kbd>/</kbd>
+    </button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" class="nav" aria-label="Main">
+      <a href="#teachers" data-nav="teachers">Teachers</a>
+      <a href="#applicants" data-nav="applicants">Applicants</a>
+      <a href="#crmef" data-nav="crmef">CRMEF</a>
+      <a href="#communication" data-nav="communication">Communication</a>
+      <a href="#improvement" data-nav="improvement">Improvement</a>
+      <a href="#forum" data-nav="forum">Forum</a>
+      <a href="#howto" data-nav="howto">How-To</a>
+      <a href="#contact" data-nav="contact" class="nav-contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<nav class="crumbbar" id="crumbbar" aria-label="You are here" hidden><div class="wrap" id="crumbs"></div></nav>
+
+<div class="search-dialog" id="searchDialog" role="dialog" aria-modal="true" aria-label="Search all materials" hidden>
+  <div class="search-box">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="gSearch" type="search" placeholder="Search every library: a unit, a lesson, a grammar point..." autocomplete="off">
+      <button type="button" class="search-close" id="searchClose">Close</button>
+    </div>
+    <div class="search-filters">
+      <div class="search-scopes" id="gScopes" role="group" aria-label="Where to search"></div>
+      <div class="search-scopes" id="gTypes" role="group" aria-label="Kind of file"></div>
+    </div>
+    <div class="search-results" id="gResults" aria-live="polite"></div>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============================ HOME ============================ -->
+  <section class="page" data-page="home">
+    <div class="banner">
+      <svg class="banner-pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zellige)"/></svg>
+      <div class="wrap banner-inner">
+        <div class="banner-text">
+          <p class="eyebrow">English for Moroccan middle and high schools</p>
+          <h1>Find your way through the English curriculum.</h1>
+          <p class="lede">Lesson plans, worksheets, warm-ups, exit tickets, review games, tests and annual plannings for middle school and high school. Free to download, free to adapt.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#teachers">Browse the teachers' library</a>
+            <button class="btn btn-ghost" type="button" data-open-search>Search every file</button>
+          </div>
+        </div>
+        <svg class="banner-logo" aria-hidden="true"><use href="#logo"/></svg>
+      </div>
+    </div>
+
+    <div class="wrap section">
+      <h2 class="section-title">Choose your path</h2>
+      <div class="paths">
+        <a class="path path-main" href="#teachers">
+          <span class="path-tag">For teachers</span>
+          <h3>Teachers</h3>
+          <p>The full library for middle school and high school, organised by level, textbook and type of material. Everything is editable, so you can make it fit your class.</p>
+          <ul class="path-list" id="homeTypes"></ul>
+          <span class="path-go">Open the library</span>
+        </a>
+        <a class="path path-applicants" href="#applicants">
+          <span class="path-tag">Preparing for the exam</span>
+          <h3>Teaching Applicants</h3>
+          <p>Written exam and interview preparation, teaching approaches, model lessons and an oral test simulation on video.</p>
+          <span class="path-go">Start preparing</span>
+        </a>
+        <a class="path path-crmef" href="#crmef">
+          <span class="path-tag">In training</span>
+          <h3>CRMEF Trainees</h3>
+          <p>Practicum guides, observation grids, planning templates, portfolio help and action research.</p>
+          <span class="path-go">Open trainee resources</span>
+        </a>
+        <a class="path path-communication" href="#communication">
+          <span class="path-tag">General English</span>
+          <h3>English Communication</h3>
+          <p>Materials for one-to-one sessions, private schools and language centres.</p>
+          <span class="path-go">Open communication materials</span>
+        </a>
+        <a class="path path-improvement" href="#improvement">
+          <span class="path-tag">For everyone</span>
+          <h3>English Improvement</h3>
+          <p>Books to read, articles, and books for learning grammar and vocabulary.</p>
+          <span class="path-go">Start improving</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <h2 class="section-title">Recently added</h2>
+        <a class="link-arrow" href="#teachers">See all materials</a>
+      </div>
+      <div class="material-list" id="homeRecent"></div>
+    </div>
+
+    <div class="wrap section shelf-section">
+      <h2 class="section-title">Textbooks covered</h2>
+      <div class="shelf" id="homeShelf"></div>
+    </div>
+  </section>
+
+  <!-- ============================ TEACHERS ============================ -->
+  <section class="page" data-page="teachers" hidden>
+    <div class="page-head head-teachers">
+      <div class="wrap">
+        <p class="eyebrow">Main library</p>
+        <h1>Teachers</h1>
+        <p class="lede">Choose your school, pick a textbook, then open a unit. Every file downloads in one click.</p>
+        <p class="step-label"><span class="step-no">1</span> Choose your school</p>
+        <div class="stage-switch" id="stageSwitch" role="tablist" aria-label="School stage"></div>
+        <div class="cta-row">
+          <a class="btn btn-light" data-drive="teachers" data-stage-only="High School" href="#">High School Program</a>
+          <a class="btn btn-light" data-drive="teachersMiddle" data-stage-only="Middle School" href="#" hidden>Middle School Program</a>
+          <a class="btn btn-ghost" data-drive="teachersCollection" href="#">Original Collection Drive</a>
+        </div>
+        <p class="drive-note">Prefer Google Drive? Open the whole Drive with the link above, or keep browsing here. Both have the same files.</p>
+      </div>
+    </div>
+    <div class="wrap section">
+      <div class="realms" id="realms" role="tablist" aria-label="Realms">
+        <button type="button" class="realm realm-textbook" role="tab" id="tabTextbook" data-realm="textbook" aria-selected="true" aria-controls="realmTextbook">
+          <small>Realm</small><b>The Textbook Realm</b>
+          <span>Lesson plans, worksheets, warm-up and exit ticket PPTs, all built on each textbook and its themes.</span>
+          <em class="realm-count" data-count="textbook"></em>
+        </button>
+        <button type="button" class="realm realm-ppt" role="tab" id="tabPpt" data-realm="ppt" aria-selected="false" aria-controls="realmPpt">
+          <small>Realm</small><b>The PPT Realm</b>
+          <span>One-hour lesson PPTs, each with its own lesson plan.</span>
+          <em class="realm-count" data-count="ppt">Coming soon</em>
+        </button>
+      </div>
+      <div class="realm-panel" id="realmPpt" role="tabpanel" aria-labelledby="tabPpt" hidden>
+        <div data-stage-only="High School">
+          <div id="pptReady" hidden>
+            <p class="eyebrow">High School</p>
+            <h2 class="section-title">The PPT Realm</h2>
+            <p>One full-hour PowerPoint for each lesson, with its own lesson plan. Listening lessons have the audio inside the PowerPoint.</p>
+            <div class="cta-row"><a class="btn btn-light" data-drive="ppt" href="#">PPT Realm Drive</a></div>
+            <div class="lib-tools">
+              <label class="field field-search"><span>Search</span><input id="pptSearch" type="search" placeholder="Book, unit, lesson..."></label>
+              <div class="chips" id="pptChips" role="group" aria-label="Level"></div>
+            </div>
+            <p class="result-count" id="pptCount" aria-live="polite"></p>
+            <div class="resource-grid" id="pptList"></div>
+          </div>
+          <div class="realm-soon" id="pptSoonHigh">
+            <p class="eyebrow">Coming soon</p>
+            <h2 class="section-title">The PPT Realm</h2>
+            <p>A new Drive is on its way. Every lesson will be one full-hour PowerPoint with its lesson plan.</p>
+            <p class="muted">Until then, everything is in the Textbook Realm.</p>
+          </div>
+        </div>
+        <div class="realm-soon" data-stage-only="Middle School" hidden>
+          <p class="eyebrow">Coming soon</p>
+          <h2 class="section-title">The PPT Realm</h2>
+          <p>The middle school PPT Realm is on its way: one full-hour PowerPoint for each lesson, with its lesson plan.</p>
+          <p class="muted">Until then, everything is in the Textbook Realm.</p>
+        </div>
+      </div>
+      <div class="realm-panel" id="realmTextbook" role="tabpanel" aria-labelledby="tabTextbook">
+      <aside class="pic-note" id="warmupPictures">
+        <b>About the pictures in the warm-up PPTs</b>
+        <p>Some pictures are chosen for the lesson. Others are placeholders, so swap them for your own: in PowerPoint, right-click the picture, then <b>Change Picture</b>.</p>
+      </aside>
+      <div class="shelf-row">
+        <h2 class="section-title"><span class="step-no">2</span> Pick a textbook</h2>
+        <div class="shelf shelf-scroll" id="teacherShelf" role="group" aria-label="Textbooks"></div>
+      </div>
+      <div class="book-panel" id="bookPanel" hidden></div>
+      <div class="units" id="bookUnits" hidden></div>
+      <div class="quick-folders" id="quickFolders"></div>
+      <h2 class="section-title browse-title" id="browseTitle">Browse and search every file</h2>
+      <div class="filters" role="search">
+        <label class="field field-search">
+          <span>Search</span>
+          <input id="fSearch" type="search" placeholder="Unit, lesson, grammar point, topic...">
+        </label>
+        <label class="field">
+          <span>Level</span>
+          <select id="fLevel"><option value="">All levels</option></select>
+        </label>
+        <label class="field">
+          <span>Textbook</span>
+          <select id="fBook"><option value="">All textbooks</option></select>
+        </label>
+      </div>
+      <div class="chips" id="fTypes" role="group" aria-label="Type of material"></div>
+      <p class="result-count" id="fCount" aria-live="polite"></p>
+      <div class="material-list" id="materialList"></div>
+      </div>
+      <div class="comments-block" data-comments="teachers"></div>
+    </div>
+  </section>
+
+  <!-- ============================ APPLICANTS ============================ -->
+  <section class="page" data-page="applicants" hidden>
+    <div class="page-head head-applicants">
+      <div class="wrap">
+        <p class="eyebrow">Teaching Well</p>
+        <h1>Teaching Applicants</h1>
+        <p class="lede">Everything you need to prepare for the recruitment exam and the interview, in one place.</p>
+        <div class="cta-row"><a class="btn btn-light" data-drive="applicants" href="#">Teaching Well Drive</a></div>
+        <p class="drive-note">Prefer Google Drive? Open the whole Drive with the link above, or keep browsing here. Both have the same files.</p>
+      </div>
+    </div>
+    <div class="wrap section">
+      <div class="video-block">
+        <div class="video-frame" id="videoFrame"></div>
+        <div class="video-text">
+          <p class="eyebrow">Video</p>
+          <h2 id="videoTitle"></h2>
+          <p id="videoNote"></p>
+          <ul class="video-tips" id="videoTips"></ul>
+          <div class="video-links">
+            <a class="link-arrow" id="videoLink" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a>
+            <a class="btn-small" id="voiceNotesLink" href="#" target="_blank" rel="noopener">Oral test voice notes</a>
+          </div>
+        </div>
+      </div>
+      <h2 class="section-title">Resources</h2>
+      <div class="lib-tools">
+        <label class="field field-search"><span>Search</span><input id="applicantsSearch" type="search" placeholder="Title, year, topic..."></label>
+        <div class="chips" id="applicantsChips" role="group" aria-label="Category"></div>
+      </div>
+      <p class="result-count" id="applicantsCount" aria-live="polite"></p>
+      <div class="resource-grid" id="applicantsList"></div>
+      <div class="cross-links">
+        <h2 class="section-title">Also useful from the teachers' library</h2>
+        <div class="chips">
+          <a class="chip" href="#teachers" data-goto-type="Lesson plan">Lesson plans</a>
+          <a class="chip" href="#teachers" data-goto-type="Annual planning">Annual plannings</a>
+          <a class="chip" href="#teachers" data-goto-type="Test &amp; quiz">Tests &amp; quizzes</a>
+          <a class="chip" href="#teachers" data-goto-type="Warm-up">Warm-ups</a>
+          <a class="chip" href="#teachers" data-goto-type="Remedial worksheet">Remedial worksheets</a>
+        </div>
+      </div>
+      <div class="comments-block" data-comments="applicants"></div>
+    </div>
+  </section>
+
+  <!-- ============================ CRMEF ============================ -->
+  <section class="page" data-page="crmef" hidden>
+    <div class="page-head head-crmef">
+      <div class="wrap">
+        <p class="eyebrow">Regional training centres</p>
+        <h1>CRMEF Trainees</h1>
+        <p class="lede">Support for the training year: school visits, planning, your portfolio and your research project.</p>
+        <div class="cta-row"><a class="btn btn-light" data-drive="crmef" href="#">CRMEF Drive</a></div>
+        <p class="drive-note">Prefer Google Drive? Open the whole Drive with the link above, or keep browsing here. Both have the same files.</p>
+      </div>
+    </div>
+    <div class="wrap section">
+      <div class="lib-tools">
+        <label class="field field-search"><span>Search</span><input id="crmefSearch" type="search" placeholder="Title, year, topic..."></label>
+        <div class="chips" id="crmefChips" role="group" aria-label="Category"></div>
+      </div>
+      <p class="result-count" id="crmefCount" aria-live="polite"></p>
+      <div class="resource-grid" id="crmefList"></div>
+      <div class="cross-links">
+        <h2 class="section-title">Also useful from the teachers' library</h2>
+        <div class="chips">
+          <a class="chip" href="#teachers" data-goto-type="Lesson plan">Lesson plans</a>
+          <a class="chip" href="#teachers" data-goto-type="Annual planning">Annual plannings</a>
+          <a class="chip" href="#teachers" data-goto-type="Test &amp; quiz">Tests &amp; quizzes</a>
+          <a class="chip" href="#teachers" data-goto-type="Warm-up">Warm-ups</a>
+          <a class="chip" href="#teachers" data-goto-type="Remedial worksheet">Remedial worksheets</a>
+        </div>
+      </div>
+      <div class="comments-block" data-comments="crmef"></div>
+    </div>
+  </section>
+
+  <!-- ============================ ENGLISH COMMUNICATION ============================ -->
+  <section class="page" data-page="communication" hidden>
+    <div class="page-head head-communication">
+      <div class="wrap">
+        <p class="eyebrow">General English</p>
+        <h1>English Communication</h1>
+        <p class="lede">Ready-to-use materials for one-to-one sessions, private schools and language centres: speaking, games, role-plays and more.</p>
+        <div class="cta-row">
+          <a class="btn btn-light" data-drive="communication" href="#">English Communication Drive</a>
+        </div>
+        <p class="drive-note">Prefer Google Drive? Open the whole Drive with the link above, or keep browsing here. Both have the same files.</p>
+      </div>
+    </div>
+    <div class="wrap section">
+      <div class="lib-tools">
+        <label class="field field-search"><span>Search</span><input id="communicationSearch" type="search" placeholder="Title, year, topic..."></label>
+        <div class="chips" id="communicationChips" role="group" aria-label="Category"></div>
+      </div>
+      <p class="result-count" id="communicationCount" aria-live="polite"></p>
+      <div class="resource-grid" id="communicationList"></div>
+      <div class="comments-block" data-comments="communication"></div>
+    </div>
+  </section>
+
+  <!-- ============================ ENGLISH IMPROVEMENT ============================ -->
+  <section class="page" data-page="improvement" hidden>
+    <div class="page-head head-improvement">
+      <div class="wrap">
+        <p class="eyebrow">Keep learning</p>
+        <h1>English Improvement</h1>
+        <p class="lede">Books to read, articles, and the best books for learning grammar and vocabulary on your own.</p>
+        <div class="cta-row"><a class="btn btn-light" data-drive="improvement" href="#">English Improvement Drive</a></div>
+        <p class="drive-note">Prefer Google Drive? Open the whole Drive with the link above, or keep browsing here. Both have the same files.</p>
+      </div>
+    </div>
+    <div class="wrap section">
+      <div class="lib-tools">
+        <label class="field field-search"><span>Search</span><input id="improvementSearch" type="search" placeholder="Title, year, topic..."></label>
+        <div class="chips" id="improvementChips" role="group" aria-label="Category"></div>
+      </div>
+      <p class="result-count" id="improvementCount" aria-live="polite"></p>
+      <div class="resource-grid" id="improvementList"></div>
+      <div class="comments-block" data-comments="improvement"></div>
+    </div>
+  </section>
+
+  <!-- ============================ FORUM ============================ -->
+  <section class="page" data-page="forum" hidden>
+    <div class="page-head head-forum">
+      <div class="wrap">
+        <p class="eyebrow">Teachers sharing with teachers</p>
+        <h1>Forum</h1>
+        <p class="lede">Share your own materials with colleagues. Every post is reviewed before it appears here.</p>
+      </div>
+    </div>
+    <div class="wrap section forum-layout">
+      <div class="forum-posts">
+        <h2 class="section-title">Shared by teachers</h2>
+        <div id="forumList" class="forum-list"></div>
+      </div>
+      <aside class="panel">
+        <h2 class="panel-title">Share a resource</h2>
+        <p class="muted">Upload your lesson, worksheet or game. It appears on the forum once it has been reviewed.</p>
+        <form id="forumForm" class="form" novalidate>
+          <label class="field"><span>Title</span><input id="ffTitle" name="title" required></label>
+          <label class="field"><span>Section</span><select id="ffSection" name="section"></select></label>
+          <div class="field-row">
+            <label class="field"><span>Level</span><select id="ffLevel" name="level"></select></label>
+            <label class="field"><span>Kind of material</span><select id="ffType" name="type"></select></label>
+          </div>
+          <label class="field" id="ffOtherWrap" hidden><span>What kind of file is it?</span><input id="ffOther" name="typeOther" placeholder="e.g. Poster, project guide, song lyrics"></label>
+          <div class="field">
+            <span>Files</span>
+            <label class="dropzone" id="dropzone" for="ffFiles">
+              <input class="sr-only" id="ffFiles" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.txt,.jpg,.jpeg,.png,.mp3,.m4a,.wav,.zip">
+              <svg class="dz-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V12m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 30v6a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <span class="dz-title"><b>Drop your files here</b> or <u>browse</u></span>
+              <span class="dz-hint">PDF, Word, PowerPoint, images or audio. Up to 10 MB in total. Bigger? Share a Google Drive link.</span>
+            </label>
+            <ul class="file-list" id="fileList" aria-live="polite"></ul>
+          </div>
+          <label class="field"><span>Google Drive link (optional)</span><input id="ffLink" name="link" type="url" placeholder="https://drive.google.com/..."></label>
+          <label class="field"><span>A short note (optional)</span><textarea id="ffNote" name="note" rows="3" placeholder="What it is, which unit or lesson, how you use it"></textarea></label>
+          <label class="field"><span>Show my post as (optional)</span><input id="ffFrom" name="from" placeholder="e.g. A teacher in Meknes"></label>
+          <label class="field"><span>Your email (optional, never shown)</span><input id="ffEmail" name="email" type="email" placeholder="So we can reply to you"></label>
+          <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-primary" type="submit">Send for review</button>
+          <p class="form-msg" id="forumMsg" role="status"></p>
+        </form>
+      </aside>
+    </div>
+    <div class="wrap"><div class="comments-block" data-comments="forum"></div></div>
+  </section>
+
+  <!-- ============================ HOW-TO ============================ -->
+  <section class="page" data-page="howto" hidden>
+    <div class="page-head head-howto">
+      <div class="wrap">
+        <p class="eyebrow">Short guides</p>
+        <h1>How-To</h1>
+        <p class="lede">Five quick guides to find, open and adapt the materials.</p>
+      </div>
+    </div>
+    <div class="wrap section howto-layout">
+      <nav class="toc" id="howtoToc" aria-label="On this page"></nav>
+      <div class="howto-grid">
+      <article class="guide" id="find-materials">
+        <h2>Finding your materials</h2>
+        <p>Everything for teachers is on the <a href="#teachers">Teachers</a> page. Every file downloads in one click.</p>
+        <ol>
+          <li>Choose <b>High School</b> or <b>Middle School</b>.</li>
+          <li>Stay in <b>The Textbook Realm</b> and pick your textbook.</li>
+          <li>The book panel gives you the Student's Book, Teacher's Book, workbook, audio and annual planning.</li>
+          <li>Open a unit to see every lesson in it, with its lesson plan, PPTs and audio ready to download.</li>
+          <li>Looking for something specific? Press <b>Search</b> at the top (or the <b>/</b> key) to search every library at once.</li>
+        </ol>
+      </article>
+      <article class="guide" id="realms">
+        <h2>The two realms</h2>
+        <p><b>The Textbook Realm</b> follows each textbook and its themes. Lessons come with a lesson plan, a warm-up PPT and an exit ticket PPT, plus worksheets, audio and unit reviews.</p>
+        <p><b>The PPT Realm</b> has one full-hour PowerPoint for each lesson, with its own lesson plan. High school is ready; middle school is coming soon.</p>
+      </article>
+      <article class="guide" id="navigating-drive">
+        <h2>How the folders are organised</h2>
+        <p>Each textbook has its own folder, with one folder per unit and a few numbered folders for what the whole book shares.</p>
+        <div class="path-crumb" aria-label="Example folder path">
+          <span>Spotlight 1</span><span>Unit 1</span><span>Lesson 1</span><span>PPTs</span>
+        </div>
+        <ol>
+          <li><b>Middle School:</b> each lesson folder holds <b>Lesson Plan</b>, <b>PPTs</b> and, where needed, <b>Audio</b>. Folders starting with <b>00</b> hold the book's audio, flashcards, video links and the compilation of all lesson plans.</li>
+          <li><b>High School:</b> books sit under their level (Common Core, 1BAC, 2BAC). Numbered folders hold the audio, the textbooks, the warm-up PPTs, the exit ticket PPTs and assessment.</li>
+          <li>The <b>Drive</b> buttons at the top of the Teachers page open the same folders in Google Drive.</li>
+        </ol>
+      </article>
+      <article class="guide" id="hyperlinks">
+        <h2>How the hyperlinks work</h2>
+        <p>The lesson plan compilations have a clickable contents page and links to every warm-up, exit ticket and review game.</p>
+        <ol>
+          <li>Click a lesson in the contents page to jump to it.</li>
+          <li>Click a PPT link to open that file in Google Drive in your browser. This works even when you downloaded the compilation on its own.</li>
+          <li>In Word, hold <b>Ctrl</b> while clicking a link.</li>
+          <li>To present, download the PPT from Drive, or open it in Google Slides.</li>
+        </ol>
+      </article>
+      <article class="guide" id="make-it-your-own">
+        <h2>Make it your own</h2>
+        <p>Every file is editable. Change the names, the examples, the timings and the level so it fits your learners.</p>
+        <ol>
+          <li>Download the file from the site. Word and PowerPoint files open ready to edit.</li>
+          <li>Working in Google Drive instead? Click <b>File</b>, then <b>Make a copy</b> to get your own copy.</li>
+          <li>Warm-up PPTs: some pictures are chosen for the lesson and some are placeholders. To use your own, right-click a picture in PowerPoint and choose <b>Change Picture</b>.</li>
+          <li>To keep only one lesson from a compilation, copy its pages into a new document, or print just those pages with <b>Ctrl + P</b>, <b>Save as PDF</b> and a custom page range.</li>
+        </ol>
+      </article>
+      </div>
+    </div>
+    <div class="wrap"><div class="comments-block" data-comments="howto"></div></div>
+  </section>
+
+  <!-- ============================ CONTACT ============================ -->
+  <section class="page" data-page="contact" hidden>
+    <div class="page-head head-contact">
+      <div class="wrap">
+        <p class="eyebrow">Get in touch</p>
+        <h1>Contact</h1>
+        <p class="lede">Questions, suggestions, or a broken link? Send a message.</p>
+      </div>
+    </div>
+    <div class="wrap section contact-layout">
+      <form id="contactForm" class="form panel" novalidate>
+        <div class="field-row">
+          <label class="field"><span>Your name (optional)</span><input id="cName" name="name"></label>
+          <label class="field"><span>Your email</span><input id="cEmail" name="email" type="email" required></label>
+        </div>
+        <label class="field"><span>I am a</span>
+          <select id="cRole" name="role">
+            <option>Teacher</option><option>Teaching applicant</option><option>CRMEF trainee</option><option>Other</option>
+          </select>
+        </label>
+        <label class="field"><span>Message</span><textarea id="cMsg" name="message" rows="5" required></textarea></label>
+        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-primary" type="submit">Send message</button>
+        <p class="form-msg" id="contactMsg" role="status"></p>
+      </form>
+      <div class="contact-side">
+        <a class="social social-wa" id="waLink" href="#" target="_blank" rel="noopener">
+          <svg class="social-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a12 12 0 0 0-10.4 18L4 28l6.2-1.6A12 12 0 1 0 16 4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11.5 10.5c.4-.9 1.4-.9 1.7-.2l1 2.3c.2.4 0 .8-.3 1.1l-.7.7c.8 1.7 2.1 3 3.8 3.8l.7-.7c.3-.3.7-.5 1.1-.3l2.3 1c.7.3.7 1.3-.2 1.7-1 .6-2.4.8-3.6.3-3-1.2-5.4-3.6-6.6-6.6-.5-1.2-.3-2.6.8-3.1Z" fill="currentColor"/></svg>
+          <span class="social-text"><b>WhatsApp</b><span id="waText"></span></span>
+          <span class="social-go" aria-hidden="true">&#8599;</span>
+        </a>
+        <a class="social social-ig" id="igLink" href="#" target="_blank" rel="noopener">
+          <svg class="social-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="22.3" cy="9.7" r="1.4" fill="currentColor"/></svg>
+          <span class="social-text"><b>Instagram</b><span id="igText"></span></span>
+          <span class="social-go" aria-hidden="true">&#8599;</span>
+        </a>
+        <div class="social social-mail">
+          <svg class="social-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m5 9 11 8 11-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <span class="social-text"><b>Email</b><span id="contactEmail"></span></span>
+          <button class="btn-small" id="copyEmail" type="button">Copy</button>
+        </div>
+        <p class="muted contact-note">Replies usually come within a few days. For a broken link, please include the name of the file.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div class="footer-brand">
+      <svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>
+      <div>
+        <p class="footer-name">Teacher's Compass</p>
+        <p class="muted">Free English materials for Moroccan middle and high school classrooms.</p>
+      </div>
+    </div>
+    <div class="footer-map">
+      <nav aria-label="Libraries"><h2>Libraries</h2>
+        <a href="#teachers">Teachers</a><a href="#applicants">Teaching Applicants</a><a href="#crmef">CRMEF Trainees</a>
+        <a href="#communication">English Communication</a><a href="#improvement">English Improvement</a></nav>
+      <nav aria-label="Help"><h2>Help</h2>
+        <a href="#howto">How-To guides</a><a href="#forum">Forum</a></nav>
+      <nav aria-label="Contact"><h2>Contact</h2>
+        <a href="#contact">Send a message</a><a id="footIg" href="#" target="_blank" rel="noopener">Instagram</a><a id="footWa" href="#" target="_blank" rel="noopener">WhatsApp</a></nav>
+    </div>
+  </div>
+  <p class="wrap footer-legal">&copy; 2026 Teacher's Compass. All rights reserved.</p>
+</footer>
+<!--SITE-END-->
+
+<div class="player-bar" id="playerBar" role="region" aria-label="Audio player" hidden>
+  <div class="player-inner">
+    <b id="playerTitle">Audio</b>
+    <audio id="playerAudio" controls preload="auto"></audio>
+    <label class="player-speed"><span>Speed</span>
+      <select id="playerSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </label>
+    <span class="player-actions">
+      <a class="btn-small btn-download" id="playerDl" href="#" download rel="noopener">Download</a>
+      <button type="button" class="btn-small" id="playerClose" aria-label="Close player">Close</button>
+    </span>
+    <p class="player-msg" id="playerMsg" hidden>This track can't play here. <a id="playerTab" href="#" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+  </div>
+</div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+  <div class="viewer-box">
+    <div class="viewer-bar">
+      <b id="viewerTitle">File</b>
+      <span class="viewer-actions">
+        <a class="btn-small" id="viewerTab" href="#" target="_blank" rel="noopener">Open in new tab</a>
+        <a class="btn-small btn-download" id="viewerDl" href="#" download rel="noopener">Download</a>
+        <button type="button" class="btn-small" id="viewerClose" aria-label="Close viewer">Close</button>
+      </span>
+    </div>
+    <iframe id="viewerFrame" title="File preview" src="about:blank" allow="autoplay; fullscreen" loading="lazy"></iframe>
+  </div>
+</div>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/drive-data.js"></script>
+<script src="assets/js/crmef-data.js"></script>
+<script src="assets/js/improvement-data.js"></script>
+<script src="assets/js/communication-data.js"></script>
+<script src="assets/js/middle-data.js"></script>
+<script src="assets/js/applicants-data.js"></script>
+<script src="assets/js/ppt-data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

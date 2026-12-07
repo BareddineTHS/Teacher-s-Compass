@@ -1,0 +1,39 @@
+/* Design 18 · "Sunset": warm modern gradients. Coral to violet banners, soft cream background, rounded cards and a friendly geometric font. Light in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] { --paper: #FFF7F2; --surface: #FFFFFF; --ink: #2A1636; --muted: #6B5873; --line: #F1DFE0; --teal: #C2367A; --saffron: #FF7A59; --saffron-soft: #FFE8DF; --blue: #5B4BDB; --green: #1E9E7A; --plum: #8E3BC4; --amber: #E0762B; --band-teachers: #E2406B; --band-applicants: #5B4BDB; --band-crmef: #1E8E74; --band-neutral: #5A2A6E; --band-communication: #8E3BC4; --band-improvement: #E0762B; --on-band: #FFFFFF; --on-band-muted: #FFE6EC; --star: #FFD166; --ok: #1E9E7A; --font-display: "Sora", "Segoe UI", system-ui, sans-serif; --font-body: "Sora", "Segoe UI", system-ui, sans-serif; --radius: 20px; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #FFF7F2; --surface: #FFFFFF; --ink: #2A1636; --muted: #6B5873; --line: #F1DFE0; --teal: #C2367A; --saffron: #FF7A59; --saffron-soft: #FFE8DF; --blue: #5B4BDB; --green: #1E9E7A; --plum: #8E3BC4; --amber: #E0762B; --band-teachers: #E2406B; --band-applicants: #5B4BDB; --band-crmef: #1E8E74; --band-neutral: #5A2A6E; --band-communication: #8E3BC4; --band-improvement: #E0762B; --on-band: #FFFFFF; --on-band-muted: #FFE6EC; --star: #FFD166; --ok: #1E9E7A; --font-display: "Sora", "Segoe UI", system-ui, sans-serif; --font-body: "Sora", "Segoe UI", system-ui, sans-serif; --radius: 20px; color-scheme: light; } }
+body { font-size: .98rem; line-height: 1.7; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
+.site-header { background: #2A1636; }
+.nav a { border-radius: 999px; }
+.nav a[aria-current="page"] { background: linear-gradient(90deg, #FF7A59, #C2367A); color: #fff; box-shadow: none; border-radius: 999px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner { background: linear-gradient(120deg, #FF7A59 0%, #E2406B 45%, #8E3BC4 100%); }
+.head-teachers { background: linear-gradient(120deg, #FF7A59, #E2406B 60%, #C2367A); }
+.head-applicants { background: linear-gradient(120deg, #8E7BFF, #5B4BDB); }
+.head-crmef { background: linear-gradient(120deg, #34C89C, #1E8E74); }
+.head-communication { background: linear-gradient(120deg, #C26BFF, #8E3BC4); }
+.head-improvement { background: linear-gradient(120deg, #FFB24D, #E0762B); }
+.banner-pattern, .page-head .banner-pattern { opacity: 0.1; }
+.banner h1 { font-size: clamp(2.5rem, 1.6rem + 3.8vw, 4.4rem); }
+.btn { border-radius: 999px; }
+.btn-primary, .btn-light { background: #fff; color: #2A1636; box-shadow: 0 10px 24px -12px rgba(42,22,54,.6); }
+.btn-ghost { border-color: #fff; }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder { border: 1px solid var(--line); box-shadow: 0 16px 34px -26px rgba(194,54,122,.55); }
+.path { border-top: 0; position: relative; overflow: hidden; }
+.path::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(90deg, #FF7A59, #C2367A); }
+.path-applicants::before { background: linear-gradient(90deg, #8E7BFF, #5B4BDB); } .path-crmef::before { background: linear-gradient(90deg, #34C89C, #1E8E74); }
+.path-communication::before { background: linear-gradient(90deg, #C26BFF, #8E3BC4); } .path-improvement::before { background: linear-gradient(90deg, #FFB24D, #E0762B); }
+.path-list li { background: var(--saffron-soft); color: var(--ink); border-radius: 999px; }
+.chip { border-radius: 999px; background: var(--surface); }
+.chip[aria-pressed="true"] { background: linear-gradient(90deg, #FF7A59, #C2367A); border-color: transparent; color: #fff; }
+.stage-switch button[aria-selected="true"] { background: #fff; color: #2A1636; }
+.lib-folder::before { background: linear-gradient(90deg, #FF7A59, #C2367A); }
+.btn-download { border-radius: 999px; border-color: var(--teal); color: var(--teal); }
+.btn-download:hover { background: var(--teal); color: #fff; }
+.book { border-radius: 8px 16px 16px 8px; }
+.site-footer { background: #2A1636; color: #F1DFE0; }
+.site-footer .muted, .footer-nav a { color: #CDB8D2; }
+@media (min-width: 1101px) { .nav { gap: 2px; } .nav a { padding-left: 9px; padding-right: 9px; font-size: .86rem; white-space: nowrap; } .brand { flex-shrink: 0; } }
+.eyebrow { color: #FFE6EC; } .stage-switch { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); } .stage-switch button { color: #fff; } .stage-switch button[aria-selected="true"] { background: #fff; color: #2A1636; }
+.banner .eyebrow, .page-head .eyebrow, .head-teachers .eyebrow { color: #FFE6EC !important; }

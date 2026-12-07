@@ -1,0 +1,27 @@
+/* Design 13 · "Majorelle": the famous Majorelle Garden in Marrakech. Electric cobalt blue with lemon yellow, cactus green and crisp white. Light in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] { --paper: #F5F7FF; --surface: #FFFFFF; --ink: #0E1A4F; --muted: #48527F; --line: #D3DAF5; --teal: #2140C9; --saffron: #F7C600; --saffron-soft: #FFF6C2; --blue: #2140C9; --green: #2D8A4E; --plum: #7A2FB8; --amber: #C77700; --band-teachers: #2140C9; --band-applicants: #1A33A0; --band-crmef: #2D8A4E; --band-neutral: #1A2770; --band-communication: #6427A0; --band-improvement: #B56700; --on-band: #FFFFFF; --on-band-muted: #DCE3FF; --star: #F7C600; --ok: #2D8A4E; --font-display: "Outfit", "Segoe UI", system-ui, sans-serif; --font-body: "Outfit", "Segoe UI", system-ui, sans-serif; --radius: 14px; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #F5F7FF; --surface: #FFFFFF; --ink: #0E1A4F; --muted: #48527F; --line: #D3DAF5; --teal: #2140C9; --saffron: #F7C600; --saffron-soft: #FFF6C2; --blue: #2140C9; --green: #2D8A4E; --plum: #7A2FB8; --amber: #C77700; --band-teachers: #2140C9; --band-applicants: #1A33A0; --band-crmef: #2D8A4E; --band-neutral: #1A2770; --band-communication: #6427A0; --band-improvement: #B56700; --on-band: #FFFFFF; --on-band-muted: #DCE3FF; --star: #F7C600; --ok: #2D8A4E; --font-display: "Outfit", "Segoe UI", system-ui, sans-serif; --font-body: "Outfit", "Segoe UI", system-ui, sans-serif; --radius: 14px; color-scheme: light; } }
+body { font-size: 1.04rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+.site-header { background: #2140C9; border-bottom: 5px solid #F7C600; }
+.nav a[aria-current="page"] { background: #F7C600; color: #0E1A4F; box-shadow: none; border-radius: 10px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner { background: #2140C9; }
+.banner-pattern, .page-head .banner-pattern { color: #F7C600; opacity: 0.16; }
+.banner h1 { font-size: clamp(2.6rem, 1.6rem + 4vw, 4.6rem); }
+.banner h1 em, .banner h1 span { color: #F7C600; }
+.btn-primary, .btn-light { background: #F7C600; color: #0E1A4F; }
+.btn-ghost { border-color: #fff; }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder { border: 2px solid var(--line); box-shadow: none; }
+.path { border-top: 8px solid var(--blue); }
+.path-crmef { border-top-color: var(--green); } .path-communication { border-top-color: var(--plum); } .path-improvement { border-top-color: var(--amber); } .path-applicants { border-top-color: #F7C600; }
+.path:hover, .lib-folder:hover { border-color: var(--blue); }
+.path-list li { background: #EEF1FF; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.stage-switch button[aria-selected="true"] { background: #F7C600; color: #0E1A4F; }
+.lib-folder::before { background: #F7C600; }
+.btn-download { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-download:hover { background: #0E1A4F; }
+.site-footer { background: #0E1A4F; color: #DCE3FF; border-top: 5px solid #F7C600; }
+.site-footer .muted, .footer-nav a { color: #B8C2EE; }

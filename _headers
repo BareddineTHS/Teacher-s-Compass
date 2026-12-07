@@ -1,0 +1,10 @@
+# Teacher's Compass: safety settings read by Netlify (added 31 Oct 2026)
+# Stops other websites from showing this site inside their own pages,
+# keeps visitors on HTTPS and switches off features the site never uses.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

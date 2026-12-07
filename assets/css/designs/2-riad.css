@@ -1,0 +1,67 @@
+/* Design 2 · "Riad": warm and light. Cream paper, terracotta and olive, a serif for headings,
+   soft rounded cards and pale coloured page banners with dark text. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap");
+:root {
+  --paper: #FBF6EE; --surface: #FFFFFF; --ink: #2A1C13; --muted: #6A5545; --line: #ECDFCC;
+  --teal: #A9472A; --saffron: #C38A2C; --saffron-soft: #F7EAD2; --blue: #2F5B9A; --green: #5E7A2E; --plum: #7D3F7A; --amber: #A56A12;
+  --band-teachers: #F3DFCF; --band-applicants: #DFE6F3; --band-crmef: #E3ECD6; --band-neutral: #EFE6D8; --band-communication: #EEDDEB; --band-improvement: #F5E8CB;
+  --on-band: #2A1C13; --on-band-muted: #5B4637; --star: #A9472A; --ok: #4F6E22;
+  --font-display: "Fraunces", Georgia, serif; --radius: 18px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1A130E; --surface: #241A13; --ink: #F3E9DD; --muted: #C2AE9C; --line: #3A2B20;
+  --teal: #E58A62; --saffron: #E2AE52; --saffron-soft: #3B2B17; --blue: #8FB0E6; --green: #A9C46E; --plum: #D9A2D3; --amber: #E7B060;
+  --band-teachers: #3A2418; --band-applicants: #1E2A3D; --band-crmef: #26301A; --band-neutral: #2B2119; --band-communication: #33212F; --band-improvement: #3A2C14;
+  --on-band: #F3E9DD; --on-band-muted: #D2BFAE; --star: #E58A62; --ok: #A9C46E; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #1A130E; --surface: #241A13; --ink: #F3E9DD; --muted: #C2AE9C; --line: #3A2B20;
+  --teal: #E58A62; --saffron: #E2AE52; --saffron-soft: #3B2B17; --blue: #8FB0E6; --green: #A9C46E; --plum: #D9A2D3; --amber: #E7B060;
+  --band-teachers: #3A2418; --band-applicants: #1E2A3D; --band-crmef: #26301A; --band-neutral: #2B2119; --band-communication: #33212F; --band-improvement: #3A2C14;
+  --on-band: #F3E9DD; --on-band-muted: #D2BFAE; --star: #E58A62; --ok: #A9C46E; color-scheme: dark; }
+
+h1, h2, h3 { letter-spacing: -0.015em; }
+body::before { background: var(--surface); }
+.site-header { background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--ink); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.brand-mark { color: var(--teal); }
+.nav a { color: var(--muted); border-radius: 999px; }
+.nav a:hover { color: var(--ink); background: var(--saffron-soft); }
+.nav a[aria-current="page"] { color: #fff; background: var(--teal); box-shadow: none; border-radius: 999px; }
+.nav .nav-contact { border-color: var(--line); }
+.menu-btn { color: var(--ink); border-color: var(--line); border-radius: 999px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+
+.banner { background: radial-gradient(120% 140% at 85% 20%, var(--saffron-soft), var(--band-teachers) 60%); }
+.banner-pattern { color: var(--teal); opacity: 0.1; }
+.banner-logo { color: var(--teal); }
+.banner h1 { font-weight: 800; }
+.btn { border-radius: 999px; }
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: color-mix(in srgb, var(--teal) 85%, #000); }
+.btn-ghost { color: var(--ink); border-color: var(--ink); }
+.btn-light { background: var(--surface); color: var(--ink); box-shadow: 0 6px 16px -10px rgba(60, 30, 10, .5); }
+.page-head { border-bottom: 1px solid var(--line); }
+.page-head h1 { font-weight: 800; }
+.stage-switch { background: var(--surface); border-color: var(--line); }
+.stage-switch button { color: var(--muted); }
+.stage-switch button[aria-selected="true"] { background: var(--teal); color: #fff; }
+
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  border: 1px solid var(--line); box-shadow: 0 10px 30px -22px rgba(80, 40, 10, .45);
+}
+.path { border-top: 0; position: relative; overflow: hidden; }
+.path::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--teal); }
+.path-applicants::before { background: var(--blue); } .path-crmef::before { background: var(--green); }
+.path-communication::before { background: var(--plum); } .path-improvement::before { background: var(--amber); }
+.path h3 { font-weight: 800; }
+.chip { border-radius: 999px; }
+.chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.lib-folder { border-radius: 14px; }
+.lib-folder::before { background: var(--saffron); }
+.lib-files { border-radius: 16px; }
+.btn-download { border-radius: 999px; border-color: var(--teal); color: var(--teal); }
+.btn-download:hover { background: var(--teal); color: #fff; }
+.book { border-radius: 6px 14px 14px 6px; }
+.site-footer { background: var(--band-teachers); color: var(--ink); }
+.site-footer .muted, .footer-nav a { color: var(--muted); }
+.footer-nav a:hover { color: var(--ink); }
+input, select, textarea { border-radius: 12px; }

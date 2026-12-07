@@ -1,0 +1,38 @@
+/* Design 5 · "Zellige": bold Moroccan tilework. Emerald and cobalt with white, a strong star pattern,
+   an elegant heading font and tile-framed cards. Light in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=Marcellus&family=Lexend:wght@400;600&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --paper: #F3F6F4; --surface: #FFFFFF; --ink: #0F2A22; --muted: #4A6159; --line: #CFDDD6;
+  --teal: #0B6B4F; --saffron: #C8962B; --saffron-soft: #F5ECD6; --blue: #1F48A8; --green: #0B6B4F; --plum: #7A2E6E; --amber: #A4620C;
+  --band-teachers: #0B5A44; --band-applicants: #1B3F95; --band-crmef: #0C6A55; --band-neutral: #123B33; --band-communication: #5E2257; --band-improvement: #8A4E0B;
+  --on-band: #FFFFFF; --on-band-muted: #D8EAE2; --star: #E8B84A; --ok: #0B6B4F;
+  --font-display: "Marcellus", Georgia, serif; --font-body: "Lexend", "Segoe UI", system-ui, sans-serif; --radius: 4px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #F3F6F4; --surface: #FFFFFF; --ink: #0F2A22; --muted: #4A6159; --line: #CFDDD6; --teal: #0B6B4F; --blue: #1F48A8; --green: #0B6B4F; --plum: #7A2E6E; --amber: #A4620C; --saffron-soft: #F5ECD6; --band-teachers: #0B5A44; --band-applicants: #1B3F95; --band-crmef: #0C6A55; --band-neutral: #123B33; --band-communication: #5E2257; --band-improvement: #8A4E0B; --on-band: #FFFFFF; --on-band-muted: #D8EAE2; color-scheme: light; } }
+
+body { line-height: 1.65; }
+h1, h2, h3 { font-weight: 400; letter-spacing: 0; }
+.site-header { background: #0A3F31; border-bottom: 4px solid var(--star); }
+.nav a[aria-current="page"] { background: var(--star); color: #0A3F31; box-shadow: none; border-radius: 2px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner { background: linear-gradient(135deg, #0B5A44, #0A3F31 60%, #1B3F95); }
+.banner-pattern, .page-head .banner-pattern { opacity: 0.22; color: var(--star); }
+.banner h1 { font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4rem); }
+.page-head { border-bottom: 4px solid var(--star); }
+.btn { border-radius: 2px; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
+.btn-primary, .btn-light { background: var(--star); color: #0A3F31; }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  border: 1px solid var(--line); box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line);
+}
+.path { border-top: 6px solid var(--teal); margin: 5px; }
+.path-applicants { border-top-color: var(--blue); } .path-communication { border-top-color: var(--plum); } .path-improvement { border-top-color: var(--amber); }
+.path-list li { background: #E6F0EB; color: var(--ink); border-radius: 2px; }
+.chip { border-radius: 2px; }
+.chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.stage-switch button[aria-selected="true"] { background: var(--star); color: #0A3F31; }
+.lib-folder::before { background: var(--teal); }
+.btn-download { border-radius: 2px; background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-download:hover { background: #0A3F31; }
+.site-footer { background: #0A3F31; color: #E6F0EB; border-top: 4px solid var(--star); }
+.site-footer .muted, .footer-nav a { color: #BFD6CC; }

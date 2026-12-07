@@ -1,0 +1,60 @@
+/* Design 11 · "Glass": modern and soft. A colourful gradient background, frosted-glass cards,
+   lots of space and a rounded modern font. Dark version included. */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+:root {
+  --paper: #EEF0FB; --surface: rgba(255,255,255,.62); --ink: #1A1D3A; --muted: #4F5478; --line: rgba(255,255,255,.8);
+  --teal: #5B3FE0; --saffron: #E0457B; --saffron-soft: rgba(91,63,224,.1); --blue: #2F6BFF; --green: #0F9F7A; --plum: #A13BD6; --amber: #E07A1F;
+  --band-teachers: transparent; --band-applicants: transparent; --band-crmef: transparent; --band-neutral: transparent; --band-communication: transparent; --band-improvement: transparent;
+  --on-band: #1A1D3A; --on-band-muted: #4F5478; --star: #5B3FE0; --ok: #0F9F7A;
+  --font-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; --radius: 22px;
+  --bg: radial-gradient(800px 500px at 0% 0%, #C9B8FF 0%, transparent 60%), radial-gradient(700px 500px at 100% 10%, #FFC2D9 0%, transparent 60%), radial-gradient(900px 600px at 50% 100%, #B5E8FF 0%, transparent 60%), #EEF0FB;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0E0F22; --surface: rgba(30,32,64,.55); --ink: #ECEDFB; --muted: #B3B6D8; --line: rgba(255,255,255,.12);
+  --teal: #A795FF; --saffron: #FF7FA8; --saffron-soft: rgba(167,149,255,.15); --blue: #8FB0FF; --green: #5FE0BB; --plum: #D69BFF; --amber: #FFB46B;
+  --on-band: #ECEDFB; --on-band-muted: #B3B6D8; --star: #A795FF; color-scheme: dark;
+  --bg: radial-gradient(800px 500px at 0% 0%, #35228A 0%, transparent 60%), radial-gradient(700px 500px at 100% 10%, #6A1F48 0%, transparent 60%), radial-gradient(900px 600px at 50% 100%, #0F4A66 0%, transparent 60%), #0E0F22; } }
+:root[data-theme="dark"] {
+  --paper: #0E0F22; --surface: rgba(30,32,64,.55); --ink: #ECEDFB; --muted: #B3B6D8; --line: rgba(255,255,255,.12);
+  --teal: #A795FF; --saffron: #FF7FA8; --saffron-soft: rgba(167,149,255,.15); --blue: #8FB0FF; --green: #5FE0BB; --plum: #D69BFF; --amber: #FFB46B;
+  --on-band: #ECEDFB; --on-band-muted: #B3B6D8; --star: #A795FF; color-scheme: dark;
+  --bg: radial-gradient(800px 500px at 0% 0%, #35228A 0%, transparent 60%), radial-gradient(700px 500px at 100% 10%, #6A1F48 0%, transparent 60%), radial-gradient(900px 600px at 50% 100%, #0F4A66 0%, transparent 60%), #0E0F22; }
+body { background: var(--bg); background-attachment: fixed; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+.site-header { background: var(--surface); color: var(--ink); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+.brand-mark { color: var(--teal); }
+.nav a { color: var(--muted); border-radius: 999px; }
+.nav a:hover { color: var(--ink); background: var(--saffron-soft); }
+.nav a[aria-current="page"] { color: #fff; background: linear-gradient(90deg, var(--teal), var(--saffron)); box-shadow: none; border-radius: 999px; }
+.nav .nav-contact { border-color: var(--line); }
+.menu-btn { color: var(--ink); border-color: var(--line); border-radius: 999px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } .nav { background: var(--paper); } }
+.banner, .page-head { background: transparent !important; }
+.banner-pattern, .page-head .banner-pattern { display: none; }
+.banner-logo { color: var(--teal); filter: drop-shadow(0 20px 40px rgba(91,63,224,.35)); }
+.banner h1 { font-size: clamp(2.6rem, 1.6rem + 4vw, 4.6rem); }
+.banner h1, .page-head h1 { background: linear-gradient(90deg, var(--teal), var(--saffron)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { color: var(--teal); }
+.btn { border-radius: 999px; }
+.btn-primary, .btn-light { background: linear-gradient(90deg, var(--teal), var(--saffron)); color: #fff; border: 0; box-shadow: 0 12px 30px -12px rgba(91,63,224,.6); }
+.btn-ghost { color: var(--ink); border-color: var(--ink); background: var(--surface); }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  background: var(--surface); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 40px -28px rgba(30,20,90,.45);
+}
+.path { border-top: 1px solid var(--line); }
+.path:hover, .lib-folder:hover { transform: translateY(-3px); }
+.path-list li { background: var(--saffron-soft); color: var(--ink); border-radius: 999px; }
+.chip { border-radius: 999px; background: var(--surface); border-color: var(--line); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.stage-switch { background: var(--surface); border-color: var(--line); }
+.stage-switch button { color: var(--muted); }
+.stage-switch button[aria-selected="true"] { background: var(--teal); color: #fff; }
+input, select, textarea { background: var(--surface); border-color: var(--line); color: var(--ink); border-radius: 14px; }
+.lib-file + .lib-file { border-color: var(--line); }
+.lib-folder::before { background: linear-gradient(90deg, var(--teal), var(--saffron)); }
+.btn-download { border-radius: 999px; border-color: var(--teal); color: var(--teal); }
+.btn-download:hover { background: var(--teal); color: #fff; }
+.book { border-radius: 8px 18px 18px 8px; }
+.site-footer { background: var(--surface); color: var(--ink); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.site-footer .muted, .footer-nav a { color: var(--muted); }

@@ -1,0 +1,48 @@
+/* Design 4 · "Night Atlas": dark and bold. Deep navy, gold accents, a geometric display font,
+   glowing cards and big gradient banners. The compass stays at the centre of the look. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --paper: #0B1222; --surface: #121B31; --ink: #E9EDF7; --muted: #A5B0C8; --line: #24304D;
+  --teal: #F0C24B; --saffron: #F0C24B; --saffron-soft: #2A2614; --blue: #7FA3FF; --green: #5ED3A4; --plum: #D594FF; --amber: #FFB86B;
+  --band-teachers: #0E1A36; --band-applicants: #141C46; --band-crmef: #0E2A2A; --band-neutral: #0E1528; --band-communication: #22163F; --band-improvement: #2A1D0E;
+  --on-band: #F2F4FA; --on-band-muted: #B9C3DA; --star: #F0C24B; --ok: #5ED3A4; --warn-bg: #2A2614; --warn-ink: #F3D58F;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --radius: 14px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #0B1222; --surface: #121B31; --ink: #E9EDF7; --muted: #A5B0C8; --line: #24304D; --teal: #F0C24B; --band-teachers: #0E1A36; --on-band: #F2F4FA; --on-band-muted: #B9C3DA; color-scheme: dark; } }
+
+body { background: radial-gradient(1200px 600px at 80% -10%, #1B2A55 0%, transparent 60%), var(--paper); background-attachment: fixed; }
+.site-header { background: color-mix(in srgb, #0B1222 80%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav a[aria-current="page"] { color: #0B1222; background: var(--star); box-shadow: none; border-radius: 8px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner { background: linear-gradient(135deg, #14214A 0%, #0B1222 55%, #1F1640 100%); }
+.banner-pattern { opacity: 0.12; }
+.banner h1 { font-size: clamp(2.5rem, 1.6rem + 3.8vw, 4.2rem); letter-spacing: -0.03em; }
+.banner h1, .page-head h1 { background: linear-gradient(90deg, #FFFFFF, #F0C24B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page-head { background-image: linear-gradient(120deg, color-mix(in srgb, var(--star) 10%, transparent), transparent 55%) !important; border-bottom: 1px solid var(--line); }
+.head-teachers { background-color: var(--band-teachers); } .head-applicants { background-color: var(--band-applicants); }
+.head-crmef { background-color: var(--band-crmef); } .head-communication { background-color: var(--band-communication); }
+.head-improvement { background-color: var(--band-improvement); }
+.eyebrow { color: var(--star); }
+.btn-primary { background: var(--star); color: #0B1222; box-shadow: 0 8px 24px -10px rgba(240, 194, 75, .7); }
+.btn-light { background: var(--star); color: #0B1222; }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-folder, .material, .version, .quick-folder, .lib-files {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, #fff 3%), var(--surface)); border-color: var(--line);
+}
+.path { border-top-width: 0; box-shadow: inset 0 3px 0 var(--teal); }
+.path-applicants { box-shadow: inset 0 3px 0 var(--blue); } .path-crmef { box-shadow: inset 0 3px 0 var(--green); }
+.path-communication { box-shadow: inset 0 3px 0 var(--plum); } .path-improvement { box-shadow: inset 0 3px 0 var(--amber); }
+.path:hover, .lib-folder:hover, a.version:hover, button.version:hover { box-shadow: 0 0 0 1px var(--star), 0 18px 40px -20px rgba(240, 194, 75, .45); border-color: var(--star); }
+.path h3 { font-size: 1.7rem; }
+.path-list li { background: #1A2542; color: var(--ink); }
+.chip { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.chip[aria-pressed="true"], [data-page] .chip[aria-pressed="true"] { background: var(--star); border-color: var(--star); color: #0B1222; }
+input, select, textarea { background: #0E1628; border-color: var(--line); color: var(--ink); }
+.lib-file + .lib-file { border-color: var(--line); }
+.lib-file:hover { background: #17223D; }
+.btn-download { background: transparent; color: var(--star); border-color: color-mix(in srgb, var(--star) 50%, transparent); }
+.btn-download:hover { background: var(--star); color: #0B1222; }
+.lib-crumbs button { color: var(--star); }
+.stage-switch button[aria-selected="true"] { background: var(--star); }
+.site-footer { background: #080D1A; border-top: 1px solid var(--line); }
+.meta .type { color: var(--star); }

@@ -1,0 +1,55 @@
+/* Design 8 · "Bright": fun and friendly. Sunny yellow, pink and mint, chunky black outlines,
+   offset shadows and a rounded heavy font. Light in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --paper: #FFF8E7; --surface: #FFFFFF; --ink: #141414; --muted: #4A4A4A; --line: #141414;
+  --teal: #141414; --saffron: #FF5C8A; --saffron-soft: #FFE3EC; --blue: #4D7CFE; --green: #19B37A; --plum: #9B5DE5; --amber: #FF9F1C;
+  --band-teachers: #FFD43B; --band-applicants: #8FB3FF; --band-crmef: #7EE0B5; --band-neutral: #FFE9A8; --band-communication: #CDB4FF; --band-improvement: #FFC285;
+  --on-band: #141414; --on-band-muted: #2E2E2E; --star: #FF5C8A; --ok: #19B37A;
+  --font-display: "Nunito", "Segoe UI", system-ui, sans-serif; --font-body: "Nunito", "Segoe UI", system-ui, sans-serif; --radius: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #FFF8E7; --surface: #FFFFFF; --ink: #141414; --muted: #4A4A4A; --line: #141414; --teal: #141414; --saffron: #FF5C8A; --saffron-soft: #FFE3EC; --blue: #4D7CFE; --green: #19B37A; --plum: #9B5DE5; --amber: #FF9F1C; --band-teachers: #FFD43B; --band-applicants: #8FB3FF; --band-crmef: #7EE0B5; --band-neutral: #FFE9A8; --band-communication: #CDB4FF; --band-improvement: #FFC285; --on-band: #141414; --on-band-muted: #2E2E2E; color-scheme: light; } }
+
+body { font-weight: 600; font-size: 1.05rem; }
+h1, h2, h3 { font-weight: 900; letter-spacing: -0.01em; }
+.site-header { background: var(--surface); color: var(--ink); border-bottom: 3px solid var(--ink); }
+.brand-mark { color: var(--ink); }
+.nav a { color: var(--ink); font-weight: 800; border-radius: 999px; }
+.nav a:hover { background: var(--saffron-soft); }
+.nav a[aria-current="page"] { background: var(--saffron); color: #fff; box-shadow: none; border-radius: 999px; }
+.nav .nav-contact { border: 2px solid var(--ink); border-radius: 999px; }
+.menu-btn { color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner { background: var(--band-teachers); border-bottom: 3px solid var(--ink); }
+.banner-pattern { color: var(--ink); opacity: 0.08; }
+.banner-logo { color: var(--ink); }
+.banner h1 { font-size: clamp(2.6rem, 1.7rem + 4vw, 4.6rem); }
+.page-head { border-bottom: 3px solid var(--ink); }
+.page-head .banner-pattern { color: var(--ink); opacity: 0.07; }
+.eyebrow { color: var(--ink); background: var(--surface); display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; }
+.btn { border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); font-weight: 900; transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn-primary { background: var(--saffron); color: #fff; }
+.btn-ghost, .btn-light { background: var(--surface); color: var(--ink); }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: var(--surface);
+}
+.path { border-top-width: 2.5px; background: #FFF1A8; }
+.path-applicants { background: #DCE6FF; } .path-crmef { background: #D2F5E4; }
+.path-communication { background: #EBDFFF; } .path-improvement { background: #FFE3C7; }
+.path:hover, .lib-folder:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.path-list li { background: var(--surface); border: 2px solid var(--ink); color: var(--ink); border-radius: 999px; }
+.chip { border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 800; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.stage-switch { border: 2.5px solid var(--ink); background: var(--surface); }
+.stage-switch button { color: var(--ink); }
+.stage-switch button[aria-selected="true"] { background: var(--saffron); color: #fff; }
+.book { border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.lib-folder::before { background: var(--amber); }
+.lib-file + .lib-file { border-top: 2px solid #EEE; }
+.btn-download { border: 2px solid var(--ink); border-radius: 999px; color: var(--ink); background: var(--band-crmef); font-weight: 800; }
+.btn-download:hover { background: var(--ink); color: #fff; }
+input, select, textarea { border: 2px solid var(--ink); border-radius: 12px; }
+.site-footer { background: var(--ink); color: #fff; }
+.site-footer .muted, .footer-nav a { color: #D6D6D6; }

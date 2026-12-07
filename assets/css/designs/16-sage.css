@@ -1,0 +1,52 @@
+/* Design 16 · "Sage": calm and natural. Soft sage green, warm off-white, rounded friendly shapes and gentle shadows. Dark version included. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap");
+:root {
+  --paper: #F3F5EF; --surface: #FFFFFF; --ink: #1E2B22; --muted: #56655A; --line: #DDE4D6;
+  --teal: #4F7A5A; --saffron: #C98B5A; --saffron-soft: #F4E9DD; --blue: #4F6F8F; --green: #4F7A5A; --plum: #8A5A7A; --amber: #B07840;
+  --band-teachers: #DCE7D5; --band-applicants: #DCE3EC; --band-crmef: #D8E8DC; --band-neutral: #E6EAE0; --band-communication: #EBDDE6; --band-improvement: #F1E3D3;
+  --on-band: #1E2B22; --on-band-muted: #46554A; --star: #4F7A5A; --ok: #4F7A5A;
+  --font-display: "Manrope", "Segoe UI", system-ui, sans-serif; --font-body: "Manrope", "Segoe UI", system-ui, sans-serif; --radius: 24px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #161C18; --surface: #1F2721; --ink: #E7EEE6; --muted: #A9B8AB; --line: #2E3A31; --teal: #9CC7A6; --saffron: #E3AF85; --saffron-soft: #3A2E24;
+  --blue: #9FB9D6; --green: #9CC7A6; --plum: #D3A6C4; --amber: #E3B27E; --band-teachers: #24312A; --band-applicants: #232B36; --band-crmef: #22332A; --band-neutral: #222A24; --band-communication: #33262F; --band-improvement: #362B20;
+  --on-band: #E7EEE6; --on-band-muted: #B9C7BB; --star: #9CC7A6; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #161C18; --surface: #1F2721; --ink: #E7EEE6; --muted: #A9B8AB; --line: #2E3A31; --teal: #9CC7A6; --saffron: #E3AF85; --saffron-soft: #3A2E24;
+  --blue: #9FB9D6; --green: #9CC7A6; --plum: #D3A6C4; --amber: #E3B27E; --band-teachers: #24312A; --band-applicants: #232B36; --band-crmef: #22332A; --band-neutral: #222A24; --band-communication: #33262F; --band-improvement: #362B20;
+  --on-band: #E7EEE6; --on-band-muted: #B9C7BB; --star: #9CC7A6; color-scheme: dark; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+.site-header { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); }
+.brand-mark { color: var(--teal); }
+.nav a { color: var(--muted); border-radius: 999px; }
+.nav a:hover { background: var(--band-teachers); color: var(--ink); }
+.nav a[aria-current="page"] { background: var(--teal); color: var(--paper); box-shadow: none; border-radius: 999px; }
+.nav .nav-contact { border-color: var(--line); border-radius: 999px; }
+.menu-btn { color: var(--ink); border-color: var(--line); border-radius: 999px; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+.banner, .page-head { margin: 12px; border-radius: 32px; }
+.banner { background: var(--band-teachers); }
+.banner-pattern, .page-head .banner-pattern { display: none; }
+.banner-logo { color: var(--teal); }
+.btn { border-radius: 999px; }
+.btn-primary, .btn-light { background: var(--teal); color: var(--paper); }
+.btn-ghost { color: var(--ink); border-color: var(--ink); }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder { border: 0; box-shadow: 0 1px 2px rgba(30,43,34,.06), 0 12px 32px -20px rgba(30,43,34,.3); background: var(--surface); }
+.path { border-top: 0; }
+.path::before { content: ""; display: block; width: 44px; height: 6px; border-radius: 6px; background: var(--teal); margin-bottom: 14px; }
+.path-applicants::before { background: var(--blue); } .path-communication::before { background: var(--plum); } .path-improvement::before { background: var(--amber); }
+.path-list li { background: var(--band-teachers); color: var(--ink); border-radius: 999px; }
+.chip { border-radius: 999px; background: var(--surface); }
+.chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--paper); }
+.stage-switch { background: var(--surface); border-color: var(--line); }
+.stage-switch button { color: var(--muted); }
+.stage-switch button[aria-selected="true"] { background: var(--teal); color: var(--paper); }
+.lib-folder { border-radius: 18px; }
+.lib-folder::before { background: var(--saffron); }
+.lib-files { border-radius: 20px; }
+.btn-download { border-radius: 999px; border-color: var(--teal); color: var(--teal); }
+.btn-download:hover { background: var(--teal); color: var(--paper); }
+.book { border-radius: 8px 18px 18px 8px; }
+input, select, textarea { border-radius: 14px; }
+.site-footer { background: var(--band-teachers); color: var(--ink); }
+.site-footer .muted, .footer-nav a { color: var(--muted); }

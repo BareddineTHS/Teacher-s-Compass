@@ -1,0 +1,81 @@
+/* Design 3 · "Clean Sidebar": a calm, white, app-like layout. On computers the menu is a fixed
+   column on the left, so every section is one click away; page banners become simple white
+   title areas with a coloured marker; no patterns. On phones it falls back to a top bar. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+:root {
+  --paper: #F6F7F9; --surface: #FFFFFF; --ink: #111827; --muted: #4B5563; --line: #E3E6EB;
+  --teal: #1D5FD1; --saffron: #E0A21B; --saffron-soft: #FDF3DC; --blue: #6D42C7; --green: #12805C; --plum: #B03A84; --amber: #C2620A;
+  --band-teachers: #FFFFFF; --band-applicants: #FFFFFF; --band-crmef: #FFFFFF; --band-neutral: #FFFFFF; --band-communication: #FFFFFF; --band-improvement: #FFFFFF;
+  --on-band: #111827; --on-band-muted: #4B5563; --star: #1D5FD1; --ok: #12805C;
+  --font-display: "Inter", "Segoe UI", system-ui, sans-serif; --font-body: "Inter", "Segoe UI", system-ui, sans-serif; --radius: 12px;
+  --side: 248px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0F1115; --surface: #171A21; --ink: #ECEFF4; --muted: #A3ABB8; --line: #282D37;
+  --teal: #6EA1FF; --saffron: #F2C04B; --saffron-soft: #2D2612; --blue: #A98BF0; --green: #4CC79A; --plum: #E58BC3; --amber: #F2A65A;
+  --band-teachers: #171A21; --band-applicants: #171A21; --band-crmef: #171A21; --band-neutral: #171A21; --band-communication: #171A21; --band-improvement: #171A21;
+  --on-band: #ECEFF4; --on-band-muted: #A3ABB8; --star: #6EA1FF; --ok: #4CC79A; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0F1115; --surface: #171A21; --ink: #ECEFF4; --muted: #A3ABB8; --line: #282D37;
+  --teal: #6EA1FF; --saffron: #F2C04B; --saffron-soft: #2D2612; --blue: #A98BF0; --green: #4CC79A; --plum: #E58BC3; --amber: #F2A65A;
+  --band-teachers: #171A21; --band-applicants: #171A21; --band-crmef: #171A21; --band-neutral: #171A21; --band-communication: #171A21; --band-improvement: #171A21;
+  --on-band: #ECEFF4; --on-band-muted: #A3ABB8; --star: #6EA1FF; --ok: #4CC79A; color-scheme: dark; }
+
+h1, h2, h3 { letter-spacing: -0.02em; }
+body::before { background: var(--surface); }
+.site-header { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); }
+.brand-mark { color: var(--teal); }
+.brand-name { font-weight: 600; }
+.nav a { color: var(--muted); }
+.nav a:hover { color: var(--ink); background: var(--paper); }
+.nav a[aria-current="page"] { color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, transparent); box-shadow: none; border-radius: 8px; }
+.nav .nav-contact { border: 0; }
+.menu-btn { color: var(--ink); border-color: var(--line); }
+
+@media (min-width: 1101px) {
+  body { padding-left: var(--side); }
+  body::before { display: none; }
+  .site-header { position: fixed; top: 0; left: 0; bottom: 0; width: var(--side); border-bottom: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+  .header-row { flex-direction: column; align-items: stretch; gap: 1.5rem; padding: 1.4rem 1rem; max-width: none; }
+  .brand { margin-right: 0; }
+  .nav { flex-direction: column; gap: 0.15rem; }
+  .nav a { padding: 0.65rem 0.8rem; font-size: 0.98rem; border-radius: 8px; display: flex; align-items: center; gap: 0.6rem; }
+  .nav a::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+  .nav a[data-nav="teachers"]::before { background: var(--teal); } .nav a[data-nav="applicants"]::before { background: var(--blue); }
+  .nav a[data-nav="crmef"]::before { background: var(--green); } .nav a[data-nav="communication"]::before { background: var(--plum); }
+  .nav a[data-nav="improvement"]::before { background: var(--amber); }
+  .nav .nav-contact { margin-top: 0.8rem; border: 1px solid var(--line); }
+  .wrap { max-width: 1080px; }
+}
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: none; } }
+
+.banner { background: var(--surface); border-bottom: 1px solid var(--line); }
+.banner-pattern { display: none; }
+.banner-logo { color: var(--teal); width: clamp(120px, 16vw, 190px); height: clamp(120px, 16vw, 190px); }
+.banner h1 { font-weight: 800; }
+.banner .eyebrow, .page-head .eyebrow { color: var(--teal); font-family: var(--font-body); font-weight: 700; letter-spacing: 0.06em; }
+.page-head { background-image: none !important; border-bottom: 1px solid var(--line); padding-block: clamp(1.5rem, 3vw, 2.2rem); }
+.page-head .wrap { border-left: 5px solid var(--teal); padding-left: 1.1rem; }
+.head-applicants .wrap { border-left-color: var(--blue); } .head-crmef .wrap { border-left-color: var(--green); }
+.head-communication .wrap { border-left-color: var(--plum); } .head-improvement .wrap { border-left-color: var(--amber); }
+.head-forum .wrap, .head-howto .wrap, .head-contact .wrap { border-left-color: var(--muted); }
+.page-head h1 { font-weight: 800; }
+.btn { border-radius: 10px; }
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: color-mix(in srgb, var(--teal) 85%, #000); }
+.btn-ghost { color: var(--ink); border-color: var(--line); }
+.btn-light { background: var(--ink); color: var(--surface); }
+.stage-switch { background: var(--paper); border-color: var(--line); }
+.stage-switch button { color: var(--muted); }
+.stage-switch button[aria-selected="true"] { background: var(--teal); color: #fff; }
+.path { border-top: 1px solid var(--line); border-left: 4px solid var(--teal); }
+.path-applicants { border-left-color: var(--blue); } .path-crmef { border-left-color: var(--green); }
+.path-communication { border-left-color: var(--plum); } .path-improvement { border-left-color: var(--amber); }
+.path-list li { background: var(--paper); border: 1px solid var(--line); }
+.chip[aria-pressed="true"] { color: #fff; }
+.lib-folder::before { background: var(--teal); opacity: .85; }
+.lib-file:hover { background: var(--paper); }
+.btn-download { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 40%, var(--line)); }
+.site-footer { background: var(--surface); color: var(--ink); border-top: 1px solid var(--line); }
+.site-footer .muted, .footer-nav a { color: var(--muted); }
+.footer-nav a:hover { color: var(--ink); }

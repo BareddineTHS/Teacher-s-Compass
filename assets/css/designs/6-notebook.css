@@ -1,0 +1,52 @@
+/* Design 6 · "Notebook": a teacher's exercise book. Ruled paper, a red margin line, blue ink,
+   handwritten headings and cards like sticky notes. Light in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --paper: #FDFCF7; --surface: #FFFFFF; --ink: #1E2A4A; --muted: #4F5B78; --line: #D6DCEB;
+  --teal: #1F4FBF; --saffron: #D8452F; --saffron-soft: #FFF3B8; --blue: #1F4FBF; --green: #2E7D4F; --plum: #8A3FA0; --amber: #B56A00;
+  --band-teachers: #FFF6C9; --band-applicants: #E2ECFF; --band-crmef: #E3F5E8; --band-neutral: #F2F2EC; --band-communication: #F5E6FA; --band-improvement: #FFEBD6;
+  --on-band: #1E2A4A; --on-band-muted: #4F5B78; --star: #D8452F; --ok: #2E7D4F;
+  --font-display: "Kalam", "Comic Sans MS", cursive; --radius: 3px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #FDFCF7; --surface: #FFFFFF; --ink: #1E2A4A; --muted: #4F5B78; --line: #D6DCEB; --teal: #1F4FBF; --blue: #1F4FBF; --green: #2E7D4F; --plum: #8A3FA0; --amber: #B56A00; --saffron-soft: #FFF3B8; --band-teachers: #FFF6C9; --band-applicants: #E2ECFF; --band-crmef: #E3F5E8; --band-neutral: #F2F2EC; --band-communication: #F5E6FA; --band-improvement: #FFEBD6; --on-band: #1E2A4A; --on-band-muted: #4F5B78; color-scheme: light; } }
+
+body { background: repeating-linear-gradient(var(--paper) 0 31px, #E3E9F5 31px 32px), var(--paper); }
+@media (min-width: 721px) { body { background-image: linear-gradient(90deg, transparent 54px, #F2A8A0 54px 56px, transparent 56px), repeating-linear-gradient(var(--paper) 0 31px, #E3E9F5 31px 32px); } }
+h1, h2, h3 { letter-spacing: 0; }
+.site-header { background: var(--surface); color: var(--ink); border-bottom: 2px solid var(--ink); }
+.brand-mark { color: var(--saffron); }
+.nav a { color: var(--ink); }
+.nav a:hover { background: var(--saffron-soft); }
+.nav a[aria-current="page"] { background: var(--saffron-soft); color: var(--ink); box-shadow: inset 0 -3px 0 var(--saffron); border-radius: 0; }
+.nav .nav-contact { border-color: var(--ink); }
+.menu-btn { color: var(--ink); border-color: var(--ink); }
+.banner { background: var(--band-teachers); border-bottom: 2px dashed var(--ink); }
+.banner-pattern { display: none; }
+.banner-logo { color: var(--saffron); transform: rotate(-6deg); }
+.banner h1 { font-size: clamp(2.6rem, 1.8rem + 3.6vw, 4.4rem); }
+.banner h1, .page-head h1 { text-decoration: underline wavy var(--saffron) 2px; text-underline-offset: 10px; }
+.page-head { border-bottom: 2px dashed var(--ink); }
+.page-head .banner-pattern { display: none; }
+.eyebrow { color: var(--saffron); }
+.btn { border: 2px solid var(--ink); border-radius: 3px; }
+.btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-ghost { color: var(--ink); border-color: var(--ink); }
+.btn-light { background: var(--surface); color: var(--ink); }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--line);
+}
+.path { background: #FFFBE0; border-top-width: 1.5px; transform: rotate(-0.4deg); }
+.path:nth-child(2n) { background: #EEF4FF; transform: rotate(0.4deg); }
+.path:nth-child(3n) { background: #EEF9F0; }
+.path-list li { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+.chip { border: 1.5px solid var(--ink); border-radius: 3px; background: var(--surface); }
+.chip[aria-pressed="true"] { background: var(--saffron-soft); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--saffron); }
+.stage-switch { border: 1.5px solid var(--ink); background: var(--surface); }
+.stage-switch button { color: var(--ink); }
+.stage-switch button[aria-selected="true"] { background: var(--teal); color: #fff; }
+.lib-folder::before { background: var(--saffron); }
+.btn-download { border: 1.5px solid var(--teal); color: var(--teal); border-radius: 3px; }
+.btn-download:hover { background: var(--teal); color: #fff; }
+.site-footer { background: var(--surface); color: var(--ink); border-top: 2px solid var(--ink); }
+.site-footer .muted, .footer-nav a { color: var(--muted); }

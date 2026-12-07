@@ -1,0 +1,51 @@
+/* Design 10 · "Chalkboard": a classroom board. Dark green board, chalk-white text,
+   coloured chalk accents and a hand-lettered heading font. Dark in both colour modes. */
+@import url("https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --paper: #23352C; --surface: #2B4035; --ink: #F3F1E7; --muted: #C3CDBF; --line: #4A6355;
+  --teal: #FFE07A; --saffron: #FFE07A; --saffron-soft: #3A4A33; --blue: #9CC9FF; --green: #A8E6A1; --plum: #F2A9E0; --amber: #FFB878;
+  --band-teachers: #1C2C24; --band-applicants: #1C2C24; --band-crmef: #1C2C24; --band-neutral: #1C2C24; --band-communication: #1C2C24; --band-improvement: #1C2C24;
+  --on-band: #F3F1E7; --on-band-muted: #C3CDBF; --star: #FFE07A; --ok: #A8E6A1; --warn-bg: #3A4A33; --warn-ink: #FFE07A;
+  --font-display: "Patrick Hand", "Comic Sans MS", cursive; --radius: 6px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #23352C; --surface: #2B4035; --ink: #F3F1E7; --muted: #C3CDBF; --line: #4A6355; --teal: #FFE07A; --blue: #9CC9FF; --green: #A8E6A1; --plum: #F2A9E0; --amber: #FFB878; --saffron-soft: #3A4A33; --band-teachers: #1C2C24; --on-band: #F3F1E7; --on-band-muted: #C3CDBF; color-scheme: dark; } }
+body { background: radial-gradient(900px 500px at 20% 10%, rgba(255,255,255,.05), transparent 60%), radial-gradient(700px 400px at 90% 70%, rgba(255,255,255,.04), transparent 60%), var(--paper); }
+h1, h2, h3 { font-weight: 400; letter-spacing: 0.01em; }
+h2 { font-size: calc(var(--step-3) * 1.05); }
+.site-header { background: #6B4A2B; border-bottom: 6px solid #4E351E; box-shadow: 0 4px 0 #3A2716; }
+.nav a { color: #F7EBD8; }
+.nav a[aria-current="page"] { background: rgba(255,255,255,.12); color: #FFE07A; box-shadow: inset 0 -3px 0 #FFE07A; border-radius: 4px; }
+.nav .nav-contact { border-color: #F7EBD8; }
+@media (max-width: 1100px) { .nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 #FFE07A; } }
+.banner, .page-head { background: transparent !important; border-bottom: 2px dashed var(--line); }
+.banner-pattern, .page-head .banner-pattern { color: #fff; opacity: 0.05; }
+.banner h1 { font-size: clamp(2.8rem, 1.8rem + 4vw, 4.8rem); }
+.banner h1, .page-head h1 { color: #FFFFFF; text-shadow: 0 0 1px rgba(255,255,255,.6), 0 0 8px rgba(255,255,255,.12); }
+.eyebrow { color: var(--star); }
+.btn { border-radius: 6px; border: 2px solid currentColor; }
+.btn-primary, .btn-light { background: var(--star); color: #1C2C24; border-color: var(--star); }
+.btn-ghost { color: var(--ink); }
+.path, .resource, .panel, .guide, .post, .social, .book-panel, .lib-files, .lib-folder, .material, .version, .quick-folder {
+  background: var(--surface); border: 2px dashed var(--line); box-shadow: none;
+}
+.path { border-top: 2px dashed var(--line); }
+.path h3 { color: var(--star); font-size: 2rem; }
+.path-applicants h3 { color: var(--blue); } .path-crmef h3 { color: var(--green); }
+.path-communication h3 { color: var(--plum); } .path-improvement h3 { color: var(--amber); }
+.path:hover, .lib-folder:hover { border-style: solid; border-color: var(--star); }
+.path-list li { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+.chip { background: transparent; border: 2px solid var(--line); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--star); border-color: var(--star); color: #1C2C24; }
+.stage-switch { background: var(--surface); border-color: var(--line); }
+.stage-switch button { color: var(--ink); }
+.stage-switch button[aria-selected="true"] { background: var(--star); color: #1C2C24; }
+input, select, textarea { background: #1C2C24; border-color: var(--line); color: var(--ink); }
+.lib-file + .lib-file { border-color: var(--line); }
+.lib-file:hover { background: #324A3E; }
+.lib-folder::before { background: var(--star); }
+.btn-download { background: transparent; border: 2px solid var(--star); color: var(--star); }
+.btn-download:hover { background: var(--star); color: #1C2C24; }
+.lib-crumbs button, .meta .type { color: var(--star); }
+.site-footer { background: #6B4A2B; color: #F7EBD8; border-top: 6px solid #4E351E; }
+.site-footer .muted, .footer-nav a { color: #E6D3B8; }
