@@ -1035,16 +1035,32 @@
     block.innerHTML = "<h2>Comments</h2>" + (isSet(CM.hcbMod) ? '<p class="muted">Anyone can comment. No account needed.</p>' :
       '<p class="form-msg note">Comments open soon.</p>');
   });
+  /* Hidden moderation page (#comments): one tab per page that has comments */
+  var cmPages = $$("[data-comments]").map(function (b) { return b.getAttribute("data-comments"); }).filter(function (k) { return k !== "comments"; });
+  var cmKey = cmPages[0];
+  var cmTabs = $("#cmTabs");
+  if (cmTabs) {
+    cmTabs.innerHTML = cmPages.map(function (k) {
+      return '<button type="button" class="chip" data-cm="' + k + '" aria-pressed="' + (k === cmKey) + '">' + esc(pageNames[k] || k) + "</button>";
+    }).join("");
+    cmTabs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cm]"); if (!b) return;
+      cmKey = b.getAttribute("data-cm");
+      $$("[data-cm]", cmTabs).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      loadComments("comments");
+    });
+  }
   function loadComments(pageId) {
     if (!isSet(CM.hcbMod)) return;
     var block = $('[data-comments="' + pageId + '"]'); if (!block) return;
+    var key = pageId === "comments" ? cmKey : pageId;
     var old = $("#HCB_comment_box"); if (old) old.remove();
     var oldS = $("#hcbLoader"); if (oldS) oldS.remove();
     var box = document.createElement("div");
     box.id = "HCB_comment_box"; box.textContent = "Loading comments…";
     block.appendChild(box);
     /* One fixed address per page, so the live site and the preview share the same comments */
-    var page = (CM.pageBase || "https://teacherscompass.netlify.app/") + "#" + pageId;
+    var page = (CM.pageBase || "https://teacherscompass.netlify.app/") + "#" + key;
     window.hcb_user = window.hcb_user || {};
     window.hcb_user.PAGE = page;
     var s = document.createElement("script");
