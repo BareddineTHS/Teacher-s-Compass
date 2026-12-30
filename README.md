@@ -104,3 +104,8 @@ Drive file itself (`lh3.googleusercontent.com/d/<file id>`), so files added to t
 as long as the folder is "Anyone with the link can view". Sound files, links and text files show a drawn tile, and so does any
 file Google has no picture for. To use your own picture for a file, save it as `assets/thumbs/<file id>.webp` (400 px wide)
 and add the id to `assets/js/thumbs-data.js`. Lists made only of sound files stay as plain rows.
+
+## PDF and Word
+Every Word document has two download buttons, PDF and Word. If its folder also holds a PDF with exactly the same name, the two become
+one card and the PDF button gives that file. Otherwise Google makes the PDF from the Word document when it is asked for (files up to about 10 MB).
+A file that exists only as a PDF keeps one Download button.

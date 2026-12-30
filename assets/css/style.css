@@ -771,3 +771,5 @@ body.has-player { padding-bottom: 7.5rem; }
   .fcard .file-actions a::before { content: none; }
 }
 @media (max-width: 300px) { .fcards { grid-template-columns: minmax(0, 1fr); } }
+.btn-download[hidden] { display: none; }
+@media (max-width: 1240px) { .fcard .has-two a::before { content: none; } }

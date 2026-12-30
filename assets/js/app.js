@@ -86,9 +86,29 @@
     if (AUDIO_EXT.test(ext)) return '<a class="btn-small btn-view btn-play" href="' + esc(viewUrl(id, ext, "view")) + '" target="_blank" rel="noopener" data-view="' + esc(id) + '" data-ext="' + esc(ext) + '" data-name="' + esc(name) + '" aria-label="Play ' + esc(name) + '">Play</a>';
     return '<a class="btn-small btn-view" href="' + esc(viewUrl(id, ext, "view")) + '" target="_blank" rel="noopener" data-view="' + esc(id) + '" data-ext="' + esc(ext) + '" data-name="' + esc(name) + '" aria-label="View ' + esc(name) + '">View</a>';
   }
+  /* Word documents download as PDF or Word. If the same folder holds a PDF with the same name, the two become one card
+     and the PDF button gives that file; otherwise Google makes the PDF from the Word document on the spot. */
+  var WORD_EXT = /^(docx?|gdoc|odt)$/, pdfTwin = {}, tooBig = {};
+  [window.DRIVE].concat(Object.keys(window.DRIVES || {}).map(function (k) { return window.DRIVES[k]; })).forEach(function (snap) {
+    var pdfs = {}, items = (snap && snap.items) || [];
+    var key = function (n) { return n[2] + "|" + n[1].toLowerCase().trim(); };
+    items.forEach(function (n) { if (n[3] === "pdf") pdfs[key(n)] = n; });
+    items.forEach(function (n) {
+      if (n[4] > 10240) tooBig[n[0]] = 1;   /* Google converts files up to about 10 MB */
+      var t = WORD_EXT.test(n[3]) && pdfs[key(n)];
+      if (t && t[2] !== -1) { pdfTwin[n[0]] = t[0]; t[2] = -1; }   /* parent -1 takes the PDF out of the lists */
+    });
+  });
+  function pdfUrl(id) {
+    if (pdfTwin[id]) return fileUrl(pdfTwin[id], "pdf");
+    return tooBig[id] ? "" : "https://docs.google.com/document/d/" + id + "/export?format=pdf";
+  }
+  function downloadBtn(href, text, label) { return '<a class="btn-small btn-download" href="' + esc(href) + '" download rel="noopener" aria-label="' + esc(label) + '">' + text + "</a>"; }
   function fileActions(id, ext, name) {
-    return '<span class="file-actions">' + viewBtn(id, ext, name) +
-      '<a class="btn-small btn-download" href="' + esc(fileUrl(id, ext)) + '" download rel="noopener" aria-label="Download ' + esc(name) + '">Download</a></span>';
+    var pdf = WORD_EXT.test(ext) ? pdfUrl(id) : "";
+    return '<span class="file-actions' + (pdf ? " has-two" : "") + '">' + viewBtn(id, ext, name) +
+      (pdf ? downloadBtn(pdf, "PDF", "Download " + name + " as PDF") + downloadBtn(fileUrl(id, ext), "Word", "Download " + name + " as Word") :
+        downloadBtn(fileUrl(id, ext), "Download", "Download " + name)) + "</span>";
   }
   /* ---------- Thumbnails: every file is shown as a card with a picture of its first page or slide ----------
      Google makes the picture from the file itself, so new Drive files get one with no extra work here.
@@ -129,11 +149,11 @@
     if (t.hasAttribute("data-retry") || ownThumbs[t.getAttribute("data-thumb")]) { t.remove(); return; }
     t.setAttribute("data-retry", "1"); t.src = thumbUrl2(t.getAttribute("data-thumb"));
   }, true);
-  function extBadge(ext) { return '<span class="ext ext-' + esc(ext) + '">' + esc(extLabel[ext] || (ext || "file").toUpperCase()) + "</span>"; }
+  function extBadge(ext, two) { return two ? '<span class="ext ext-docx">PDF + WORD</span>' : '<span class="ext ext-' + esc(ext) + '">' + esc(extLabel[ext] || (ext || "file").toUpperCase()) + "</span>"; }
   /* The picture opens the file, like the View button (so keyboards and screen readers skip it) */
   function picLink(id, ext, name) {
     return '<a class="pic-link" href="' + esc(viewUrl(id, ext, "view")) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-view="' + esc(id) + '" data-ext="' + esc(ext) + '" data-name="' + esc(name) + '">' +
-      filePic(id, ext, extBadge(ext)) + "</a>";
+      filePic(id, ext, extBadge(ext, WORD_EXT.test(ext) && pdfUrl(id))) + "</a>";
   }
   /* n = a Drive item; label = the name to show; note = extra HTML under the name (folder path) */
   function fileCard(n, label, note) {
@@ -575,7 +595,7 @@
   /* Realm tabs: the Textbook Realm is the library; the PPT Realm is coming soon */
   function countRealms() {
     var c = 0;
-    DR.forEach(function (n, i) { if (i && !drIsDir(i)) c++; });
+    DR.forEach(function (n, i) { if (i && !drIsDir(i) && n[2] !== -1) c++; });
     $('.realm-count[data-count="textbook"]').textContent = hasDrive ? c.toLocaleString("en") + " files" : "";
   }
   $("#realms").addEventListener("click", function (e) {
@@ -955,7 +975,7 @@
     gLibs.forEach(function (l) {
       var it = l.snap.items, names = it.map(function (n, i) { return i && n[3] === "d" ? n[1].replace(/^\d+\s*[-.]\s*/, "") : n[1]; });
       it.forEach(function (n, i) {
-        if (!i || n[3] === "d") return;
+        if (!i || n[3] === "d" || n[2] === -1) return;
         var p = [], j = n[2];
         while (j > 0) { p.unshift(names[j]); j = it[j][2]; }
         var path = p.join(" / ");
@@ -1117,7 +1137,9 @@
     $("#viewerTitle").textContent = name || "File";
     $("#viewerFrame").src = viewUrl(id, ext, "preview");
     $("#viewerTab").href = viewUrl(id, ext, "view");
-    $("#viewerDl").href = fileUrl(id, ext);
+    var pdf = WORD_EXT.test(ext) ? pdfUrl(id) : "";
+    $("#viewerDl").href = fileUrl(id, ext); $("#viewerDl").textContent = pdf ? "Word" : "Download";
+    $("#viewerPdf").hidden = !pdf; if (pdf) $("#viewerPdf").href = pdf;
     viewer.hidden = false; document.body.classList.add("no-scroll");
     $("#viewerClose").focus();
   }
