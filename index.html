@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/designs/15-library.css">
 <link rel="stylesheet" href="assets/css/designs/19-voyage.css">
+<script src="assets/js/voyage.js"></script>
 </head>
 <body>
 <!--SITE-START-->
@@ -129,15 +130,15 @@
             <button class="btn btn-ghost" type="button" data-open-search>Search every file</button>
           </div>
         </div>
-        <div class="vy-dial" aria-hidden="true">
-          <svg class="vy-ring" viewBox="-18 -18 276 276">
+        <button type="button" class="vy-dial" data-vy-theme aria-label="Switch between day mode and night mode">
+          <svg class="vy-ring" aria-hidden="true" viewBox="-18 -18 276 276">
             <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
             <circle cx="120" cy="120" r="104" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="1.2 9.691" opacity=".8"/>
             <circle cx="120" cy="120" r="102" fill="none" stroke="currentColor" stroke-width="12" stroke-dasharray="2 51.407" stroke-dashoffset="1"/>
             <g fill="currentColor" font-size="13" font-weight="700" text-anchor="middle"><text x="120" y="2">N</text><text x="244" y="125">E</text><text x="120" y="249">S</text><text x="-4" y="125">W</text></g>
           </svg>
-          <svg class="banner-logo"><use href="#logo"/></svg>
-        </div>
+          <svg class="banner-logo" aria-hidden="true"><use href="#logo"/></svg>
+        </button>
       </div>
       <nav class="wrap vy-route" aria-label="Where do you want to go?">
         <svg class="vy-route-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 160 -6, 330 46, 500 20 S 840 -4, 1000 22" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
@@ -603,25 +604,24 @@
     <svg class="vy-fd-rose"><use href="#logo"/></svg>
     <svg class="vy-fd-shelf"><rect width="100%" height="96" fill="url(#vyShelf)"/></svg>
   </div>
-  <div class="wrap footer-row">
+  <div class="wrap vy-foot">
     <div class="footer-brand">
-      <svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>
+      <button type="button" class="vy-foot-compass" data-vy-theme aria-label="Switch between day mode and night mode"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg></button>
       <div>
         <p class="footer-name">Teacher's Compass</p>
         <p class="muted">Free English materials for Moroccan middle and high school classrooms.</p>
       </div>
     </div>
-    <div class="footer-map">
-      <nav aria-label="Libraries"><h2>Libraries</h2>
-        <a href="#teachers">Teachers</a><a href="#applicants">Teaching Applicants</a><a href="#crmef">CRMEF Trainees</a>
-        <a href="#communication">English Communication</a><a href="#improvement">English Improvement</a></nav>
-      <nav aria-label="Help"><h2>Help</h2>
-        <a href="#howto">How-To guides</a><a href="#forum">Forum</a></nav>
-      <nav aria-label="Contact"><h2>Contact</h2>
-        <a href="#contact">Send a message</a><a id="footIg" href="#" target="_blank" rel="noopener">Instagram</a><a id="footWa" href="#" target="_blank" rel="noopener">WhatsApp</a></nav>
+    <div class="vy-soc-row" aria-label="Contact">
+      <a class="vy-soc" id="footIg" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg><span><small>Instagram</small><b data-vy-ig>Open Instagram</b></span></a>
+      <a class="vy-soc" id="footWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg><span><small>WhatsApp</small><b data-vy-wa>Open WhatsApp</b></span></a>
+      <a class="vy-soc" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span><small>Message</small><b>Write to us</b></span></a>
     </div>
   </div>
-  <div class="wrap footer-legal"><p class="vy-gift">A gift to the teachers of English in Morocco. Free to download, free to adapt.</p><p>&copy; 2026 Teacher's Compass. All rights reserved.</p></div>
+  <nav class="wrap vy-foot-links" aria-label="Footer">
+    <a href="#teachers">Teachers</a><a href="#applicants">Applicants</a><a href="#crmef">CRMEF</a><a href="#communication">Communication</a><a href="#improvement">Improvement</a><a href="#howto">How-To</a><a href="#forum">Forum</a>
+  </nav>
+  <div class="wrap footer-legal"><p class="vy-gift">A gift to the teachers of English in Morocco.</p><p>&copy; 2026 Teacher's Compass</p></div>
   <div class="vy-stripe" aria-hidden="true"></div>
 </footer>
 <!--SITE-END-->
