@@ -1,0 +1,86 @@
+/* Design 19 · "Voyage": visual layer on top of Library. Same fonts, colours and layout; adds the
+   chart look: gold route arcs, a compass dial, a route of destinations in the hero, a large faint
+   compass on every page head, and a layered footer (stars, arc, compass, bookshelf, stripe).
+   Remove this one <link> to get plain Library back. */
+
+/* ---------- shared bits ---------- */
+.vy-stripe { height: 6px; background: linear-gradient(90deg, #7A1F2B 0 33.33%, #D4AF5A 33.33% 66.66%, #3F5E3A 66.66%); position: relative; z-index: 2; }
+.section-title { display: flex; align-items: center; gap: .6rem; }
+.section-title::before { content: ""; flex: none; width: .95em; height: .95em; background: var(--star);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+
+/* ---------- home hero ---------- */
+.banner { background:
+    radial-gradient(60% 90% at 82% 40%, rgba(212,175,90,.20), transparent 62%),
+    radial-gradient(70% 80% at 0% 100%, rgba(0,0,0,.35), transparent 70%),
+    linear-gradient(160deg, #6A1A27 0%, #4A1019 55%, #2E0A10 100%); }
+.banner-pattern { opacity: .2; -webkit-mask-image: radial-gradient(90% 120% at 85% 30%, #000 20%, transparent 78%); mask-image: radial-gradient(90% 120% at 85% 30%, #000 20%, transparent 78%); }
+.vy-arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.banner-inner { padding-block: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem); gap: clamp(2rem, 5vw, 4.5rem); }
+.banner h1 { text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.banner .eyebrow { display: inline-flex; align-items: center; gap: .7rem; }
+.banner .eyebrow::before { content: ""; width: 2.2rem; height: 1px; background: var(--star); }
+
+.vy-dial { position: relative; width: clamp(210px, 27vw, 330px); aspect-ratio: 1; display: grid; place-items: center; color: var(--star); }
+.vy-dial::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(241,213,140,.28), rgba(241,213,140,.08) 55%, transparent 72%); }
+.vy-ring { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--font-display); }
+.vy-dial .banner-logo { position: relative; width: 70%; height: 70%; color: #F8EBD2; filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .vy-dial .banner-logo { animation: vy-settle 2.6s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes vy-settle { 0% { transform: rotate(-38deg); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+}
+
+/* the route: five destinations on a dashed gold line */
+.vy-route { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; padding-top: 1.6rem; padding-bottom: clamp(1.6rem, 3vw, 2.4rem); }
+.vy-route-line { position: absolute; left: 16px; right: 16px; top: 0; width: calc(100% - 32px); height: 40px; color: var(--star); opacity: .85; pointer-events: none; }
+.vy-route a { position: relative; display: flex; align-items: flex-start; gap: .6rem; padding: .55rem .6rem; border-radius: 4px; color: #F8EBD2; text-decoration: none; transition: background .2s, transform .2s; }
+.vy-route a:hover, .vy-route a:focus-visible { background: rgba(248,235,210,.09); transform: translateY(-2px); }
+.vy-route i { flex: none; width: 14px; height: 14px; margin-top: .28rem; border-radius: 50%; background: var(--star); box-shadow: 0 0 0 4px rgba(212,175,90,.22), 0 0 14px rgba(241,213,140,.6); }
+.vy-route a:first-of-type i { background: #C1272D; box-shadow: 0 0 0 4px rgba(193,39,45,.3), 0 0 14px rgba(193,39,45,.6); }
+.vy-route span { display: grid; min-width: 0; }
+.vy-route b { font-family: var(--font-display); font-size: 1rem; }
+.vy-route small { color: var(--on-band-muted); font-size: .82rem; }
+@media (max-width: 860px) {
+  .vy-route { grid-template-columns: 1fr 1fr; padding-top: .4rem; border-top: 1px dashed rgba(212,175,90,.5); }
+  .vy-route-line { display: none; }
+}
+@media (max-width: 700px) {
+  .vy-dial { display: grid; position: absolute; right: -70px; top: 8px; width: 230px; opacity: .22; pointer-events: none; }
+  .vy-dial .banner-logo { display: block; }
+  .banner-text { position: relative; }
+}
+
+/* ---------- section page heads ---------- */
+.page-head { isolation: isolate; }
+.page-head > .wrap { position: relative; z-index: 1; }
+.page-head::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(50% 120% at 88% 50%, rgba(212,175,90,.18), transparent 65%),
+    linear-gradient(100deg, rgba(0,0,0,.28), transparent 55%); }
+.page-head::after { content: ""; position: absolute; z-index: 0; pointer-events: none; right: max(2vw, calc(50% - 600px)); top: 50%; width: clamp(240px, 34vw, 430px); aspect-ratio: 1; transform: translateY(-50%) rotate(-12deg); opacity: .17;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%23F1D58C'%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23F1D58C' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23F1D58C' stroke-width='2.4' stroke-dasharray='.5 2.22'/%3E%3Cpolygon points='45.44,18.56 36,32 45.44,45.44 32,36 18.56,45.44 28,32 18.56,18.56 32,28' opacity='.55'/%3E%3Cpolygon points='32,5 35.54,28.46 59,32 35.54,35.54 32,59 28.46,35.54 5,32 28.46,28.46'/%3E%3C/svg%3E") center/contain no-repeat; }
+@media (max-width: 700px) { .page-head::after { right: -90px; opacity: .12; } }
+
+/* ---------- footer ---------- */
+.site-footer { position: relative; overflow: hidden; isolation: isolate; border-top: 0;
+  background: radial-gradient(80% 70% at 50% 100%, rgba(122,31,43,.55), transparent 70%), linear-gradient(180deg, #4A1019 0%, #3A1017 45%, #2A1611 100%); }
+.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 2; background: linear-gradient(90deg, transparent, #F1D58C 30%, #D4AF5A 70%, transparent); }
+.site-footer > .wrap { position: relative; z-index: 1; }
+.vy-fd { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.vy-fd svg { position: absolute; }
+.vy-fd-stars { inset: 0; width: 100%; height: 100%; color: #F1D58C; opacity: .07; }
+.vy-fd-arc { left: 0; top: 0; width: 100%; height: 70%; opacity: .8; }
+.vy-fd-rose { right: max(-40px, calc(50% - 640px)); bottom: 10px; width: clamp(240px, 30vw, 380px); height: clamp(240px, 30vw, 380px); color: #F1D58C; opacity: .09; transform: rotate(-14deg); filter: grayscale(1) sepia(1); }
+.vy-fd-shelf { left: 0; bottom: 6px; width: 100%; height: 96px; color: #E9C988; opacity: .27; }
+.footer-row { padding-block: 2.8rem 1.5rem; }
+.site-footer .brand-mark { width: 54px; height: 54px; filter: drop-shadow(0 0 14px rgba(241,213,140,.45)); }
+.footer-name { font-size: 1.3rem; }
+.footer-map a { position: relative; transition: color .15s, padding .15s; }
+.footer-map a:hover { color: var(--star); text-decoration: none; padding-left: .5rem; }
+.footer-map a:hover::before { content: ""; position: absolute; left: -.35rem; top: .55em; width: .5rem; height: 1px; background: var(--star); }
+.footer-legal { border-top: 1px solid rgba(212,175,90,.35); opacity: 1; padding-bottom: 112px; color: #D8C7A8; display: grid; gap: .3rem; }
+.footer-legal .vy-gift { font-family: var(--font-display); font-style: italic; color: #F1E5CC; font-size: .95rem; }
+.site-footer > .vy-stripe { position: absolute; left: 0; right: 0; bottom: 0; }
+
+.banner .btn-ghost { background: rgba(46,10,16,.55); }
+@media (max-width: 700px) { .vy-arcs, .vy-fd-arc { display: none; } }
