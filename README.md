@@ -97,3 +97,10 @@ For a thumbnail, upload an image and set `thumb`; otherwise a coloured tile is d
 
 ## Realms
 High School and Middle School each have two tabs above the library. **The Textbook Realm** (default) is the whole current library: lesson plans, worksheets, warm-up and exit ticket PPTs, all based on the textbooks. **The PPT Realm** is a "coming soon" panel for a future Drive of one-hour lesson PPTs with their lesson plans. When that Drive exists, give it a snapshot and show it in #realmPpt.
+
+## Thumbnails
+Every file in the libraries is a card with a picture of its first page or slide. Google makes the picture from the
+Drive file itself (`lh3.googleusercontent.com/d/<file id>`), so files added to the `*-data.js` snapshots get one with no extra work,
+as long as the folder is "Anyone with the link can view". Sound files, links and text files show a drawn tile, and so does any
+file Google has no picture for. To use your own picture for a file, save it as `assets/thumbs/<file id>.webp` (400 px wide)
+and add the id to `assets/js/thumbs-data.js`. Lists made only of sound files stay as plain rows.

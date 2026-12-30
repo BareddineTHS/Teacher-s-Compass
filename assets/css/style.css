@@ -730,3 +730,44 @@ body.has-player { padding-bottom: 7.5rem; }
 
 /* Copyright line (31 Oct) */
 .footer-legal{margin:1rem auto 0;padding-top:.75rem;padding-bottom:1rem;border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 20%,transparent);font-size:.85rem;opacity:.75;text-align:center}
+
+/* ---------- Thumbnails: files shown as cards with a picture of the first page or slide ---------- */
+.fcards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.fcards-sm { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.material-list > .fcards { grid-column: 1 / -1; }
+.fcard { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.fcard:hover, .fcard:focus-within { border-color: var(--teal); box-shadow: 0 10px 20px -14px rgba(40, 20, 10, 0.55); }
+.pic-link { display: block; text-decoration: none; }
+.pic { --tint: #1F5FAD; position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; color: var(--tint); background: color-mix(in srgb, var(--tint) 12%, var(--surface)); border-bottom: 1px solid var(--line); }
+.pic-slides { --tint: #C2571A; } .pic-audio { --tint: #6B4BA8; } .pic-video { --tint: #B3261E; } .pic-image { --tint: #2E7D5B; } .pic-sheet { --tint: #1E7145; } .pic-folder { --tint: var(--teal); }
+.pic-tile { position: absolute; left: 50%; top: 50%; width: 34%; max-width: 84px; transform: translate(-50%, -50%); opacity: 0.75; }
+/* Pages show their top half, where the title is; slides and wide pictures show whole */
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff; opacity: 0; transition: opacity .25s; }
+.pic img.is-in { opacity: 1; }
+.pic-doc img:not(.is-wide) { transform: scale(1.12); transform-origin: 50% 12%; }   /* trims the empty page margins */
+.pic img.is-wide { object-fit: contain; object-position: center; background: color-mix(in srgb, var(--ink) 10%, var(--surface)); }
+.pic .ext { position: absolute; right: 0; bottom: 0; min-width: 0; padding: 0.22rem 0.4rem; font-size: 0.6rem; line-height: 1.2; border-radius: 5px 0 0 0; }
+.fcard .lib-name { padding: 0.6rem 0.7rem 0.7rem; align-content: start; flex: 1; }
+.fcard .lib-name b { line-height: 1.3; font-size: 0.92rem; }
+.fcard .lib-name .muted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.fcard .file-actions { display: flex; flex-wrap: nowrap; gap: 0; border-top: 1px solid var(--line); }
+.fcard .file-actions a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.4rem 0.3rem; border: 0; border-radius: 0; background: none; text-decoration: none; white-space: nowrap; font-size: 0.85rem; }
+.fcard .file-actions a + a { border-left: 1px solid var(--line); }
+.fcard .file-actions a::before { white-space: pre; }
+.fcard .file-actions a:hover { background: var(--teal); color: var(--paper); }
+.fcard-open { display: flex; flex-direction: column; flex: 1; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fcard-open .link-arrow { display: flex; align-items: center; justify-content: center; min-height: 45px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--teal); }
+.fcard-open .link-arrow::after { white-space: pre; }
+.unit-line { grid-template-columns: minmax(0, 1fr); }
+.version { align-content: start; }
+.version > .pic, .version-file .pic-link { border-radius: 5px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 0.3rem; }
+.book-panel { align-items: start; }
+.version-file .pic { border-bottom: 0; }
+@media (max-width: 560px) {
+  .fcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .fcard .lib-name { padding: 0.5rem 0.55rem 0.6rem; }
+  .fcard .lib-name b { font-size: 0.86rem; }
+  .fcard .file-actions a { font-size: 0.8rem; }
+  .fcard .file-actions a::before { content: none; }
+}
+@media (max-width: 300px) { .fcards { grid-template-columns: minmax(0, 1fr); } }

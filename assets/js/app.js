@@ -90,6 +90,67 @@
     return '<span class="file-actions">' + viewBtn(id, ext, name) +
       '<a class="btn-small btn-download" href="' + esc(fileUrl(id, ext)) + '" download rel="noopener" aria-label="Download ' + esc(name) + '">Download</a></span>';
   }
+  /* ---------- Thumbnails: every file is shown as a card with a picture of its first page or slide ----------
+     Google makes the picture from the file itself, so new Drive files get one with no extra work here.
+     A drawn tile sits under each picture: it shows while the picture loads, and stays for audio, links
+     and the few files Google has no picture for. */
+  var thumbWidth = (navigator.connection || {}).saveData ? 240 : 400;
+  /* Files listed in thumbs-data.js have their own picture in assets/thumbs */
+  var ownThumbs = {};
+  (window.OWN_THUMBS || []).forEach(function (id) { ownThumbs[id] = 1; });
+  function thumbUrl(id) { if (ownThumbs[id]) return "assets/thumbs/" + id + ".webp"; return "https://lh3.googleusercontent.com/d/" + id + "=w" + thumbWidth + "-rw"; }
+  function thumbUrl2(id) { return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + thumbWidth; }
+  function shapeOf(ext) {
+    return AUDIO_EXT.test(ext) ? "audio" : /^(mp4|mov|webm|url)$/.test(ext) ? "video" : /^(pptx?|gslides)$/.test(ext) ? "slides" :
+      /^(xlsx?|gsheet)$/.test(ext) ? "sheet" : /^(jpe?g|png|gif|webp)$/.test(ext) ? "image" : "doc";
+  }
+  var tileArt = {
+    audio: '<path d="M6 20v8M12 14v20M18 8v32M24 16v16M30 11v26M36 17v14M42 21v6"/>',
+    video: '<rect x="4" y="9" width="40" height="30" rx="4"/><path d="M20 18v12l10-6z" fill="currentColor"/>',
+    slides: '<rect x="4" y="8" width="40" height="26" rx="2"/><path d="M12 17h16M12 24h10M24 34v7M17 41h14"/>',
+    sheet: '<rect x="6" y="7" width="36" height="34" rx="2"/><path d="M6 17h36M6 29h36M18 7v34"/>',
+    image: '<rect x="5" y="8" width="38" height="32" rx="2"/><circle cx="16" cy="18" r="3.5"/><path d="m5 35 12-10 8 7 7-6 11 9"/>',
+    folder: '<path d="M4 38V11h14l4 5h22v22z"/>',
+    doc: '<path d="M11 4h18l9 9v31H11zM29 4v9h9M17 21h15M17 28h15M17 35h9"/>'
+  };
+  function filePic(id, ext, inner) {
+    var shape = ext === "d" ? "folder" : shapeOf(ext);
+    return '<span class="pic pic-' + shape + '"><svg class="pic-tile" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + tileArt[shape] + "</svg>" +
+      (id && shape !== "audio" && ext !== "url" && ext !== "txt" ? '<img src="' + esc(thumbUrl(id)) + '" data-thumb="' + esc(id) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") + (inner || "") + "</span>";
+  }
+  document.addEventListener("load", function (e) {
+    var t = e.target; if (!t.getAttribute || !t.getAttribute("data-thumb")) return;
+    t.classList.toggle("is-wide", t.naturalWidth > t.naturalHeight * 1.2);
+    t.classList.add("is-in");
+  }, true);
+  /* No picture at the first address: try the second one once, then leave the drawn tile */
+  document.addEventListener("error", function (e) {
+    var t = e.target; if (!t.getAttribute || !t.getAttribute("data-thumb")) return;
+    if (t.hasAttribute("data-retry") || ownThumbs[t.getAttribute("data-thumb")]) { t.remove(); return; }
+    t.setAttribute("data-retry", "1"); t.src = thumbUrl2(t.getAttribute("data-thumb"));
+  }, true);
+  function extBadge(ext) { return '<span class="ext ext-' + esc(ext) + '">' + esc(extLabel[ext] || (ext || "file").toUpperCase()) + "</span>"; }
+  /* The picture opens the file, like the View button (so keyboards and screen readers skip it) */
+  function picLink(id, ext, name) {
+    return '<a class="pic-link" href="' + esc(viewUrl(id, ext, "view")) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-view="' + esc(id) + '" data-ext="' + esc(ext) + '" data-name="' + esc(name) + '">' +
+      filePic(id, ext, extBadge(ext)) + "</a>";
+  }
+  /* n = a Drive item; label = the name to show; note = extra HTML under the name (folder path) */
+  function fileCard(n, label, note) {
+    return '<li class="fcard">' + picLink(n[0], n[3], n[1]) +
+      '<span class="lib-name" title="' + esc(n[1]) + '"><b>' + esc(label || n[1]) + "</b>" + (note ? '<span class="muted">' + note + "</span>" : "") +
+      (n[4] ? '<span class="muted lib-size">' + fmtKB(n[4]) + "</span>" : "") + "</span>" + fileActions(n[0], n[3], n[1]) + "</li>";
+  }
+  function fileRow(n, note) {
+    return '<li class="lib-file">' + extBadge(n[3]) + '<span class="lib-name"><b>' + esc(n[1]) + "</b>" + (note ? '<span class="muted">' + note + "</span>" : "") + "</span>" +
+      '<span class="muted lib-size">' + fmtKB(n[4]) + "</span>" + fileActions(n[0], n[3], n[1]) + "</li>";
+  }
+  /* A list of files: [{ n: item, note: html }]. Cards with pictures, or plain rows when they are all sound files. */
+  function fileList(list) {
+    if (list.every(function (f) { return AUDIO_EXT.test(f.n[3]); }))
+      return '<ul class="lib-files">' + list.map(function (f) { return fileRow(f.n, f.note); }).join("") + "</ul>";
+    return '<ul class="fcards">' + list.map(function (f) { return fileCard(f.n, "", f.note); }).join("") + "</ul>";
+  }
   /* Page numbers under long lists: Previous 1 2 3 ... Next */
   var PER_PAGE = 25;
   function pager(total, pg, per) {
@@ -238,12 +299,8 @@
   function drPathText(i, root) { return drTrail(DR[i][2], root).slice(1).map(drName).join(" / "); }
   function fmtKB(kb) { return !kb ? "" : kb >= 1024 ? (kb / 1024).toFixed(kb >= 10240 ? 0 : 1) + " MB" : kb + " KB"; }
   var extLabel = { gdoc: "DOCX", gslides: "PPTX", gsheet: "XLSX", url: "LINK" };
-  function drFileRow(i, root, showPath) {
-    var n = DR[i], ext = n[3], label = extLabel[ext] || (ext || "file").toUpperCase();
-    return '<li class="lib-file"><span class="ext ext-' + esc(ext) + '">' + esc(label) + "</span>" +
-      '<span class="lib-name"><b>' + esc(n[1]) + "</b>" + (showPath ? '<span class="muted">' + esc(drPathText(i, root)) + "</span>" : "") + "</span>" +
-      '<span class="muted lib-size">' + fmtKB(n[4]) + "</span>" +
-      fileActions(n[0], ext, n[1]) + '</li>';
+  function drFiles(list, root, showPath) {
+    return fileList(list.map(function (i) { return { n: DR[i], note: showPath ? esc(drPathText(i, root)) : "" }; }));
   }
   function drCount(i) {
     var c = 0, st = [i];
@@ -276,7 +333,7 @@
       lib.pg = clampPage(lib.pg || 1, hits.length);
       var shown = pageSlice(hits, lib.pg);
       box.innerHTML = '<div class="lib"><nav class="lib-crumbs" aria-label="Folder">' + crumbs + '</nav>' +
-        (shown.length ? '<ul class="lib-files">' + shown.map(function (i) { return drFileRow(i, lib.at, true); }).join("") + "</ul>" :
+        (shown.length ? drFiles(shown, lib.at, true) :
           '<p class="empty">Nothing matches yet. Try another word, or clear the filters.</p>') +
         pager(hits.length, lib.pg) + "</div>";
       $("#fCount").textContent = hits.length + (hits.length === 1 ? " file" : " files");
@@ -288,7 +345,7 @@
         var c = drCount(i);
         return '<button type="button" class="lib-folder" data-open="' + i + '"><b>' + esc(drName(i)) + '</b><span class="muted">' + c + (c === 1 ? " file" : " files") + "</span></button>";
       }).join("") + "</div>" : "") +
-      (files.length ? '<ul class="lib-files">' + files.map(function (i) { return drFileRow(i, root, false); }).join("") + "</ul>" : "") +
+      (files.length ? drFiles(files, root, false) : "") +
       (!dirs.length && !files.length ? '<p class="empty">This folder is empty for now.</p>' : "") + "</div>";
     var total = drCount(lib.at);
     $("#fCount").textContent = total + (total === 1 ? " file in this folder" : " files in this folder");
@@ -337,8 +394,8 @@
   /* A book tile: a file in the Drive library downloads, a folder opens below, otherwise the link from content.js */
   function partTile(label, i, link) {
     if (i === undefined || i < 0) return versionTile(label, "Open in Drive", link);
-    if (drIsDir(i)) return '<button type="button" class="version" data-open="' + i + '"><b>' + esc(label) + '</b><span class="muted">Browse ' + drCount(i) + " files</span></button>";
-    return '<div class="version version-file"><b>' + esc(label) + '</b><span class="muted">' + (fmtKB(DR[i][4]) || "File") + "</span>" + fileActions(DR[i][0], DR[i][3], label) + "</div>";
+    if (drIsDir(i)) return '<button type="button" class="version" data-open="' + i + '">' + filePic("", /audio/i.test(label) ? "mp3" : "d") + '<b>' + esc(label) + '</b><span class="muted">Browse ' + drCount(i) + " files</span></button>";
+    return '<div class="version version-file">' + picLink(DR[i][0], DR[i][3], DR[i][1]) + '<b>' + esc(label) + '</b><span class="muted">' + (fmtKB(DR[i][4]) || "File") + "</span>" + fileActions(DR[i][0], DR[i][3], label) + "</div>";
   }
   function renderBookPanel(name) {
     var panel = $("#bookPanel");
@@ -373,19 +430,14 @@
     return out;
   }
   var isAudio = function (i) { return /^(mp3|m4a|wav|ogg)$/.test(DR[i][3]); };
-  function fileChip(i) {
-    var n = DR[i], label = extLabel[n[3]] || (n[3] || "file").toUpperCase();
-    return '<span class="fchip-wrap"><a class="fchip" href="' + esc(fileUrl(n[0], n[3])) + '" download rel="noopener" title="Download ' + esc(n[1]) + '">' +
-      '<span class="ext ext-' + esc(n[3]) + '">' + esc(label) + "</span>" + esc(cleanName(n[1])) + "</a>" +
-      '<a class="fchip-view" href="' + esc(viewUrl(n[0], n[3], "view")) + '" target="_blank" rel="noopener" data-view="' + esc(n[0]) + '" data-ext="' + esc(n[3]) + '" data-name="' + esc(n[1]) + '" title="View ' + esc(n[1]) + '" aria-label="View ' + esc(n[1]) + '">View</a></span>';
-  }
   function unitLine(title, files, folder) {
     /* A layout can draw the unit sections its own way (Journey groups each lesson's plan, worksheet and audio) */
     if (window.TC_unitLine) return window.TC_unitLine(title, files, folder, { DR: DR, esc: esc, cleanName: cleanName, fileUrl: fileUrl, viewUrl: viewUrl, kindsOf: kindsOf, extLabel: extLabel });
     var audio = files.filter(isAudio), other = files.filter(function (i) { return !isAudio(i); });
-    var chips = other.map(fileChip).join("") +
-      (audio.length ? '<button type="button" class="fchip fchip-audio" data-open="' + folder + '"><span class="ext ext-mp3">AUDIO</span>' + audio.length + (audio.length === 1 ? " track" : " tracks") + "</button>" : "");
-    return '<div class="unit-line"><h4>' + esc(title) + '</h4><div class="unit-files">' + (chips || '<span class="muted">Coming soon</span>') + "</div></div>";
+    var cards = other.map(function (i) { return fileCard(DR[i], cleanName(DR[i][1])); }).join("") +
+      (audio.length ? '<li class="fcard"><button type="button" class="fcard-open" data-open="' + folder + '">' + filePic("", "mp3", '<span class="ext ext-mp3">AUDIO</span>') +
+        '<span class="lib-name"><b>Audio</b><span class="muted">' + audio.length + (audio.length === 1 ? " track" : " tracks") + '</span></span><span class="link-arrow">Open</span></button></li>' : "");
+    return '<div class="unit-line"><h4>' + esc(title) + "</h4>" + (cards ? '<ul class="fcards fcards-sm">' + cards + "</ul>" : '<span class="muted">Coming soon</span>') + "</div>";
   }
   function sharedTitle(t) {
     return /warm/i.test(t) ? "Warm-ups" : /exit/i.test(t) ? "Exit tickets" : /audio/i.test(t) ? "Audio" : /flash/i.test(t) ? "E-Flashcards" : /video/i.test(t) ? "Video links" : t;
@@ -573,7 +625,7 @@
   if (hasDrive) {
     var plans = DR.map(function (n, i) { return i; }).filter(function (i) { return !drIsDir(i) && /^annual plan/i.test(DR[i][1]); });
     $(".section-title", $("#homeRecent").parentNode).textContent = "Annual plannings 2026–27";
-    $("#homeRecent").innerHTML = '<ul class="lib-files">' + plans.map(function (i) { return drFileRow(i, 0, true); }).join("") + "</ul>";
+    $("#homeRecent").innerHTML = drFiles(plans, 0, true);
   } else {
     $("#homeRecent").innerHTML = (S.materials || []).slice(0, 6).map(materialCard).join("");
   }
@@ -600,13 +652,6 @@
     var trail = function (i) { var t = []; while (i > 0) { t.unshift(i); i = items[i][2]; } t.unshift(0); return t; };
     var where = function (i, from) { return trail(items[i][2]).filter(function (j) { return j && trail(j).indexOf(from) !== -1 && j !== from; }).map(name).join(" / "); };
     function total(i) { var c = 0, st = [i]; while (st.length) (kids[st.pop()] || []).forEach(function (k) { if (isDir(k)) st.push(k); else c++; }); return c; }
-    function row(i, path) {
-      var n = items[i], label = extLabel[n[3]] || (n[3] || "file").toUpperCase();
-      return '<li class="lib-file"><span class="ext ext-' + esc(n[3]) + '">' + esc(label) + "</span>" +
-        '<span class="lib-name"><b>' + esc(n[1]) + "</b>" + (path ? '<span class="muted">' + esc(path) + "</span>" : "") + "</span>" +
-        '<span class="muted lib-size">' + fmtKB(n[4]) + "</span>" +
-        fileActions(n[0], n[3], n[1]) + '</li>';
-    }
     function render() {
       var crumbs = trail(open).map(function (j, k, all) {
         var label = j ? name(j) : "All folders";
@@ -621,7 +666,7 @@
         });
         if (pgKey !== q + "|" + open) { pgKey = q + "|" + open; pg = 1; }
         pg = clampPage(pg, hits.length);
-        html = hits.length ? '<ul class="lib-files">' + pageSlice(hits, pg).map(function (i) { return row(i, where(i, open)); }).join("") + "</ul>" + pager(hits.length, pg) :
+        html = hits.length ? fileList(pageSlice(hits, pg).map(function (i) { return { n: items[i], note: esc(where(i, open)) }; })) + pager(hits.length, pg) :
           '<p class="empty">Nothing matches yet. Try another word.</p>';
         count.textContent = hits.length + (hits.length === 1 ? " file" : " files");
       } else {
@@ -630,7 +675,7 @@
             var c = total(i);
             return '<button type="button" class="lib-folder" data-open="' + i + '"><b>' + esc(name(i)) + '</b><span class="muted">' + (c ? c + (c === 1 ? " file" : " files") : "Coming soon") + "</span></button>";
           }).join("") + "</div>" : "") +
-          (files.length ? '<ul class="lib-files">' + files.map(function (i) { return row(i, ""); }).join("") + "</ul>" : "") +
+          (files.length ? fileList(files.map(function (i) { return { n: items[i] }; })) : "") +
           (!dirs.length && !files.length ? '<p class="empty">Nothing here yet. New files will appear soon.</p>' : "");
         var t = total(open);
         count.textContent = t + (t === 1 ? " file" : " files") + (open ? " in this folder" : "");
@@ -936,13 +981,7 @@
     gPg = clampPage(gPg, hits.length, 20);
     var shown = pageSlice(hits, gPg, 20);
     box.innerHTML = (shown.length ? '<p class="muted search-count">' + hits.length + (hits.length === 1 ? " file" : " files") + (hits.length > 20 ? ", best matches first" : "") + "</p>" +
-      '<ul class="lib-files">' + shown.map(function (r) {
-        var n = r.n, label = extLabel[n[3]] || (n[3] || "file").toUpperCase();
-        return '<li class="lib-file"><span class="ext ext-' + esc(n[3]) + '">' + esc(label) + "</span>" +
-          '<span class="lib-name"><b>' + esc(n[1]) + '</b><span class="muted"><span class="lib-tag">' + esc(r.lib) + "</span> " + esc(r.path) + "</span></span>" +
-          '<span class="muted lib-size">' + fmtKB(n[4]) + "</span>" +
-          fileActions(n[0], n[3], n[1]) + '</li>';
-      }).join("") + "</ul>" + pager(hits.length, gPg, 20) : '<p class="empty">Nothing matches yet. Try fewer or different words.</p>');
+      fileList(shown.map(function (r) { return { n: r.n, note: '<span class="lib-tag">' + esc(r.lib) + "</span> " + esc(r.path) }; })) + pager(hits.length, gPg, 20) : '<p class="empty">Nothing matches yet. Try fewer or different words.</p>');
   }
   var gLast = null;
   $("#gResults").addEventListener("click", function (e) {
