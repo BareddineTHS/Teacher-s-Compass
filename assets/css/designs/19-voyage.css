@@ -15,7 +15,7 @@
     radial-gradient(70% 80% at 0% 100%, rgba(0,0,0,.35), transparent 70%),
     linear-gradient(160deg, #6A1A27 0%, #4A1019 55%, #2E0A10 100%); }
 .banner-pattern { opacity: .2; -webkit-mask-image: radial-gradient(90% 120% at 85% 30%, #000 20%, transparent 78%); mask-image: radial-gradient(90% 120% at 85% 30%, #000 20%, transparent 78%); }
-.vy-arcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vy-arcs { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 150px); pointer-events: none; }
 .banner-inner { padding-block: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem); gap: clamp(2rem, 5vw, 4.5rem); }
 .banner h1 { text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
 .banner .eyebrow { display: inline-flex; align-items: center; gap: .7rem; }
@@ -53,10 +53,9 @@
 /* ---------- section page heads ---------- */
 .page-head { isolation: isolate; }
 .page-head > .wrap { position: relative; z-index: 1; }
-.page-head::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(50% 120% at 88% 50%, rgba(212,175,90,.18), transparent 65%),
-    linear-gradient(100deg, rgba(0,0,0,.28), transparent 55%); }
+.page-head { background-image: radial-gradient(50% 120% at 88% 50%, rgba(212,175,90,.18), transparent 65%), linear-gradient(100deg, rgba(0,0,0,.28), transparent 55%); }
+.page-head::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23E2B04A' stroke-opacity='.16' stroke-width='1.4'%3E%3Crect x='18' y='18' width='24' height='24'/%3E%3Crect x='18' y='18' width='24' height='24' transform='rotate(45 30 30)'/%3E%3Cpath d='M0 0 L13 13 M60 0 L47 13 M0 60 L13 47 M60 60 L47 47 M30 0 v6 M30 54 v6 M0 30 h6 M54 30 h6'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0, rgba(0,0,0,.18) 45%, #000 85%); mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0, rgba(0,0,0,.18) 45%, #000 85%); }
 .page-head::after { content: ""; position: absolute; z-index: 0; pointer-events: none; right: max(2vw, calc(50% - 600px)); top: 50%; width: clamp(240px, 34vw, 430px); aspect-ratio: 1; transform: translateY(-50%) rotate(-12deg); opacity: .17;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%23F1D58C'%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23F1D58C' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23F1D58C' stroke-width='2.4' stroke-dasharray='.5 2.22'/%3E%3Cpolygon points='45.44,18.56 36,32 45.44,45.44 32,36 18.56,45.44 28,32 18.56,18.56 32,28' opacity='.55'/%3E%3Cpolygon points='32,5 35.54,28.46 59,32 35.54,35.54 32,59 28.46,35.54 5,32 28.46,28.46'/%3E%3C/svg%3E") center/contain no-repeat; }
 @media (max-width: 700px) { .page-head::after { right: -90px; opacity: .12; } }
@@ -70,8 +69,8 @@
 .vy-fd svg { position: absolute; }
 .vy-fd-stars { inset: 0; width: 100%; height: 100%; color: #F1D58C; opacity: .07; }
 .vy-fd-arc { left: 0; top: 0; width: 100%; height: 70%; opacity: .8; }
-.vy-fd-rose { right: max(-40px, calc(50% - 640px)); bottom: 10px; width: clamp(240px, 30vw, 380px); height: clamp(240px, 30vw, 380px); color: #F1D58C; opacity: .09; transform: rotate(-14deg); filter: grayscale(1) sepia(1); }
-.vy-fd-shelf { left: 0; bottom: 6px; width: 100%; height: 96px; color: #E9C988; opacity: .27; }
+.vy-fd-rose { right: max(-40px, calc(50% - 640px)); bottom: 70px; width: clamp(240px, 30vw, 380px); height: clamp(240px, 30vw, 380px); color: #F1D58C; opacity: .09; transform: rotate(-14deg); filter: grayscale(1) sepia(1); }
+.vy-fd-shelf { left: 0; bottom: 6px; width: 100%; height: 96px; opacity: .3; }
 .footer-row { padding-block: 2.8rem 1.5rem; }
 .site-footer .brand-mark { width: 54px; height: 54px; filter: drop-shadow(0 0 14px rgba(241,213,140,.45)); }
 .footer-name { font-size: 1.3rem; }
@@ -84,3 +83,8 @@
 
 .banner .btn-ghost { background: rgba(46,10,16,.55); }
 @media (max-width: 700px) { .vy-arcs, .vy-fd-arc { display: none; } }
+@media (max-width: 560px) {
+  .footer-map { grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+  .footer-map nav:first-child { grid-row: span 2; }
+  .page-head::before { -webkit-mask-image: none; mask-image: none; opacity: .3; }
+}
