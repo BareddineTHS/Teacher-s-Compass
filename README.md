@@ -107,5 +107,8 @@ and add the id to `assets/js/thumbs-data.js`. Lists made only of sound files sta
 
 ## PDF and Word
 Every Word document has two download buttons, PDF and Word. If its folder also holds a PDF with exactly the same name, the two become
-one card and the PDF button gives that file. Otherwise Google makes the PDF from the Word document when it is asked for (files up to about 10 MB).
+one card and the PDF button gives that file. Otherwise the site uses its own PDF
+from `assets/pdf/<Drive id>.pdf` when the id is listed in `assets/js/pdf-data.js`: lesson plans, tests, annual plannings and other files whose
+layout Google spoils. For the rest (worksheets and answer keys) Google makes the PDF when it is asked for (files up to about 10 MB).
+If one of the listed Word files changes on the Drive, make its PDF again, or remove its id from the list.
 A file that exists only as a PDF keeps one Download button.

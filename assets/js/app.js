@@ -99,15 +99,20 @@
       if (t && t[2] !== -1) { pdfTwin[n[0]] = t[0]; t[2] = -1; }   /* parent -1 takes the PDF out of the lists */
     });
   });
+  /* Files listed in pdf-data.js have their own PDF in assets/pdf, because Google breaks their layout */
+  var ownPdf = {};
+  (window.OWN_PDFS || []).forEach(function (id) { ownPdf[id] = 1; });
   function pdfUrl(id) {
     if (pdfTwin[id]) return fileUrl(pdfTwin[id], "pdf");
+    if (ownPdf[id]) return "assets/pdf/" + id + ".pdf";
     return tooBig[id] ? "" : "https://docs.google.com/document/d/" + id + "/export?format=pdf";
   }
-  function downloadBtn(href, text, label) { return '<a class="btn-small btn-download" href="' + esc(href) + '" download rel="noopener" aria-label="' + esc(label) + '">' + text + "</a>"; }
+  function pdfName(name) { return name.replace(/\.(docx?|odt)$/i, "").replace(/[\\/:*?"<>|]+/g, "-").trim() + ".pdf"; }
+  function downloadBtn(href, text, label, file) { return '<a class="btn-small btn-download" href="' + esc(href) + '" download' + (file ? '="' + esc(file) + '"' : "") + ' rel="noopener" aria-label="' + esc(label) + '">' + text + "</a>"; }
   function fileActions(id, ext, name) {
     var pdf = WORD_EXT.test(ext) ? pdfUrl(id) : "";
     return '<span class="file-actions' + (pdf ? " has-two" : "") + '">' + viewBtn(id, ext, name) +
-      (pdf ? downloadBtn(pdf, "PDF", "Download " + name + " as PDF") + downloadBtn(fileUrl(id, ext), "Word", "Download " + name + " as Word") :
+      (pdf ? downloadBtn(pdf, "PDF", "Download " + name + " as PDF", pdfName(name)) + downloadBtn(fileUrl(id, ext), "Word", "Download " + name + " as Word") :
         downloadBtn(fileUrl(id, ext), "Download", "Download " + name)) + "</span>";
   }
   /* ---------- Thumbnails: every file is shown as a card with a picture of its first page or slide ----------
@@ -1139,7 +1144,7 @@
     $("#viewerTab").href = viewUrl(id, ext, "view");
     var pdf = WORD_EXT.test(ext) ? pdfUrl(id) : "";
     $("#viewerDl").href = fileUrl(id, ext); $("#viewerDl").textContent = pdf ? "Word" : "Download";
-    $("#viewerPdf").hidden = !pdf; if (pdf) $("#viewerPdf").href = pdf;
+    $("#viewerPdf").hidden = !pdf; if (pdf) { $("#viewerPdf").href = pdf; $("#viewerPdf").setAttribute("download", pdfName(name)); }
     viewer.hidden = false; document.body.classList.add("no-scroll");
     $("#viewerClose").focus();
   }
