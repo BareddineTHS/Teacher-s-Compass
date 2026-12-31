@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio maker · Teacher's Compass</title>
+<meta name="claude:search" content="A portfolio maker for school teachers. Pick a page design, type your name and school, add photos into the frames, and get a finished A4 teaching portfolio to print or save as PDF. Pages look like a designed booklet: cover, contents, CV, timetable, class list, photo pages. Also called a portfolio builder or template filler.">
+<meta name="description" content="Make your teaching portfolio online: pick a design, type your information, add your photos, then download it as a PDF in A4 or A3. Nothing leaves your device.">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <a class="brand" href="../index.html" title="Back to Teacher's Compass">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5l3.2 9.8L16 27l-3.2-12.2z" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="#3D2A22"/></svg>
+    <span><b>Portfolio maker</b><small>Teacher's Compass</small></span>
+  </a>
+  <nav class="tools" id="tools" hidden>
+    <button type="button" class="btn ghost" data-act="designs">Designs</button>
+    <button type="button" class="btn ghost" data-act="info"><span class="w">Your information</span><span class="n">My info</span></button>
+    <button type="button" class="btn ghost" data-act="docs" title="Add lesson plans, worksheets, tests and certificates, many at once"><span class="w">Add documents</span><span class="n">+ Docs</span></button>
+    <button type="button" class="btn gold" data-act="pdf"><span class="w">Download PDF</span><span class="n">PDF</span></button>
+    <button type="button" class="btn ghost more" data-act="more" aria-haspopup="true" aria-label="More">⋯</button>
+  </nav>
+  <div class="menu pdf" id="pdfMenu" hidden>
+    <span class="menu-h">Paper size</span>
+    <div class="seg"><button type="button" data-act="pdf-a4" class="on"><b>A4</b> · normal</button><button type="button" data-act="pdf-a3"><b>A3</b> · large</button></div>
+    <span class="menu-h">Download</span>
+    <button type="button" data-act="pdf-std"><b>Standard</b> · <span id="pdfStdSize"></span><small>Lighter file, good for a phone and for sending</small></button>
+    <button type="button" data-act="pdf-best"><b>Best for printing</b> · <span id="pdfBestSize"></span><small>Finest detail, for the print shop</small></button>
+    <span class="menu-w" id="pdfWarn" hidden></span>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <span class="menu-h">Move to another phone or computer</span>
+    <button type="button" data-act="backup">Save my work to a file</button>
+    <button type="button" data-act="restore">Continue from a saved file</button>
+    <span class="menu-n">Your portfolio lives only on this device. The file carries it to another one, or keeps a spare copy.</span>
+    <button type="button" data-act="reset" class="danger">Start again from empty</button>
+  </div>
+</header>
+
+<div class="ctx" id="ctx" hidden></div>
+
+<!-- choose a design -->
+<main class="gallery" id="gallery" hidden>
+  <div class="hero">
+    <p class="eyebrow">For teachers of English, middle and high school</p>
+    <h1>Make your teaching portfolio</h1>
+    <p class="lead">Pick a design. Fill it in here on the website and download it as a PDF, or download the PowerPoint file and edit it on your computer.</p>
+    <p class="privacy"><span aria-hidden="true">🔒</span> Private by design: your photos, your names and your class lists stay on your own phone or computer. Nothing is sent to this website or to anyone else.</p>
+    <button type="button" class="btn gold big" id="resume" hidden>Continue my portfolio</button>
+    <button type="button" class="link" data-act="restore" title="A portfolio you saved to a file from this page, on this or another device">Started on another device? Continue from a saved file</button>
+  </div>
+  <div class="chips" id="chips">
+    <span class="chips-l">I teach in</span>
+    <button type="button" class="chip" data-lv="hs" aria-pressed="true">High school</button>
+    <button type="button" class="chip" data-lv="ms" aria-pressed="false">Middle school</button>
+  </div>
+  <div class="cards" id="cards"></div>
+</main>
+
+<!-- fill it in -->
+<main class="editor" id="editor" hidden>
+  <div class="tip" id="tip">
+    <p><b>How it works.</b> Tap any text on a page and type. Tap a photo frame to add a photo. <b>Your information</b> fills your name, school and photo on every page at once. <b>Add documents</b> brings in your lesson plans, worksheets, tests and certificates, many at once. Your work is saved on this device by itself.</p>
+    <button type="button" class="x" data-act="tip-close" aria-label="Close">×</button>
+  </div>
+  <div id="pages"></div>
+  <p class="saved" id="saved" aria-live="polite"></p>
+</main>
+
+<!-- your information -->
+<aside class="drawer" id="drawer" hidden aria-label="Your information">
+  <div class="drawer-head">
+    <h2>Your information</h2>
+    <button type="button" class="x" data-act="info-close" aria-label="Close">×</button>
+  </div>
+  <p class="muted">Type once. It is written on the cover and on every page that uses it.</p>
+  <div class="me">
+    <div class="me-pic" id="mePic"></div>
+    <div>
+      <button type="button" class="btn line" data-act="me-photo">Choose my photo</button>
+      <button type="button" class="link" data-act="me-remove" id="meRemove" hidden>Remove</button>
+      <p class="muted small">Used on the cover and the CV.</p>
+    </div>
+  </div>
+  <form id="infoForm" autocomplete="on"></form>
+  <p class="privacy small"><span aria-hidden="true">🔒</span> Saved only on this device.</p>
+  <button type="button" class="btn gold wide" data-act="info-close">Done</button>
+</aside>
+<div class="shade" id="shade" hidden></div>
+
+<!-- small dialogs -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="fileBackup" accept=".json,application/json" hidden>
+
+<script src="designs/index.js"></script>
+<!-- lesson plan library: run tools/build_library.py, then add <script src="library/index.js"></script> here -->
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
