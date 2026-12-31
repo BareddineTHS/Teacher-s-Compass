@@ -314,6 +314,7 @@
       return 'M' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + (hh - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (w - r) + ' ' + hh + 'H' + r + 'A' + r + ' ' + r + ' 0 0 1 0 ' + (hh - r) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0Z';
     }
     if (g === 'octagon') { r = (b.adj == null ? 0.29289 : b.adj) * m; return 'M' + r + ' 0H' + (w - r) + 'L' + w + ' ' + r + 'V' + (hh - r) + 'L' + (w - r) + ' ' + hh + 'H' + r + 'L0 ' + (hh - r) + 'V' + r + 'Z'; }
+    if (g === 'round2SameRect') { r = Math.min((b.adj == null ? 0.16667 : b.adj) * m, w / 2, hh); return 'M0 ' + hh + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0H' + (w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + w + ' ' + r + 'V' + hh + 'Z'; }
     if (g === 'diamond') return 'M' + w / 2 + ' 0L' + w + ' ' + hh / 2 + 'L' + w / 2 + ' ' + hh + 'L0 ' + hh / 2 + 'Z';
     if (g === 'triangle') return 'M' + w / 2 + ' 0L' + w + ' ' + hh + 'H0Z';
     if (g === 'hexagon') { r = (b.adj == null ? 0.25 : b.adj) * m; return 'M' + r + ' 0H' + (w - r) + 'L' + w + ' ' + hh / 2 + 'L' + (w - r) + ' ' + hh + 'H' + r + 'L0 ' + hh / 2 + 'Z'; }
@@ -345,7 +346,7 @@
     imgEl._W = W; imgEl._H = H;
   }
   function picEl(pg, b) {
-    var el = h('div', { 'class': 'ph', 'data-b': b.id, style: 'left:' + b.x + 'mm;top:' + b.y + 'mm;width:' + b.w + 'mm;height:' + b.h + 'mm;' + (b.rot ? 'transform:rotate(' + b.rot + 'deg);' : '') });
+    var el = h('div', { 'class': 'ph' + (b.top ? ' top' : ''), 'data-b': b.id, style: 'left:' + b.x + 'mm;top:' + b.y + 'mm;width:' + b.w + 'mm;height:' + b.h + 'mm;' + (b.rot ? 'transform:rotate(' + b.rot + 'deg);' : '') });
     var s = svg('svg', { viewBox: '0 0 ' + b.w + ' ' + b.h, preserveAspectRatio: 'none' });
     var d = geomPath(b), cid = 'c' + pg.id + '_' + b.id;
     var cp = svg('clipPath', { id: cid }); cp.appendChild(svg('path', { d: d }));
@@ -378,7 +379,7 @@
     var st = 'left:' + b.x + 'mm;top:' + b.y + 'mm;width:' + b.w + 'mm;height:' + b.h + 'mm;--fs:' + b.size + 'pt;--aft:' + b.aft + 'em;' +
       (b.rot ? 'transform:rotate(' + b.rot + 'deg);' : '') + (b.cols ? '--cols:' + b.cols + ';' : '') +
       (b.bullet ? "--bc:'" + b.bullet[0] + "';--bcol:" + (b.bullet[1] || 'inherit') + ';--bi:' + b.bullet[2] + 'em;' : '') + b.css;
-    var el = h('div', { 'class': 'tx' + (b.cols ? ' cols' : '') + (b.bullet ? ' bul' : ''), style: st });
+    var el = h('div', { 'class': 'tx' + (b.cols ? ' cols' : '') + (b.bullet ? ' bul' : '') + (b.thru ? ' thru' : ''), style: st });
     var inn = h('div', { 'class': 'in', contenteditable: 'true', 'data-b': b.id, 'data-ph': b.prompt, spellcheck: 'true' });
     inn.innerHTML = clean(pg.t[b.id] || '');
     el._b = b;
@@ -803,9 +804,10 @@
       var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [d.level === 'hs' ? 'High school' : 'Middle school'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
-      if (d.pptx && FRAMED) {
+      var lite = window.PF_FILES && !window.PF_FILES[d.key + '/' + d.pptx];   // preview file packed without the PowerPoints
+      if (d.pptx && (FRAMED || lite)) {
         var pb = h('button', { type: 'button', 'class': 'btn line' }, ['Download the PowerPoint']);
-        pb.onclick = function () { say('Not in this preview', 'The preview inside Claude cannot save files. On the website itself, and in the copy on your computer, this button downloads the PowerPoint file.'); };
+        pb.onclick = function () { say('Not in this preview', lite && !FRAMED ? 'To keep this preview file small, the PowerPoint files are not packed inside it. On the website itself this button downloads the PowerPoint file.' : 'The preview inside Claude cannot save files. On the website itself this button downloads the PowerPoint file.'); };
         kids.push(pb);
       } else if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: asset(d.key + '/' + d.pptx), download: d.pptx }, ['Download the PowerPoint']));
       box.appendChild(h('article', { 'class': 'card' }, kids));

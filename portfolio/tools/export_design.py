@@ -180,20 +180,40 @@ def layout_box(sp, ph):
         css.append('text-transform:uppercase')
     if int(rp.get('spc') or 0):
         css.append('letter-spacing:%.3fem' % (int(rp.get('spc')) / 100.0 / size))
-    ins = int(bp.get('lIns', 91440)) / MM
-    if ins:
-        css.append('padding:%.2fmm' % ins)
+    ins = [int(bp.get(k, d)) / MM for k, d in (('tIns', 45720), ('rIns', 91440), ('bIns', 45720), ('lIns', 91440))]
+    if bp.get('tIns') is None and bp.get('rIns') is None and bp.get('bIns') is None:
+        ins = [ins[3]] * 4          # older templates: one inset for all sides
+    if any(ins):
+        css.append('padding:' + ' '.join('%.2fmm' % v for v in ins))
     css.append('justify-content:' + {'t': 'flex-start', 'ctr': 'center', 'b': 'flex-end'}[bp.get('anchor', 't')])
     g, adj = geom(sp)
     f = color_of(sp.find(P + 'spPr'))
     if f:
         css.append('background:' + f)
+    gf = sp.find(P + 'spPr').find(A + 'gradFill')
+    if gf is not None:
+        stops = []
+        for gs in gf.find(A + 'gsLst'):
+            c = gs.find(A + 'srgbClr')
+            v = c.get('val')
+            al = c.find(A + 'alpha')
+            a = int(al.get('val')) / 100000.0 if al is not None else 1
+            stops.append('rgba(%d,%d,%d,%.2f) %g%%' % (int(v[0:2], 16), int(v[2:4], 16), int(v[4:6], 16), a,
+                                                        int(gs.get('pos')) / 1000.0))
+        css.append('background:linear-gradient(180deg,' + ','.join(stops) + ')')
+        b['thru'] = 1
     ln = line_of(sp)
     if ln:
         css.append('border:%.2fpt solid %s' % (ln[1], ln[0]))
     rad = radius(g, adj, b)
     if rad:
         css.append('border-radius:' + rad)
+    v = bp.get('vert', 'horz')
+    if v in ('vert', 'eaVert', 'vert270'):      # text running down (or up) the box: a turned box of swapped size
+        cx, cy = b['x'] + b['w'] / 2, b['y'] + b['h'] / 2
+        b['w'], b['h'] = b['h'], b['w']
+        b['x'], b['y'] = r2(cx - b['w'] / 2), r2(cy - b['h'] / 2)
+        b['rot'] = r2(b['rot'] + (-90 if v == 'vert270' else 90))
     b['css'] = ';'.join(css)
     b['size'] = size
     b['aft'] = r2(aft / size)
@@ -312,6 +332,24 @@ def table_html(gf):
     return ''.join(h)
 
 
+def slim(svg, tmp):
+    """Artwork that is one big page picture: keep it at print size (A4 at 200 dpi), not larger."""
+    s = open(svg, encoding='utf8').read()
+
+    def one(m):
+        raw = base64.b64decode(m.group(1))
+        if len(raw) < 300000:
+            return m.group(0)
+        a, b = os.path.join(tmp, 'in.jpg'), os.path.join(tmp, 'out.jpg')
+        open(a, 'wb').write(raw)
+        subprocess.run(['convert', a, '-resize', '1654x1654>', '-sampling-factor', '4:2:0', '-quality', '84', b], check=True)
+        small = open(b, 'rb').read()
+        return 'data:image/jpeg;base64,' + base64.b64encode(small if len(small) < len(raw) else raw).decode()
+    t = re.sub(r'data:image/jpeg;base64,([A-Za-z0-9+/=\s]+)', one, s)
+    if len(t) < len(s):
+        open(svg, 'w', encoding='utf8').write(t)
+
+
 def export(src, outdir, key, name, level, cover=None):
     out = os.path.join(outdir, key)
     os.makedirs(out, exist_ok=True)
@@ -331,6 +369,14 @@ def export(src, outdir, key, name, level, cover=None):
             elif sp.find('.//' + A + 'fld') is not None:
                 d['num'] = pagenum_box(sp)
                 tree.remove(sp)
+        # a picture that sits on a filled text box (a logo over a colour fade) stays on top of it
+        for pc in d['pics']:
+            for tb in d['text']:
+                if ('background:' in tb['css'] and not (pc['x'] <= tb['x'] and pc['y'] <= tb['y'] and pc['w'] >= tb['w'] and pc['h'] >= tb['h'])
+                        and pc['x'] < tb['x'] + tb['w'] and tb['x'] < pc['x'] + pc['w']
+                        and pc['y'] < tb['y'] + tb['h'] and tb['y'] < pc['y'] + pc['h']
+                        and pc['w'] * pc['h'] < tb['w'] * tb['h']):
+                    pc['top'] = 1
         L.append(d)
 
     pages = []
@@ -364,7 +410,7 @@ def export(src, outdir, key, name, level, cover=None):
             pg['t'][bid] = paras_html(sp.find(P + 'txBody'), box['size'], box['_base'])
         pages.append(pg)
     # the last page of a template is its user guide: not part of the portfolio
-    if pages and layouts[pages[-1]['l']].name.startswith('Plain') and 'template' in json.dumps(pages[-1]['t']).lower():
+    if pages and 'template' in re.sub(r'<[^>]+>', '', pages[-1]['t'].get('title', '')).lower():
         pages.pop()
     for d in L:
         for b in d['text']:
@@ -387,6 +433,7 @@ def export(src, outdir, key, name, level, cover=None):
         for i in range(len(layouts)):
             subprocess.run(['pdftocairo', '-svg', '-f', str(i + 1), '-l', str(i + 1), os.path.join(tmp, 'bg.pdf'),
                             os.path.join(out, 'bg-%d.svg' % i)], check=True)
+            slim(os.path.join(out, 'bg-%d.svg' % i), tmp)
         if cover:
             subprocess.run(['convert', cover, '-resize', '420x', '-quality', '82', os.path.join(out, 'thumb.jpg')], check=True)
         else:
@@ -395,7 +442,7 @@ def export(src, outdir, key, name, level, cover=None):
             pdf = os.path.join(tmp, os.path.splitext(os.path.basename(src))[0] + '.pdf')
             subprocess.run(['pdftoppm', '-jpeg', '-r', '50', '-f', '1', '-l', '1', '-singlefile', pdf, os.path.join(out, 'thumb')], check=True)
     import shutil
-    pptx_name = 'Portfolio template - %s.pptx' % name
+    pptx_name = os.path.basename(src)
     shutil.copy(src, os.path.join(out, pptx_name))
     data = dict(key=key, name=name, level=level, pptx=pptx_name, layouts=L, pages=pages)
     with open(os.path.join(out, 'data.js'), 'w', encoding='utf8') as f:

@@ -197,6 +197,12 @@
       var bg = rgba(cs.backgroundColor), bw = parseFloat(cs.borderTopWidth) || 0;
       var rad = cs.borderTopLeftRadius.indexOf('%') > 0 ? Math.min(w, h) / 2 : parseFloat(cs.borderTopLeftRadius) || 0;
       if (bg) { roundRect(g, x, y, w, h, rad); g.fillStyle = bg; g.fill(); }
+      var gi = cs.backgroundImage;
+      if (gi && gi.indexOf('linear-gradient') === 0) {          // top-to-bottom fades over a photo
+        var lg = g.createLinearGradient(0, y, 0, y + h), re = /(rgba?\([^)]*\))\s*([\d.]+)%/g, m, any = false;
+        while ((m = re.exec(gi))) { lg.addColorStop(Math.min(1, parseFloat(m[2]) / 100), m[1]); any = true; }
+        if (any) { roundRect(g, x, y, w, h, rad); g.fillStyle = lg; g.fill(); }
+      }
       if (bw && cs.borderTopStyle !== 'none') { roundRect(g, x + bw / 2, y + bw / 2, w - bw, h - bw, Math.max(0, rad - bw / 2)); g.strokeStyle = cs.borderTopColor; g.lineWidth = bw; g.stroke(); }
       var inn = tx.querySelector('.in');
       if (!inn || inn.classList.contains('empty')) return;
@@ -214,7 +220,7 @@
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     var bg = sheet.querySelector('img.bg');
     var chain = loadImg(bg.getAttribute('src')).then(function (im) { g.drawImage(im, 0, 0, W, H); }).catch(function () {});
-    Array.prototype.forEach.call(sheet.querySelectorAll('.ph'), function (ph) { chain = chain.then(function () { return drawPhoto(g, ph); }); });
+    Array.prototype.forEach.call(sheet.querySelectorAll('.ph:not(.top)'), function (ph) { chain = chain.then(function () { return drawPhoto(g, ph); }); });
     return chain.then(function () {
       var sr = sheet.getBoundingClientRect(), s = sr.width / W;
       var layer = [];
@@ -222,6 +228,10 @@
       Array.prototype.forEach.call(sheet.querySelectorAll('.tx'), function (tx) { drawBox(g, tx, sheet, s, layer); });
       var num = sheet.querySelector('.num');
       if (num) drawText(g, num, sr.left, sr.top, s, layer);
+      var tops = Promise.resolve();
+      Array.prototype.forEach.call(sheet.querySelectorAll('.ph.top'), function (ph) { tops = tops.then(function () { return drawPhoto(g, ph); }); });
+      return tops.then(function () { return layer; });
+    }).then(function (layer) {
       return new Promise(function (res, rej) {
         c.toBlob(function (b) {
           if (!b) { rej(new Error('canvas')); return; }

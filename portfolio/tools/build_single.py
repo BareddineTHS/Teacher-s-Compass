@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pack the portfolio maker into ONE html file that works by double click (for previews).
-    python3 tools/build_single.py OUT.html
+    python3 tools/build_single.py OUT.html [--no-pptx]
 """
 import base64, mimetypes, os, re, sys
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,6 +13,8 @@ for k in sorted(os.listdir(os.path.join(here, 'designs'))):
     if not os.path.isdir(os.path.join(here, d)):
         continue
     for f in sorted(os.listdir(os.path.join(here, d))):
+        if f.endswith('.pptx') and '--no-pptx' in sys.argv:
+            continue
         if f == 'data.js':
             data.append(rd(os.path.join(d, f)))
         else:

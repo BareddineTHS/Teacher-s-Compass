@@ -12,7 +12,7 @@ the PowerPoint template instead. Everything stays in the visitor's browser (Inde
 
 ## Add or replace a design
 
-    python3 tools/export_design.py "Template.pptx" designs 03 "Aurora" hs [cover.jpg]
+    python3 tools/export_design.py "Template.pptx" designs edition-hs "Edition" hs [cover.jpg]
 
 `hs` = high school, `ms` = middle school. The template must keep all decoration in the slide layouts,
 all text in text placeholders, all photo spots in picture placeholders, and the same layout names and
