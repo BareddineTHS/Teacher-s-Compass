@@ -36,9 +36,9 @@
     var books = window.TC.books, stages = books.map(function (b) { return b.stage; }).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
     var stage = get("tc-stage"); if (stages.indexOf(stage) < 0) stage = stages[0];
     var box = document.createElement("div"); box.className = "dx-find";
-    box.innerHTML = '<div class="wrap"><div class="dx-find-head"><h2><small>Start here</small>Open your textbook</h2><div class="dx-school" role="group" aria-label="School"></div></div>' +
+    box.innerHTML = '<div class="wrap"><div class="dx-card"><div class="dx-find-head"><h2><small>Start here</small>Open your textbook</h2><div class="dx-school" role="group" aria-label="School"></div></div>' +
       '<div class="dx-last" hidden></div><div class="dx-books" role="group" aria-label="Textbooks"></div>' +
-      '<p class="dx-more">Each textbook opens on its units: lesson plans, worksheets, PPTs and audio, lesson by lesson. Looking for one file? <a href="#" data-dx-search>Search everything</a>.</p></div>';
+      '<p class="dx-more">Each textbook opens on its units: lesson plans, worksheets, PPTs and audio, lesson by lesson. Looking for one file? <a href="#" data-dx-search>Search everything</a>.</p></div></div>';
     banner.parentNode.insertBefore(box, banner.nextSibling);
     var sw = $(".dx-school", box), list = $(".dx-books", box), last = $(".dx-last", box);
     sw.innerHTML = stages.map(function (s) { return '<button type="button" data-s="' + window.TC.esc(s) + '">' + window.TC.esc(s) + "</button>"; }).join("");
@@ -55,7 +55,11 @@
     last.addEventListener("click", function (e) { var L = get("tc-last"); if (e.target.closest("button") && L) go(L.stage, L.book, L.unit); });
     box.addEventListener("click", function (e) { if (e.target.closest("[data-dx-search]")) { e.preventDefault(); window.TC.openSearch(); } });
     window.addEventListener("hashchange", draw);
-    var rec = $("#homeRecent"); if (rec) rec.closest(".section").classList.add("dx-keep");
+    var rec = $("#homeRecent");
+    if (rec) {
+      var sec = rec.closest(".section"), hd = $(".section-head", sec); sec.classList.add("dx-keep");
+      if (hd && !$(".dx-head-note", hd)) { var nt = document.createElement("p"); nt.className = "dx-head-note"; nt.textContent = "One planning for each textbook, ready to print. Look at it here or download it."; hd.appendChild(nt); }
+    }
     draw();
   }
 

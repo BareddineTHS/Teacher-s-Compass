@@ -129,6 +129,26 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });
     document.body.appendChild(box);
   }
+  /* Help with Microsoft Office: a short note with the two contact buttons (text in SITE.officeHelp). */
+  function officeHelp() {
+    var S = window.SITE || {}, o = S.officeHelp || {}, c = S.contact || {};
+    if (!o.title || (!c.whatsapp && !c.instagram) || document.querySelector(".vy-office")) return;
+    function note() {
+      var n = document.createElement("aside"); n.className = "vy-office";
+      var b = document.createElement("b"); b.textContent = o.title;
+      var p = document.createElement("p"); p.textContent = o.text || "";
+      var row = document.createElement("div"); row.className = "vy-office-row";
+      [[c.whatsapp && "https://wa.me/" + String(c.whatsapp).replace(/\D/g, ""), "WhatsApp"], [c.instagram && "https://www.instagram.com/" + c.instagram, "Instagram"]].forEach(function (x) {
+        if (!x[0]) return; var a = document.createElement("a"); a.href = x[0]; a.target = "_blank"; a.rel = "noopener"; a.textContent = x[1]; row.appendChild(a);
+      });
+      n.appendChild(b); n.appendChild(p); n.appendChild(row); return n;
+    }
+    var pics = document.getElementById("warmupPictures"), own = document.getElementById("make-it-your-own");
+    if (pics) pics.after(note());
+    if (own) own.appendChild(note());
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", officeHelp); else officeHelp();
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", donate); else donate();
 
   /* Footer: show the Instagram name and the phone number on the buttons. */

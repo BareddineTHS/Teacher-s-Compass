@@ -187,3 +187,12 @@ body:has(.viewer:not([hidden])) .vy-donate, body:has(.search-dialog:not([hidden]
 .vy-rib-holder, .vy-rib-how { font-size: .82rem; line-height: 1.4; color: var(--muted); }
 .vy-rib-copy { border: 0; cursor: pointer; font: 700 .95rem var(--font-body); margin-top: .15rem; }
 .vy-rib-copy.ok { background: #3F5E3A; color: #F8EBD2; }
+.vy-office { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; align-items: center; padding: .8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 0 8px 8px 0; background: var(--surface); }
+.vy-office b { font-size: 1rem; }
+.vy-office p { margin: 0; grid-column: 1; font-size: .92rem; color: var(--muted); }
+.vy-office-row { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: .5rem; }
+.vy-office-row a { display: inline-flex; align-items: center; min-height: 40px; padding: .4rem .9rem; border-radius: 999px; background: var(--green); color: #fff; font: 700 .88rem var(--font-body); text-decoration: none; }
+.vy-office-row a + a { background: var(--teal); color: var(--on-band); }
+.guide .vy-office, .vy-office:only-child { grid-template-columns: 1fr; }
+.guide .vy-office-row { grid-column: 1; grid-row: auto; margin-top: .4rem; }
+@media (max-width: 640px) { .vy-office { grid-template-columns: 1fr; } .vy-office-row { grid-column: 1; grid-row: auto; margin-top: .4rem; } }

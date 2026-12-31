@@ -36,6 +36,14 @@ window.SITE = {
     instagram: "gha_badr"
   },
 
+  /* ---- Help with Microsoft Office ----
+     A short note shown on the Teachers page and in the How-To guide "Make it your own", with WhatsApp and Instagram buttons
+     taken from "contact" above. Empty title = no note. */
+  officeHelp: {
+    title: "No PowerPoint or Word?",
+    text: "Write to me on WhatsApp or Instagram and I will help you. The files also open for free in PowerPoint and Word for the web with a Microsoft account, or in Google Slides and Google Docs."
+  },
+
   /* ---- Donations ----
      rib: your 24-digit RIB, shown in the donate card with a Copy button. bank: the bank's name.
      holder: the account holder's name as the bank writes it (empty = not shown).
