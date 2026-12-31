@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Teacher's Compass, "Direct" structure (31 Dec 2026, preview): the home page
+   opens a textbook in one click, the Teachers page shows the units first and
+   folds away what is rarely needed. Loaded after 20-refine.css with direct.js.
+   Remove both to return to the previous structure.
+   ========================================================================== */
+
+/* ---------- Home: finder first, the rest goes ---------- */
+.dx .rf-how, .dx [data-page="home"] > .wrap.section:not(.dx-keep) { display: none; }
+.dx-find { background: var(--surface); border-bottom: 1px solid var(--line); padding: clamp(1.4rem, 3vw, 2.2rem) 0 clamp(1.6rem, 3vw, 2.4rem); }
+.dx-find .wrap { display: grid; gap: 1rem; }
+.dx-find-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; }
+.dx-find h2 { margin: 0; font: 700 clamp(1.4rem, 2.4vw, 1.9rem) var(--font-display); }
+.dx-find h2 small { display: block; margin-bottom: .3rem; font: 700 .7rem var(--font-mono, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--saffron); }
+.dx-school { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--band-teachers); }
+.dx-school button { min-height: 40px; padding: .4rem 1.1rem; border: 0; border-radius: 999px; background: none; color: var(--on-band); font: 700 .92rem var(--font-body); cursor: pointer; }
+.dx-school button[aria-pressed="true"] { background: var(--star); color: #2B1A14; }
+.dx-books { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: .75rem; }
+.dx-books .book { font-size: .9rem; }
+.dx-books .book[hidden] { display: none; }
+.dx-last { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .7rem .9rem; border: 1px solid var(--star); border-left: 4px solid var(--star); border-radius: 6px; background: color-mix(in srgb, var(--saffron-soft) 50%, var(--surface)); font-size: .95rem; }
+.dx-last button { min-height: 38px; padding: .35rem .9rem; border: 0; border-radius: 6px; background: var(--teal); color: var(--on-band); font: 700 .9rem var(--font-body); cursor: pointer; }
+.dx-more { margin: 0; font-size: .9rem; color: var(--muted); }
+.dx-more a { font-weight: 700; color: var(--teal); }
+.dx [data-page="home"] > .dx-keep { padding-block: clamp(1.6rem, 3vw, 2.4rem); }
+.dx #homeRecent > .fcards { display: flex; overflow-x: auto; gap: .8rem; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
+.dx #homeRecent > .fcards > .fcard { flex: 0 0 230px; scroll-snap-align: start; }
+.dx .rf-swipe { display: block; margin-top: -.6rem; }
+@media (max-width: 640px) {
+  .dx-books { display: flex; overflow-x: auto; padding: 6px 16px 12px; margin-inline: -16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .dx-books .book { flex: 0 0 128px; scroll-snap-align: start; }
+  .dx-find-head { align-items: flex-start; }
+}
+
+/* ---------- Teachers: units first, the rest folded ---------- */
+.dx .head-teachers .lede, .dx .head-teachers .step-label { display: none; }
+.dx .head-teachers .wrap { padding-block: 1.6rem 1.4rem; }
+.dx .head-teachers::after { opacity: .5; }
+.dx .realms { grid-template-columns: repeat(2, auto); justify-content: start; gap: .5rem; margin-bottom: .2rem; }
+.dx .realm { padding: .55rem 1rem; border-left-width: 1px; display: flex; align-items: baseline; gap: .6rem; }
+.dx .realm small, .dx .realm span { display: none; }
+.dx .realm b { font-size: 1rem; }
+.dx .realm em { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.dx .realm[aria-selected="true"] { background: var(--teal); border-color: var(--teal); box-shadow: none; }
+.dx .realm[aria-selected="true"] b, .dx .realm[aria-selected="true"] em { color: var(--on-band); }
+.dx #realmTextbook > * { order: 6; }
+.dx #realmTextbook > .rf-steps, .dx #realmTextbook > .shelf-row { order: 0; }
+.dx #realmTextbook > #bookUnits { order: 1; }
+.dx #realmTextbook > #bookPanel { order: 2; }
+.dx #realmTextbook > .quick-folders { order: 3; }
+.dx #realmTextbook > .dx-browse { order: 4; }
+.dx #realmTextbook > .pic-note { order: 5; }
+.dx #bookPanel { display: block; padding: 1rem 1.1rem; }
+.dx #bookPanel[hidden] { display: none; }
+.dx #bookPanel .book-panel-head { display: flex; align-items: baseline; gap: .8rem; margin-bottom: .7rem; }
+.dx #bookPanel .book-panel-head h2 { font-size: 1.1rem; }
+.dx #bookPanel .book-panel-head h2::before { content: "The books, audio and planning of "; font-weight: 400; }
+.dx #bookPanel .book-panel-head .eyebrow, .dx #bookPanel .book-panel-head .muted { display: none; }
+.dx #bookPanel .versions { display: flex; overflow-x: auto; gap: .7rem; padding-bottom: 8px; }
+.dx #bookPanel .versions > * { flex: 0 0 170px; }
+.dx-browse { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.dx-browse > summary { display: flex; align-items: center; gap: .7rem; padding: .9rem 1.1rem; cursor: pointer; font: 700 1.05rem var(--font-display); list-style: none; }
+.dx-browse > summary::-webkit-details-marker { display: none; }
+.dx-browse > summary::after { content: "+"; margin-left: auto; font: 700 1.3rem/1 var(--font-body); color: var(--teal); }
+.dx-browse[open] > summary::after { content: "\2212"; }
+.dx-browse > summary span { font: 400 .88rem var(--font-body); color: var(--muted); }
+.dx-browse > div { display: grid; gap: 1.1rem; padding: 0 1.1rem 1.1rem; }
+.dx-browse .browse-title { display: none; }
+.dx-drive { order: 7; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .9rem 1.1rem; border: 1px dashed var(--line); border-radius: 8px; font-size: .9rem; color: var(--muted); }
+.dx-drive .cta-row { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.dx-drive .btn { min-height: 36px; padding: .35rem .8rem; font-size: .85rem; background: var(--surface); color: var(--teal); border: 1px solid var(--line); }
+.dx-drive .drive-note { display: none; }
+.dx .quick-folders::before { content: "Not tied to one textbook:"; align-self: center; font-size: .9rem; color: var(--muted); }
+@media (max-width: 640px) { .dx .realms { grid-template-columns: 1fr 1fr; } .dx .realm { flex-direction: column; gap: 0; padding: .5rem .7rem; } .dx-browse > summary span { display: none; } }
+.dx #bookPanel { min-width: 0; max-width: 100%; overflow: hidden; } .dx #bookPanel .versions { min-width: 0; }
