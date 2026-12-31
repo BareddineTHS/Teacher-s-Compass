@@ -1285,6 +1285,7 @@
     $('#drawer').hidden = !open; $('#shade').hidden = !open;
     if (!open) fitSoon();
   }
+  var NOPH = /^(Letter|Shapes|Journal|Horizon|Stars)$/;       // designs made for teachers who add no photos
   function showGallery() {
     $('#gallery').hidden = false; $('#editor').hidden = true; $('#tools').hidden = true; $('#ctx').hidden = true;
     $('#resume').hidden = !state;
@@ -1295,12 +1296,12 @@
     var box = $('#cards');
     box.textContent = '';
     $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-lv') === lv)); });
-    INDEX.filter(function (d) { return !lv || d.level === lv; }).forEach(function (d) {
+    INDEX.filter(function (d) { return !lv || d.level === lv; }).sort(function (a, b) { return (NOPH.test(a.name) ? 1 : 0) - (NOPH.test(b.name) ? 1 : 0); }).forEach(function (d) {
       var img = h('img', { src: asset(d.key + '/thumb.jpg'), alt: 'Cover of the design ' + d.name, loading: 'lazy' });
       var go = h('button', { type: 'button', 'class': 'btn gold' }, [state ? (state.design === d.key ? 'Continue with this design' : 'Change to this design') : 'Fill it in online']);
       var use = function () { choose(d.key); };
       img.onclick = use; go.onclick = use;
-      var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [d.level === 'hs' ? 'High school' : 'Middle school'])])];
+      var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [(d.level === 'hs' ? 'High school' : 'Middle school') + (NOPH.test(d.name) ? ' \u00b7 no photos needed' : '')])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
       var lite = window.PF_FILES && !window.PF_FILES[d.key + '/' + d.pptx];   // preview file packed without the PowerPoints
@@ -1315,7 +1316,15 @@
   function choose(key) {
     loadDesign(key).then(function (d) {
       if (!state) state = newState(d);
-      else if (state.design !== key) switchDesign(d);
+      else if (state.design !== key) {
+        switchDesign(d);
+        var hid = 0;
+        state.pages.forEach(function (pg) {
+          var ids = {}; d.layouts[layoutOf(pg, d)].pics.forEach(function (b) { ids[b.id] = 1; });
+          for (var i in pg.im) if (pg.im[i] && pg.im[i].k && !ids[i]) hid++;
+        });
+        if (hid) setTimeout(function () { toast(hid + (hid === 1 ? ' photo has' : ' photos have') + ' no place in this design. Nothing is deleted: they come back when you choose a design with photos.'); }, 600);
+      }
       openEditor(); save();
     }).catch(function () { say('This design did not load', 'Check your internet connection and try again.'); });
   }
