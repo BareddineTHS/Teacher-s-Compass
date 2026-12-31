@@ -24,8 +24,10 @@
   </nav>
   <div class="menu pdf" id="pdfMenu" hidden>
     <span class="menu-h">Paper size</span>
-    <button type="button" data-act="pdf-a4"><b>A4</b> · normal paper</button>
-    <button type="button" data-act="pdf-a3"><b>A3</b> · large paper</button>
+    <div class="seg"><button type="button" data-act="pdf-a4" class="on"><b>A4</b> · normal</button><button type="button" data-act="pdf-a3"><b>A3</b> · large</button></div>
+    <span class="menu-h">Download</span>
+    <button type="button" data-act="pdf-std"><b>Standard</b> · <span id="pdfStdSize"></span><small>Lighter file, good for a phone and for sending</small></button>
+    <button type="button" data-act="pdf-best"><b>Best for printing</b> · <span id="pdfBestSize"></span><small>Finest detail, for the print shop</small></button>
     <span class="menu-w" id="pdfWarn" hidden></span>
   </div>
   <div class="menu" id="menu" hidden>
@@ -98,7 +100,7 @@
 <input type="file" id="fileBackup" accept=".json,application/json" hidden>
 
 <script src="designs/index.js"></script>
-<script src="library/index.js"></script>
+<!-- lesson plan library: run tools/build_library.py, then add <script src="library/index.js"></script> here -->
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 </body>

@@ -502,7 +502,81 @@
     sec.appendChild(h('button', { type: 'button', 'class': 'add-here', 'data-pact': 'add' }, ['+ Add a page here']));
     return sec;
   }
+
+  /* ------------------------------------------------------------------ contents that follow the pages
+     The Contents page and each section opener list the pages of their section. The lists are rewritten when
+     pages are added, moved or deleted. A list the teacher rewrote by hand is left alone. */
+  function plain(html) { var t = document.createElement('div'); t.innerHTML = clean(html || '').replace(/<\/p>|<br\s*\/?>/gi, ' $&'); return t.textContent.replace(/\s+/g, ' ').trim(); }
+  function paras(html) { return (html || '').match(/<p[\s\S]*?<\/p>/g) || []; }
+  function shell(p) { var m = /^(<p[^>]*>(?:<span[^>]*>)*)[\s\S]*?((?:<\/span>)*<\/p>)$/.exec(p || ''); return m ? [m[1], m[2]] : ['<p>', '</p>']; }
+  function entryName(t) {
+    t = t.replace(/^Sample\s+/i, '');
+    return t.replace(/(\S+)/g, function (w, _, at) { return at > 0 && /^[A-Z][a-z]+$/.test(w) ? w.toLowerCase() : w; });
+  }
+  function sectionLists() {
+    var d = D(), kinds = docKinds(), secs = [], cur = null;
+    state.pages.forEach(function (pg) {
+      if (/^Section opener/.test(pg.ln)) { cur = { pg: pg, items: [] }; secs.push(cur); return; }
+      if (!cur || pg.ln === 'Contents' || pg.ln === 'Cover') return;
+      var name = entryName(pageTitle(pg)), k = kindOfPage(pg, kinds), unit = null;
+      if (k) {
+        var cap = captionBox(k.l), m = cap && /\bUnit\s+(\d+)/i.exec(plain(pg.t[cap.id]));
+        if (m) unit = m[1];
+      }
+      var key = unit ? name + '|' + unit : name, last = cur.items[cur.items.length - 1];
+      if (last && last.key === key) last.n++;
+      else cur.items.push({ key: key, name: name, unit: unit, n: 1 });
+    });
+    return secs.map(function (s) {
+      // "Lesson plan" x 12 of Unit 4 -> "Lesson plans, Unit 4 (12)"
+      var labels = s.items.map(function (it) {
+        if (it.unit) return it.name + 's, Unit ' + it.unit + ' (' + it.n + ')';
+        return it.n > 1 ? it.name + ' (' + it.n + ' pages)' : it.name;
+      });
+      return { pg: s.pg, labels: labels };
+    });
+  }
+  function norm(s) { return s.toLowerCase().replace(/\bsample\s+/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function syncContents() {
+    if (!state || !D()) return false;
+    var secs = sectionLists(), changed = false, memo = state.toc || (state.toc = {});
+    function mine(id, now) { return memo[id] == null ? true : norm(now) === norm(memo[id]); }   // untouched since the maker wrote it
+    secs.forEach(function (s, i) {
+      // the opener's own list: one line per entry
+      var lay = D().layouts[layoutOf(s.pg)], boxes = lay.text.filter(function (b) { return b.id !== 'title'; }).sort(function (a, b) { return a.y - b.y; });
+      var listBox = null;
+      boxes.forEach(function (b) { if (!listBox && paras(s.pg.t[b.id]).length > 1) listBox = b; });
+      if (!listBox) listBox = D().pages[s.pg.sp] && boxes.filter(function (b) { return paras(D().pages[s.pg.sp].t[b.id]).length > 1; })[0];
+      if (listBox) {
+        var old = s.pg.t[listBox.id] || '', id = 'o' + s.pg.id, want = s.labels.join(' ');
+        if (mine(id, plain(old)) && norm(plain(old)) !== norm(want) && s.labels.length) {
+          var sh = shell(paras(old)[0]);
+          s.pg.t[listBox.id] = s.labels.map(function (l) { return sh[0] + esc(l) + sh[1]; }).join('');
+          changed = true;
+        }
+        memo[id] = plain(s.pg.t[listBox.id]);
+      }
+    });
+    state.pages.forEach(function (pg) {
+      if (pg.ln !== 'Contents') return;
+      var lay = D().layouts[layoutOf(pg)];
+      var lists = lay.text.filter(function (b) { return paras((D().pages[pg.sp] || { t: {} }).t[b.id]).length === 2; }).sort(function (a, b) { return a.y - b.y; });
+      lists.forEach(function (b, i) {
+        var s = secs[i]; if (!s) return;
+        var ps = paras(pg.t[b.id]), old = ps.length > 1 ? plain(ps[ps.length - 1]) : '', id = 'c' + pg.id + b.id, want = s.labels.join('  ·  ');
+        if (ps.length && mine(id, old) && norm(old) !== norm(want) && s.labels.length) {
+          var sh = shell(ps[ps.length - 1] || ps[0]);
+          pg.t[b.id] = ps[0] + sh[0] + esc(want) + sh[1];
+          changed = true;
+        }
+        var np = paras(pg.t[b.id]);
+        memo[id] = np.length > 1 ? plain(np[np.length - 1]) : '';
+      });
+    });
+    return changed;
+  }
   function render(keepScroll) {
+    try { syncContents(); } catch (x) {}
     var y = window.scrollY, box = $('#pages');
     box.textContent = '';
     state.pages.forEach(function (pg, i) { box.appendChild(pageEl(pg, i)); });
@@ -697,7 +771,8 @@
     var n = (state.info.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim();
     return 'Teaching portfolio' + (n ? ' - ' + n : '');
   }
-  function makePdf(size) {
+  var pdfSize = 'A4';
+  function makePdf(size, quality) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     setSel(null);
     fitAll();
@@ -707,7 +782,7 @@
       box.appendChild(line);
       box.appendChild(h('p', { 'class': 'muted small' }, ['It is made on your device. Keep this page open.']));
       var end = function () { var ok = h('button', { type: 'button', 'class': 'btn gold' }, ['OK']); ok.onclick = close; box.appendChild(h('div', { 'class': 'row' }, [ok])); };
-      window.PF_PDF.make($$('#pages .sheet'), { size: size, title: fileName() }, function (i, n) { line.textContent = 'Page ' + i + ' of ' + n; })
+      window.PF_PDF.make($$('#pages .sheet'), { size: size, quality: quality || 'best', title: fileName() }, function (i, n) { line.textContent = 'Page ' + i + ' of ' + n; })
         .then(function (blob) {
           download(blob, fileName() + ' (' + size + ').pdf');
           line.textContent = FRAMED ? 'Your PDF is ready, but the preview inside Claude cannot save files. On the website itself, and in the copy on your computer, it is saved to your downloads.' : 'Done. Your PDF is in your downloads.';
@@ -738,11 +813,20 @@
     if (docs) out.push(docs + (docs === 1 ? ' document page is' : ' document pages are') + ' empty. Add the document or delete the page.');
     return out;
   }
+  var estRun = 0;
   function pdfMenu(open) {
     var m = $('#pdfMenu');
     if (open) {
       var over = $$('.sheet.over').length, w = $('#pdfWarn'), lines = unfilled();
       if (over) lines.unshift(over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label). It will be cut.');
+      $$('#pdfMenu [data-act=pdf-a4], #pdfMenu [data-act=pdf-a3]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-act') === (pdfSize === 'A3' ? 'pdf-a3' : 'pdf-a4')); });
+      var ss = $('#pdfStdSize'), sb = $('#pdfBestSize'), mine = ++estRun;
+      ss.textContent = sb.textContent = '';
+      window.PF_PDF.estimate($$('#pages .sheet'), pdfSize).then(function (e) {
+        if (mine !== estRun) return;
+        var mb = function (n) { n = n / 1e6; return 'about ' + (n < 10 ? Math.max(1, Math.round(n * 2) / 2) : Math.round(n)) + ' MB'; };
+        ss.textContent = mb(e.std); sb.textContent = mb(e.best);
+      }).catch(function () {});
       w.hidden = !lines.length;
       w.textContent = lines.length ? 'Before you download:\n' + lines.map(function (l) { return '• ' + l; }).join('\n') : '';
     }
@@ -870,7 +954,9 @@
   /* add the sources as pages of one kind. `first` (optional) is an empty page to fill before new ones are made */
   function addDocs(kind, sources, opt) {
     opt = opt || {};
-    var d = D(), frame = docFrame(kind.l), cap = captionBox(kind.l), kinds = docKinds();
+    var kinds = docKinds();
+    kind = kinds.filter(function (k) { return k.i === kind.i; })[0] || kind;
+    var d = D(), frame = docFrame(kind.l), cap = captionBox(kind.l);
     var made = 0, failed = [], cancelled = false;
     // empty pages of this kind are filled first; new pages go after the last page of this kind
     var empties = state.pages.filter(function (pg) { return kindOfPage(pg, kinds) === kind && !(pg.im[frame.id] && pg.im[frame.id].k); });
@@ -927,7 +1013,7 @@
     var kinds = docKinds();
     if (!kinds.length) { say('Not in this design', 'This design has no document pages.'); return; }
     var LIB = window.PF_LIBRARY || null;
-    var kind = preKind || kinds[0], tab = 'mine', files = [], pickSet = {};
+    var kind = (preKind && kinds.filter(function (k) { return k.i === preKind.i; })[0]) || kinds[0], tab = 'mine', files = [], pickSet = {};
     modal(function (box, close) {
       function draw() {
         box.textContent = '';
@@ -1183,7 +1269,8 @@
       else if (act === 'info') drawer(true);
       else if (act === 'info-close') drawer(false);
       else if (act === 'pdf') pdfMenu($('#pdfMenu').hidden);
-      else if (act === 'pdf-a4' || act === 'pdf-a3') { pdfMenu(false); makePdf(act === 'pdf-a3' ? 'A3' : 'A4'); }
+      else if (act === 'pdf-a4' || act === 'pdf-a3') { pdfSize = act === 'pdf-a3' ? 'A3' : 'A4'; pdfMenu(true); }
+      else if (act === 'pdf-std' || act === 'pdf-best') { pdfMenu(false); makePdf(pdfSize, act === 'pdf-std' ? 'std' : 'best'); }
       else if (act === 'more') $('#menu').hidden = !$('#menu').hidden;
       else if (act === 'docs') { $('#menu').hidden = true; docsDialog(); }
       else if (act === 'backup') { $('#menu').hidden = true; backup(); }

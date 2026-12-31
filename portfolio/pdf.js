@@ -226,7 +226,7 @@
     });
   }
 
-  function drawSheet(sheet, dpi) {
+  function drawSheet(sheet, dpi, q) {
     var K = dpi / 96;
     var c = document.createElement('canvas');
     c.width = Math.round(W * K); c.height = Math.round(H * K);
@@ -253,7 +253,7 @@
           var w = c.width, h = c.height;
           c.width = c.height = 1;       // give the memory back (phones)
           b.arrayBuffer().then(function (buf) { res({ jpg: new Uint8Array(buf), w: w, h: h, text: layer }); }, rej);
-        }, 'image/jpeg', 0.9);
+        }, 'image/jpeg', q || 0.9);
       });
     });
   }
@@ -313,22 +313,43 @@
     return new Blob(parts, { type: 'application/pdf' });
   }
 
+  /* "best": 200 dots per inch on A4 paper (170 on small devices). "std": 144, a file about a third of the size.
+     The canvas is measured on the A4 layout and A3 paper is 1.414 times larger. */
+  function mode(opts, small, a3) {
+    var std = opts.quality === 'std';
+    var dpi = opts.dpi || (std ? (a3 ? 104 : 144) : a3 ? (small ? 115 : 150) : (small ? 170 : 200));
+    if (a3) dpi = dpi * Math.SQRT2;
+    return { dpi: dpi, q: std ? 0.8 : 0.9 };
+  }
   window.PF_PDF = {
+    /* size of the file before it is made: a few pages are drawn in both qualities and the rest is estimated */
+    estimate: function (sheets, size) {
+      var small = Math.min(screen.width, screen.height) < 700 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+      var a3 = size === 'A3', n = sheets.length, pick = [], out = { std: 0, best: 0 };
+      for (var k = 0; k < Math.min(4, n); k++) pick.push(sheets[Math.floor((k + 0.5) * n / Math.min(4, n))]);
+      var chain = Promise.resolve();
+      ['std', 'best'].forEach(function (ql) {
+        var m = mode({ quality: ql }, small, a3);
+        pick.forEach(function (sh) {
+          chain = chain.then(function () { return drawSheet(sh, m.dpi, m.q); }).then(function (p) { out[ql] += p.jpg.length * n / pick.length; });
+        });
+      });
+      return chain.then(function () { return out; });
+    },
     /* sheets: the .sheet elements in page order. Returns a Promise of a PDF Blob. */
     make: function (sheets, opts, progress) {
       opts = opts || {};
       var small = Math.min(screen.width, screen.height) < 700 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
       var a3 = opts.size === 'A3';
       // dots per inch on the paper. The canvas is measured on the A4 layout and A3 is 1.414 times larger.
-      var dpi = opts.dpi || (a3 ? (small ? 115 : 150) : (small ? 170 : 200));
-      if (a3) dpi = dpi * Math.SQRT2;
+      var m = mode(opts, small, a3), dpi = m.dpi, q = m.q;
       var out = [], i = 0;
       var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
       return fonts.then(function step() {
         if (i >= sheets.length) return pdf(out, opts.title || 'Teaching portfolio', a3);
         if (progress) progress(i + 1, sheets.length);
         return new Promise(function (r) { setTimeout(r, 0); })
-          .then(function () { return drawSheet(sheets[i], dpi); })
+          .then(function () { return drawSheet(sheets[i], dpi, q); })
           .then(function (p) { out.push(p); i++; return step(); });
       });
     }

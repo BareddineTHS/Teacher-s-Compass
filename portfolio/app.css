@@ -214,7 +214,11 @@ h1, h2 { font-family: var(--display); margin: 0; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
 .bar:has(.tools[hidden]) .brand b, .bar:has(.tools[hidden]) .brand small { display: block; }
-.menu.pdf { right: 62px; min-width: 200px; }
+.menu.pdf { right: 62px; min-width: 250px; }
+.menu .seg { display: flex; gap: 6px; padding: 2px 12px 8px; }
+.menu .seg button { flex: 1; text-align: center; border: 1px solid var(--line); padding: 8px 6px; }
+.menu .seg button.on { background: var(--wine); border-color: var(--wine); color: var(--cream); }
+.menu button small { display: block; color: var(--muted); font-size: .76rem; margin-top: 2px; }
 .menu-h { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 6px 12px 2px; }
 .menu-w { font-size: .8rem; color: #A1261B; font-weight: 600; padding: 6px 12px; max-width: 290px; white-space: pre-line; line-height: 1.35; display: block; }
 .menu-w[hidden] { display: none; }

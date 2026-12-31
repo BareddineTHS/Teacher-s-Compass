@@ -56,7 +56,7 @@ if units:
         files.append('"@library/%s":"data:application/pdf;base64,%s"' % (i['f'], base64.b64encode(rd('library/' + i['f'], 'rb')).decode()))
     lib_js = 'window.PF_LIBRARY=' + json.dumps(lib, ensure_ascii=False, separators=(',', ':')) + ';'
 h = rd('index.html')
-h = h.replace('<script src="library/index.js"></script>', '<script>' + lib_js + '</script>')
+h = h.replace('<script src="designs/index.js"></script>', '<script>' + lib_js + '</script><script src="designs/index.js"></script>')
 h = h.replace('<link rel="stylesheet" href="app.css">', '<style>' + css + '</style>')
 h = h.replace('<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">', '')
 h = h.replace('<script src="designs/index.js"></script>', '<script>' + rd('designs/index.js') + '(function(){var U=[' + ','.join('"%s"' % u for u in uniq) + '];window.PF_FILES={' + ','.join(files) + '};})();</script>')
