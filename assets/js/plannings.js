@@ -12,9 +12,15 @@
   function dl(id) { return "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t"; }
   function view(id) { return "https://drive.google.com/file/d/" + id + "/view"; }
 
+  function help() {
+    var c = (window.SITE && window.SITE.contact) || {}, L = [];
+    if (c.whatsapp) L.push('<a href="https://wa.me/' + String(c.whatsapp).replace(/\D/g, "") + '" target="_blank" rel="noopener">WhatsApp</a>');
+    if (c.instagram) L.push('<a href="https://www.instagram.com/' + esc(c.instagram) + '" target="_blank" rel="noopener">Instagram</a>');
+    return L.length ? '<p class="pl-help">No PowerPoint on your computer? Contact me directly and I will help you: ' + L.join(" or ") + ".</p>" : "";
+  }
   /* ---------- the picker ---------- */
   var dlg, lastFocus;
-  function close() { if (!dlg) return; dlg.remove(); dlg = null; document.documentElement.classList.remove("pl-lock"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function close() { if (!dlg) return; var d = dlg; dlg = null; d.classList.add("pl-out"); setTimeout(function () { d.remove(); }, 150); document.documentElement.classList.remove("pl-lock"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function open(name) {
     var set = P[name]; if (!set) return;
     close(); lastFocus = document.activeElement;
@@ -26,12 +32,12 @@
       '<div class="pl-grid">' + set.designs.map(function (d) {
         var nm = d.file;
         return '<div class="pl-card' + (d.p ? " pl-port" : "") + '">' +
-          '<a class="pl-pic" href="' + view(d.pdf) + '" target="_blank" rel="noopener" data-view="' + d.pdf + '" data-ext="pdf" data-name="' + esc(nm) + '" tabindex="-1" aria-hidden="true"><img src="' + pic(name, d.n) + '" alt="" loading="lazy"></a>' +
+          '<a class="pl-pic" href="' + view(d.pdf) + '" target="_blank" rel="noopener" data-view="' + d.pdf + '" data-ext="pdf" data-name="' + esc(nm) + '" data-ppt="' + dl(d.pptx) + '" data-title="' + esc(name + " · " + d.name) + '" tabindex="-1" aria-hidden="true"><img src="' + pic(name, d.n) + '" alt="" loading="lazy"></a>' +
           "<b>" + esc(d.name) + "</b>" +
-          '<div class="pl-acts"><a href="' + view(d.pdf) + '" target="_blank" rel="noopener" data-view="' + d.pdf + '" data-ext="pdf" data-name="' + esc(nm) + '" aria-label="View the ' + esc(d.name) + ' design">View</a>' +
+          '<div class="pl-acts"><a href="' + view(d.pdf) + '" target="_blank" rel="noopener" data-view="' + d.pdf + '" data-ext="pdf" data-name="' + esc(nm) + '" data-ppt="' + dl(d.pptx) + '" data-title="' + esc(name + " · " + d.name) + '" aria-label="View the ' + esc(d.name) + ' design">View</a>' +
           '<a href="' + dl(d.pdf) + '" download aria-label="Download the ' + esc(d.name) + ' design as PDF">PDF</a>' +
           '<a href="' + dl(d.pptx) + '" download aria-label="Download the ' + esc(d.name) + ' design as PowerPoint">PowerPoint</a></div></div>';
-      }).join("") + "</div></div>";
+      }).join("") + "</div>" + help() + "</div>";
     document.body.appendChild(dlg); document.documentElement.classList.add("pl-lock");
     dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest(".pl-x")) close(); });
     $(".pl-x", dlg).focus();

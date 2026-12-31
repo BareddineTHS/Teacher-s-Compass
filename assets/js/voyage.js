@@ -146,6 +146,7 @@
     var pics = document.getElementById("warmupPictures"), own = document.getElementById("make-it-your-own");
     if (pics) pics.after(note());
     if (own) own.appendChild(note());
+    var ct = document.querySelector('[data-page="contact"] .contact-layout'); if (ct) { var n3 = note(); n3.classList.add("vy-office-contact"); ct.after(n3); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", officeHelp); else officeHelp();
 
