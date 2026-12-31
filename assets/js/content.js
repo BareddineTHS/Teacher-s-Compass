@@ -36,6 +36,17 @@ window.SITE = {
     instagram: "gha_badr"
   },
 
+  /* ---- Donations ----
+     link: the address of your payment page (it opens in a new tab, the visitor pays there straight away).
+     Empty = no donate button anywhere on the site. */
+  donate: {
+    link: "",
+    button: "Support the site",
+    title: "Did this save you an evening?",
+    text: "Everything here is free and stays free. If a lesson plan or a worksheet made your week lighter, you can give a little back. Even 10 dirhams helps keep the library growing.",
+    action: "Give what you like"
+  },
+
   /* ---- Forms (contact form + forum uploads) ----
      Both forms are sent by FormSubmit (free, no account) to this email.
      Contact messages arrive as an email. Forum uploads arrive as an email

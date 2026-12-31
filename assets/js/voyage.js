@@ -85,6 +85,36 @@
     tidyUnit(body); setTimeout(function () { tidyUnit(body); }, 0);
   }, true);
 
+  /* Donate: a small button that follows the page and opens a short invitation with one link to the payment page.
+     It only exists when SITE.donate.link is filled in (content.js). */
+  function donate() {
+    var d = (window.SITE && window.SITE.donate) || {}, link = d.link || window.TC_DONATE_PREVIEW;
+    if (!link || document.getElementById("vyDonate")) return;
+    var gone; try { gone = sessionStorage.getItem("tc-donate-hide"); } catch (e) {}
+    if (gone) return;
+    var heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg>';
+    var box = document.createElement("div"); box.id = "vyDonate"; box.className = "vy-donate";
+    box.innerHTML = '<div class="vy-donate-card" id="vyDonateCard" role="dialog" aria-labelledby="vyDonateTitle" hidden>' +
+      '<button type="button" class="vy-donate-x" aria-label="Close">&times;</button>' +
+      '<p class="vy-donate-title" id="vyDonateTitle"></p><p class="vy-donate-text"></p>' +
+      '<a class="vy-donate-go" target="_blank" rel="noopener">' + heart + '<span></span></a>' +
+      '<button type="button" class="vy-donate-later">Not now</button></div>' +
+      '<button type="button" class="vy-donate-btn" aria-expanded="false" aria-controls="vyDonateCard">' + heart + '<span></span></button>';
+    var card = box.firstChild, btn = box.lastChild, go = card.querySelector(".vy-donate-go");
+    card.querySelector(".vy-donate-title").textContent = d.title || "Support the site";
+    card.querySelector(".vy-donate-text").textContent = d.text || "";
+    go.querySelector("span").textContent = d.action || "Give what you like";
+    btn.querySelector("span").textContent = d.button || "Support the site";
+    if (/^https:\/\//.test(link)) go.href = link; else go.href = "#";
+    function open(on) { card.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); box.classList.toggle("open", on); }
+    btn.addEventListener("click", function () { open(card.hidden); });
+    card.querySelector(".vy-donate-x").addEventListener("click", function () { open(false); });
+    card.querySelector(".vy-donate-later").addEventListener("click", function () { box.remove(); try { sessionStorage.setItem("tc-donate-hide", "1"); } catch (e) {} });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });
+    document.body.appendChild(box);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", donate); else donate();
+
   /* Footer: show the Instagram name and the phone number on the buttons. */
   document.addEventListener("DOMContentLoaded", function () {
     var c = (window.SITE && window.SITE.contact) || {};

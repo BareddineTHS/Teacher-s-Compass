@@ -156,3 +156,26 @@
     .unit-line { padding: .55rem; }
   }
 }
+
+/* ---------- donate: a small button that follows the page ---------- */
+.vy-donate { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 105; display: grid; justify-items: end; gap: .6rem; transition: bottom .25s; }
+body:has(.player-bar:not([hidden])) .vy-donate { bottom: 92px; }
+body:has(.viewer:not([hidden])) .vy-donate, body:has(.search-dialog:not([hidden])) .vy-donate { display: none; }
+.vy-donate-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1rem .6rem .75rem; border: 1px solid #F1D58C; border-radius: 999px; background: linear-gradient(180deg, #7A1F2B, #5A1621); color: #F8EBD2; font: 700 .9rem var(--font-body); cursor: pointer; box-shadow: 0 8px 22px rgba(43,26,20,.35); transition: transform .2s, box-shadow .2s; }
+.vy-donate-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(43,26,20,.45); }
+.vy-donate-btn svg, .vy-donate-go svg { width: 18px; height: 18px; flex: none; }
+.vy-donate-btn svg { color: #F1D58C; }
+.vy-donate.open .vy-donate-btn { opacity: .0; pointer-events: none; height: 0; padding: 0; border: 0; overflow: hidden; }
+.vy-donate-card { position: relative; width: min(330px, calc(100vw - 32px)); padding: 1.2rem 1.2rem 1rem; border: 1px solid var(--star); border-top: 4px solid var(--star); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 18px 44px rgba(43,26,20,.4); display: grid; gap: .6rem; }
+.vy-donate-card[hidden] { display: none; }
+.vy-donate-title { margin: 0; padding-right: 1.6rem; font: 700 1.15rem/1.25 var(--font-display); }
+.vy-donate-text { margin: 0; font-size: .93rem; line-height: 1.5; color: var(--muted); }
+.vy-donate-go { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .2rem; padding: .7rem 1rem; border-radius: 4px; background: var(--star); color: #2B1A14; font-weight: 700; text-decoration: none; }
+.vy-donate-go:hover { filter: brightness(1.07); }
+.vy-donate-go svg { color: #7A1F2B; }
+.vy-donate-later, .vy-donate-x { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; }
+.vy-donate-later { justify-self: center; font-size: .85rem; text-decoration: underline; padding: .2rem .5rem; }
+.vy-donate-x { position: absolute; right: .5rem; top: .4rem; width: 32px; height: 32px; font-size: 1.4rem; line-height: 1; }
+.vy-toast { bottom: 76px; }
+@media (max-width: 560px) { .vy-donate-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vy-donate-btn { padding: .7rem; } .vy-donate-btn svg { width: 22px; height: 22px; } }
+@media print { .vy-donate { display: none; } }
