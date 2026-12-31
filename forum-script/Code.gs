@@ -10,7 +10,7 @@
  * so the rest of the Drive stays out of its reach.
  *
  * Setup, once: run setup(), allow access, then Deploy > New deployment > Web app
- * (Execute as: Me. Who has access: Anyone) and copy the address into content.js, forumScript.
+ * (Execute as: Me. Who has access: Anyone). The address goes into content.js, forumScript.
  */
 var FOLDER = "Teacher uploads (private)";
 var TRACKER = "Teacher uploads - tracker";
@@ -28,7 +28,34 @@ var TYPES = {
   jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", mp3: "audio/mpeg", m4a: "audio/mp4"
 };
 
-function doGet() { return json({ ok: true, service: "Teacher uploads" }); }
+/* Run once from the editor: asks for access, creates the private folder and the tracker,
+   and sends you one test email. Running it again is harmless. */
+function setup() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("folder")) {
+    props.setProperty("folder", Drive.Files.create({ name: FOLDER, mimeType: "application/vnd.google-apps.folder" }).id);
+  }
+  if (!props.getProperty("tracker")) {
+    var id = Drive.Files.create({ name: TRACKER, mimeType: "application/vnd.google-apps.spreadsheet", parents: [props.getProperty("folder")] }).id;
+    var first = Sheets.Spreadsheets.get(id).sheets[0].properties.sheetId;
+    Sheets.Spreadsheets.batchUpdate({ requests: [
+      { updateSheetProperties: { properties: { sheetId: first, title: "Submissions", gridProperties: { frozenRowCount: 1 } }, fields: "title,gridProperties.frozenRowCount" } },
+      { addSheet: { properties: { title: "Emails" } } }
+    ] }, id);
+    append(id, "Submissions", COLUMNS);
+    append(id, "Emails", ["Reference", "Email (delete the row once the answer is sent)"]);
+    props.setProperty("tracker", id);
+  }
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Teacher uploads is set up",
+    "This is how you will hear about new files. Your private folder: https://drive.google.com/drive/folders/" + props.getProperty("folder"));
+  console.log("READY. Your private folder: https://drive.google.com/drive/folders/" + props.getProperty("folder"));
+}
+
+/* What you see when you open the web address yourself */
+function doGet() {
+  var ready = PropertiesService.getScriptProperties().getProperty("tracker");
+  return ContentService.createTextOutput(ready ? "Teacher uploads is ready." : "Not ready yet: run setup first.");
+}
 
 function doPost(e) {
   try {
@@ -157,26 +184,6 @@ function places() {
   var folder = props.getProperty("folder"), tracker = props.getProperty("tracker");
   if (!folder || !tracker) throw new Error("Run setup() first.");
   return { folder: folder, tracker: tracker };
-}
-
-/* Run once from the editor: asks for access, creates the private folder and the tracker. */
-function setup() {
-  var props = PropertiesService.getScriptProperties();
-  if (!props.getProperty("folder")) {
-    props.setProperty("folder", Drive.Files.create({ name: FOLDER, mimeType: "application/vnd.google-apps.folder" }).id);
-  }
-  if (!props.getProperty("tracker")) {
-    var id = Drive.Files.create({ name: TRACKER, mimeType: "application/vnd.google-apps.spreadsheet", parents: [props.getProperty("folder")] }).id;
-    var first = Sheets.Spreadsheets.get(id).sheets[0].properties.sheetId;
-    Sheets.Spreadsheets.batchUpdate({ requests: [
-      { updateSheetProperties: { properties: { sheetId: first, title: "Submissions", gridProperties: { frozenRowCount: 1 } }, fields: "title,gridProperties.frozenRowCount" } },
-      { addSheet: { properties: { title: "Emails" } } }
-    ] }, id);
-    append(id, "Submissions", COLUMNS);
-    append(id, "Emails", ["Reference", "Email (delete the row once the answer is sent)"]);
-    props.setProperty("tracker", id);
-  }
-  console.log("Ready: https://drive.google.com/drive/folders/" + props.getProperty("folder"));
 }
 
 function json(o) {
