@@ -323,6 +323,18 @@
     });
   }
 
+  /* hand a file to the visitor: the browser's own download, or the host's save box when the page is shown inside Claude */
+  var hostSave = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { hostSave = d; }, function () {});
+  function saveFile(name, blob) {
+    name = name.replace(/[\\/:*?"<>|]/g, ' ');
+    if (hostSave) return hostSave.save({ filename: name, data: blob });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    return Promise.resolve();
+  }
+
   /* ------------------------------------------------------------ download */
   var busy = false;
   function download() {
@@ -333,14 +345,13 @@
     var name = 'Record Book ' + b.X.year.replace(/\s*\/\s*/, '-') + (b.X.name ? ' - ' + b.X.name : '') + (a3 ? ' (A3)' : '') + '.pdf';
     setTimeout(function () {
       RBE.pdf(b.pages, { scale: a3 ? Math.SQRT2 : 1, title: name.replace(/\.pdf$/, '') }).then(function (blob) {
-        var url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = name.replace(/[\\/:*?"<>|]/g, ' '); document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
         window.RB_LAST_PDF = blob;
+        return saveFile(name, blob).then(function () { return blob; });
+      }).then(function (blob) {
         $('pdfNote').textContent = 'Done: ' + b.pages.length + ' pages, ' + (blob.size / 1048576 < 0.1 ? Math.round(blob.size / 1024) + ' KB' : (blob.size / 1048576).toFixed(1) + ' MB') + '. Look in your downloads.';
         toast('Your record book is in your downloads.');
       }).catch(function (e) {
-        $('pdfNote').textContent = 'The PDF could not be made on this device. Try another browser, such as Chrome.';
+        $('pdfNote').textContent = e && e.code ? (e.code === 'declined' ? 'Not saved: you closed the save box.' : 'The file could not be saved from this view. Open the page in your browser and try again.') : 'The PDF could not be made on this device. Try another browser, such as Chrome.';
         console.error(e);
       }).then(function () { busy = false; btn.disabled = false; btn.innerHTML = old; });
     }, 30);
@@ -379,9 +390,8 @@
     else if (a === 'photo-del') { var old = S.photo; S.photo = ''; delete RBE.images.photo; changed(true); toast('Photo removed.', 'Undo', function () { S.photo = old; RBE.addImage('photo', old).then(function () { changed(true); }); }); }
     else if (a === 'backup') {
       closeMenus();
-      var blob = new Blob([JSON.stringify({ app: 'tc-recordbook', v: 1, saved: new Date().toISOString(), state: S })], { type: 'application/json' }), el = document.createElement('a');
-      el.href = URL.createObjectURL(blob); el.download = 'My record book (saved work).json'; document.body.appendChild(el); el.click(); el.remove();
-      toast('Saved to a file in your downloads. Keep it: it holds your students\' names.');
+      var blob = new Blob([JSON.stringify({ app: 'tc-recordbook', v: 1, saved: new Date().toISOString(), state: S })], { type: 'application/json' });
+      saveFile('My record book (saved work).json', blob).then(function () { toast('Saved to a file in your downloads. Keep it: it holds your students\' names.'); }, function () { toast('The file was not saved.'); });
     }
     else if (a === 'restore') { closeMenus(); $('fileBackup').click(); }
     else if (a === 'reset') {
