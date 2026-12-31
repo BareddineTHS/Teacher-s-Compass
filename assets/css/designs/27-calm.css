@@ -62,13 +62,13 @@
 }
 
 /* ---------- Page heads: name, one sentence; one colour for each menu group ---------- */
-.dx .page-head { padding-block: 1.7rem; }
+.dx .page-head { padding-block: 2.5rem 2.1rem; }
 .dx .page-head .eyebrow { display: none; }
 .dx .head-teachers .wrap { padding-block: 0; }
 .head-crmef { background-color: var(--band-applicants); }
 .head-improvement, .head-forum, .head-howto, .head-contact { background-color: var(--band-communication); }
 .cl-switches > * { margin: 0 !important; }
-.cl-switches { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; align-items: center; margin-top: .4rem; }
+.cl-switches { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; align-items: center; margin-top: .9rem; }
 .dx .cl-switches .realms { display: inline-flex; gap: 0; margin: 0; padding: 5px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-band) 22%, transparent); background: color-mix(in srgb, var(--on-band) 12%, transparent); }
 .dx .cl-switches .realm { display: inline-flex; min-height: 0; padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: none; box-shadow: none; }
 .dx .cl-switches .realm b { font: 700 .98rem/1 var(--font-body); color: var(--on-band-muted); }
@@ -97,11 +97,10 @@
 .unit-line { border: 1px solid var(--line); background: none; }
 .unit-line .fcard:has(.file-actions a:nth-child(3)) .pic .ext { display: none; }
 .unit-line .fcard:has(.file-actions) .lib-name .muted { display: none; }
+/* the save heart is always there, small and grey, and a little wider to touch than it looks */
 .dx .sh-heart { width: 30px; height: 30px; border-color: transparent; }
-@media (hover: hover) and (pointer: fine) {
-  .dx .sh-heart:not([aria-pressed="true"]) { opacity: 0; transition: opacity .15s; }
-  .dx .sh-host:hover .sh-heart, .dx .sh-heart:focus-visible { opacity: 1; }
-}
+.dx .sh-heart:not([aria-pressed="true"]):not(:hover):not(:focus-visible) { color: var(--muted); }
+.dx .sh-heart::after { content: ""; position: absolute; inset: -6px; }
 
 /* ---------- Folder pages: the folders say it once ---------- */
 .lib-tools:has(+ .result-count + div .lib-folders):not(:has(+ .result-count + div .lib-crumbs)) .chips { display: none; }
@@ -112,9 +111,14 @@
 /* ---------- Oral exam lessons: text first, covers beside it, one under the other on phones ---------- */
 @media (max-width: 800px) { .dx .oral-guides { grid-template-columns: minmax(0, 1fr); padding: 1rem; } }
 
-/* ---------- Support button: a round button in the margin, so it never sits on a file or a unit ---------- */
-@media (max-width: 1500px) { .dx .vy-donate-btn { padding: .7rem; } .dx .vy-donate-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (max-width: 1240px) { .cl.cl-down .vy-donate:not(.open) { opacity: 0; transform: translateY(12px); pointer-events: none; } }
+/* ---------- Support button: a cup and words, never a heart (a heart means "save"); it steps aside while you read down ---------- */
+@media (max-width: 560px) {
+  .dx .vy-donate-btn { padding: .5rem .85rem .5rem .7rem; font-size: .88rem; }
+  .dx .vy-donate-btn span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .dx .vy-donate-btn span i { display: none; }
+}
+.vy-donate-btn span i { font-style: normal; }
+@media (max-width: 1500px) { .cl.cl-down .vy-donate:not(.open) { opacity: 0; transform: translateY(12px); pointer-events: none; } }
 
 /* ---------- Help and comments at the end of a page ---------- */
 .dx #realmTextbook > .cl-help { order: 8; }
@@ -135,7 +139,7 @@
 @media (max-width: 800px) { .cl-help { grid-template-columns: 1fr; } }
 
 @media (max-width: 640px) {
-  .dx .page-head { padding-block: 1.3rem; }
+  .dx .page-head { padding-block: 1.8rem 1.5rem; }
   .dx .cl-switches .realm, .stage-switch button { padding: .65rem .85rem; }
   .dx .cl-switches .realm { flex-direction: row; }
   .dx .cl-switches .realm b { font-size: .9rem; }

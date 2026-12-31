@@ -49,7 +49,18 @@
     form.parentNode.insertBefore(p, form);
   }
 
-  /* ---------- phones: the support button steps aside while you read down, and comes back on the way up ---------- */
+  /* ---------- the support button: a cup instead of a heart (a heart means "save"). voyage.js makes the button on DOMContentLoaded, so this waits for it ---------- */
+  function cup() {
+    var btn = $("#vyDonate .vy-donate-btn"), t = btn && $("span", btn), words = t ? t.textContent : "";
+    if (t) {
+      $("svg", btn).outerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.3 2.3 0 0 1 0 4.6H16M8.5 3.5v3M12.5 3.5v3"/></svg>';
+      btn.setAttribute("aria-label", words);
+      t.innerHTML = ""; t.appendChild(document.createTextNode(words.split(" ")[0]));
+      var rest = document.createElement("i"); rest.textContent = " " + words.split(" ").slice(1).join(" "); t.appendChild(rest);   /* phones show the first word */
+    }
+  }
+
+  /* ---------- the support button steps aside while you read down, and comes back on the way up ---------- */
   function support() {
     var last = window.scrollY, root = document.documentElement;
     window.addEventListener("scroll", function () {
@@ -59,6 +70,6 @@
     }, { passive: true });
   }
 
-  function start() { document.documentElement.classList.add("cl"); menu(); comments(); help(); sharing(); support(); }
+  function start() { document.documentElement.classList.add("cl"); menu(); comments(); help(); sharing(); support(); if (document.readyState === "complete") cup(); else document.addEventListener("DOMContentLoaded", cup); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
