@@ -132,7 +132,7 @@
 /* ---------- inside a unit: lessons side by side, each in its own box ---------- */
 @supports selector(:has(a)) {
   .unit-body { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; gap: .8rem; padding: 1rem; }
-  .unit-line { --n: 1; grid-column: span var(--n); display: flex; flex-direction: column; gap: .6rem; padding: .7rem; border: 1px solid var(--line); border-top: 3px solid var(--star); border-radius: 6px; background: color-mix(in srgb, var(--saffron-soft) 45%, var(--surface)); }
+  .unit-line { --n: 1; grid-column: span var(--n); display: flex; flex-direction: column; align-items: stretch; gap: .6rem; padding: .7rem; border: 1px solid var(--line); border-top: 3px solid var(--star); border-radius: 6px; background: color-mix(in srgb, var(--saffron-soft) 45%, var(--surface)); }
   .unit-line:has(.fcard:nth-child(2)) { --n: 2; }
   .unit-line:has(.fcard:nth-child(3)) { --n: 3; }
   .unit-line:has(.fcard:nth-child(4)) { --n: 4; }
@@ -143,6 +143,9 @@
   .unit-line .fcard .file-actions a { font-size: .78rem; padding-inline: .15rem; }
   .unit-line .fcard .file-actions a::before { content: none; }
   .unit-foot { grid-column: 1 / -1; padding-top: .2rem; }
+  .unit-line .vy-lesson { margin: -.35rem 0 0; font-size: .9rem; line-height: 1.3; color: var(--muted); }
+  .unit-line .fcard-open .pic { width: 100%; align-self: stretch; }
+  @media (min-width: 1001px) { .unit-line .fcards { grid-template-columns: repeat(var(--vy-cols, var(--n)), minmax(0, 1fr)); } }
   @media (max-width: 1000px) {
     .unit-body { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .unit-line:has(.fcard:nth-child(4)) { --n: 4; }

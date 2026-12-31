@@ -38,6 +38,53 @@
     toast(dark ? "Night mode. Tap the compass again for day." : "Day mode. Tap the compass again for night.");
   });
 
+  /* Inside an opened unit: tidy what each lesson box shows. Display only, no file is renamed.
+     - a lesson's plan and worksheet share one title: show it once, and label the cards
+     - warm-up and exit ticket cards drop the repeated ending of their file name
+     - all audio goes into one box; long rows of cards are balanced */
+  function tidyUnit(body) {
+    if (body.getAttribute("data-vy-tidy")) return;
+    var lines = [].slice.call(body.querySelectorAll(".unit-line"));
+    if (!lines.length) return;
+    body.setAttribute("data-vy-tidy", "1");
+    var audioBox = null;
+    lines.forEach(function (line) {
+      var h = line.querySelector("h4"), list = line.querySelector(".fcards");
+      if (!h || !list) return;
+      if (/audio/i.test(h.textContent)) {
+        if (!audioBox) { audioBox = line; h.textContent = "Audio"; }
+        else {
+          [].slice.call(list.children).forEach(function (li) {
+            var b = li.querySelector(".lib-name b"); if (b) b.textContent = "Whole unit";
+            audioBox.querySelector(".fcards").appendChild(li);
+          });
+          line.remove(); return;
+        }
+      }
+      var names = [].slice.call(list.querySelectorAll(".fcard .lib-name b"));
+      var ending = /warm/i.test(h.textContent) ? /[\s_-]*warm[\s_-]*ups?$/i : /exit/i.test(h.textContent) ? /\s*[-_]\s*exit[\s_-]*tickets?$/i : null;
+      if (ending) names.forEach(function (b) { var t = b.textContent.replace(ending, "").trim(); if (t) { b.title = b.textContent; b.textContent = t; } });
+      else if (names.length > 1) {
+        var sheet = /\s*-\s*worksheet(\s*\(.*\))?$/i, base = names.map(function (b) { return b.textContent.replace(sheet, "").trim(); });
+        var same = base.every(function (t) { return t === base[0]; }), some = names.some(function (b) { return sheet.test(b.textContent); });
+        if (same && some) {
+          var p = document.createElement("p"); p.className = "vy-lesson"; p.textContent = base[0]; h.after(p);
+          names.forEach(function (b) { b.title = b.textContent; b.textContent = sheet.test(b.textContent) ? "Worksheet" : "Lesson plan"; });
+        }
+      }
+    });
+    [].slice.call(body.querySelectorAll(".unit-line .fcards")).forEach(function (list) {
+      var n = list.children.length;
+      if (n === 7) list.style.setProperty("--vy-cols", 7);
+      else if (n > 7 && n <= 12) list.style.setProperty("--vy-cols", Math.ceil(n / 2));
+    });
+  }
+  document.addEventListener("toggle", function (e) {
+    var d = e.target; if (!d.classList || !d.classList.contains("unit") || !d.open) return;
+    var body = d.querySelector(".unit-body"); if (!body) return;
+    tidyUnit(body); setTimeout(function () { tidyUnit(body); }, 0);
+  }, true);
+
   /* Footer: show the Instagram name and the phone number on the buttons. */
   document.addEventListener("DOMContentLoaded", function () {
     var c = (window.SITE && window.SITE.contact) || {};
