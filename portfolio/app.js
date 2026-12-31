@@ -22,6 +22,8 @@
     ['city', 'City', 'text', 'address-level2']
   ];
 
+  var FRAMED = false;
+  try { FRAMED = window.self !== window.top; } catch (e) { FRAMED = true; }
   var designs = {};      // key -> design data
   var state = null;      // the teacher's portfolio
   var urls = {};         // image key -> object URL
@@ -576,6 +578,7 @@
         h('li', {}, ['Background graphics: on (in "More settings").'])
       ]);
       box.appendChild(ol);
+      if (FRAMED) box.appendChild(h('p', { style: 'background:#FFF4DA;border:1px solid #E6CF8F;padding:8px 10px;border-radius:3px' }, ['You are looking at the preview inside Claude, which cannot open the print window. On the website itself, and in the copy on your computer, this button works.']));
       var over = $$('.sheet.over').length;
       if (over) box.appendChild(h('p', { style: 'color:#A1261B;font-weight:700' }, [over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label at the top of the page). Shorten the text first, or it will be cut.']));
       box.appendChild(h('p', { 'class': 'muted small' }, ['Empty photo frames and grey sample hints are left out. Sample text that you did not change is printed as it is, so read every page first.']));
@@ -713,7 +716,7 @@
       var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [d.level === 'hs' ? 'High school' : 'Middle school'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
-      if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: BASE + d.key + '/' + d.pptx, download: d.pptx }, ['Download the PowerPoint']));
+      if (d.pptx && !FRAMED) kids.push(h('a', { 'class': 'btn line', href: BASE + d.key + '/' + d.pptx, download: d.pptx }, ['Download the PowerPoint']));
       box.appendChild(h('article', { 'class': 'card' }, kids));
     });
   }
