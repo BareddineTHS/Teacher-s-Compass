@@ -118,24 +118,41 @@
      window.TC_QUIZ_SETS = [{ book, note, mixes[], levels[], versions[], quizzes[{ title, covers }] }]. Example data only for now. */
   function quizzes(book, list) {
     var set = (window.TC_QUIZ_SETS || []).filter(function (q) { return q.book === book; })[0]; if (!set || !list || $(".dx-quiz", list)) return;
-    var esc = window.TC.esc, pick = { mix: set.mixes[0], lv: set.levels[1] || set.levels[0], ver: set.versions[0] }, open = false;
+    var esc = window.TC.esc, saved = get("tc-quiz-pick") || {}, open = false;
+    var pick = { mix: saved.mix || set.mixes[0].k, lv: saved.lv || "2", ver: saved.ver || set.versions[0] };
+    function mixOf(k) { return set.mixes.filter(function (m) { return m.k === k; })[0] || set.mixes[0]; }
     var d = document.createElement("details"); d.className = "unit dx-quiz";
-    d.innerHTML = '<summary><span class="unit-no">Tests</span><span class="unit-title">Quizzes and global tests</span><span class="muted unit-count">' + set.quizzes.length + ' papers</span></summary><div class="unit-body rf-unit"></div>';
+    d.innerHTML = '<summary><span class="unit-no">Tests</span><span class="unit-title">Quizzes</span><span class="muted unit-count">' + set.quizzes.length + ' quizzes, each in ' + (set.mixes.length) + ' kinds</span></summary><div class="unit-body rf-unit"></div>';
     list.appendChild(d);
     var body = d.lastChild;
-    function seg(g, arr, cur) { return '<div class="rf-seg">' + arr.map(function (x) { return '<button type="button" data-g="' + g + '" data-k="' + esc(x) + '" aria-pressed="' + (x === cur) + '">' + esc(x) + "</button>"; }).join("") + "</div>"; }
-    function tile(kind, sub) { return '<div class="rf-doc"><div class="dx-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p>' + esc(kind) + "<span>" + esc(sub) + '</span></p><div class="rf-btns"><a role="button" tabindex="0">View</a><a role="button" tabindex="0">PDF</a><a role="button" tabindex="0">PowerPoint</a></div></div>'; }
+    function dl(id) { return "https://drive.usercontent.google.com/download?id=" + id + "&export=download&confirm=t"; }
+    function seg(g, arr, cur) { return '<div class="rf-seg">' + arr.map(function (x) { var k = x.k || x, l = x.label || x; return '<button type="button" data-g="' + g + '" data-k="' + esc(k) + '" aria-pressed="' + (k === cur) + '">' + esc(l) + (x.time ? "<small>" + esc(x.time) + "</small>" : "") + "</button>"; }).join("") + "</div>"; }
+    function tile(kind, sub, f, title) {
+      if (!f) return "";
+      var v = ' href="https://drive.google.com/file/d/' + f.pdf + '/view" target="_blank" rel="noopener" data-view="' + f.pdf + '" data-ext="pdf" data-name="' + esc(title) + '" data-title="' + esc(title) + '" data-ppt="' + dl(f.pptx) + '"';
+      return '<div class="rf-doc"><a class="dx-paper"' + v + ' tabindex="-1" aria-hidden="true"><i></i><i></i><i></i><i></i><img src="https://lh3.googleusercontent.com/d/' + f.pdf + '=w400-rw" alt="" loading="lazy"></a><p>' + esc(kind) + "<span>" + esc(sub) + '</span></p><div class="rf-btns"><a' + v + ">View</a>" +
+        '<a href="' + dl(f.pdf) + '" download>PDF</a><a href="' + dl(f.pptx) + '" download>PowerPoint</a></div></div>';
+    }
     function draw() {
-      body.innerHTML = '<div class="rf-pick' + (open ? " open" : "") + '"><button type="button" class="rf-sum" data-fold><span>' + esc(pick.mix) + " \u00b7 Level " + esc(pick.lv) + " \u00b7 Version " + esc(pick.ver) + "</span><b>" + (open ? "Done" : "Change") + "</b></button>" +
-        "<fieldset><legend><i>1</i>Skill mix</legend>" + seg("mix", set.mixes, pick.mix) + "</fieldset><fieldset><legend><i>2</i>Level</legend>" + seg("lv", set.levels, pick.lv) + "</fieldset><fieldset><legend><i>3</i>Version</legend>" + seg("ver", set.versions, pick.ver) + "</fieldset>" +
+      var m = mixOf(pick.mix), lv = m.one || pick.lv, lvName = (set.levels.filter(function (l) { return l.k === lv; })[0] || {}).label || lv;
+      body.innerHTML = '<div class="rf-pick' + (open ? " open" : "") + '"><button type="button" class="rf-sum" data-fold><span>' + esc(m.label) + " \u00b7 Level " + esc(lvName) + " \u00b7 Version " + esc(pick.ver) + "</span><b>" + (open ? "Done" : "Change") + "</b></button>" +
+        "<fieldset><legend><i>1</i>Kind of quiz</legend>" + seg("mix", set.mixes, pick.mix) + "</fieldset><fieldset" + (m.one ? ' class="rf-off"' : "") + "><legend><i>2</i>Level</legend>" + seg("lv", set.levels, lv) + "</fieldset><fieldset><legend><i>3</i>Version</legend>" + seg("ver", set.versions, pick.ver) + "</fieldset>" +
         '<p class="rf-hint">' + esc(set.note) + '</p></div><div class="rf-lessons">' + set.quizzes.map(function (q) {
-          return '<article class="rf-lesson"><header><small>' + esc(q.covers) + "</small><h4>" + esc(q.title) + '</h4><span class="rf-code">Version ' + esc(pick.ver) + '</span></header><div class="rf-pair">' +
-            tile("Quiz paper", pick.mix + " \u00b7 Level " + pick.lv) + tile("Answer key", "With remedial work") + "</div></article>";
+          var t = "Outlook " + q.title + " \u00b7 " + m.label, x = q.extra || {};
+          return '<article class="rf-lesson dx-q3"><header><small>' + esc(q.covers) + "</small><h4>" + esc(q.title) + '</h4><span class="rf-code">' + esc(m.time || "") + '</span></header><div class="rf-pair">' +
+            tile("Quiz paper", m.label + " \u00b7 Level " + lvName + " \u00b7 Version " + pick.ver, q.files[m.k + "-" + lv + "-" + pick.ver], t + " \u00b7 Level " + lv + " \u00b7 Version " + pick.ver) +
+            tile("Answer key", "For version " + pick.ver, q.keys[m.k + "-" + pick.ver], t + " \u00b7 Answer key, version " + pick.ver) +
+            tile("Remedial work", "After the quiz, for every version", x.remedial, "Outlook " + q.title + " \u00b7 Remedial work") + "</div>" +
+            '<p class="dx-q-more">For the teacher: ' + [["Guide: choose your quiz", x.guide], ["Remedial work answer key", x.remedialKey]].filter(function (y) { return y[1]; }).map(function (y) {
+              return '<a href="https://drive.google.com/file/d/' + y[1].pdf + '/view" target="_blank" rel="noopener" data-view="' + y[1].pdf + '" data-ext="pdf" data-name="' + esc("Outlook " + q.title + " \u00b7 " + y[0]) + '" data-ppt="' + dl(y[1].pptx) + '">' + esc(y[0]) + "</a>";
+            }).join(" \u00b7 ") + "</p></article>";
         }).join("") + "</div>";
+      [].forEach.call(body.querySelectorAll(".dx-paper img"), function (i) { i.addEventListener("error", function () { i.remove(); }); });
     }
     body.addEventListener("click", function (e) {
       var g = e.target.closest("[data-g]");
-      if (e.target.closest("[data-fold]")) { open = !open; draw(); } else if (g) { pick[g.getAttribute("data-g")] = g.getAttribute("data-k"); draw(); }
+      if (e.target.closest("[data-fold]")) { open = !open; draw(); }
+      else if (g) { if (g.closest(".rf-off")) return; pick[g.getAttribute("data-g")] = g.getAttribute("data-k"); put("tc-quiz-pick", pick); draw(); }
     });
     draw();
   }
