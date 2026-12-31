@@ -1,0 +1,73 @@
+/* One set of movements for the whole site. Only opacity and position change, so cheap phones stay smooth.
+   Timings: --mv-1 quick answers (hover, press), --mv-2 things that open, --mv-3 whole pages. */
+:root { --mv-1: 140ms; --mv-2: 220ms; --mv-3: 300ms; --mv-ease: cubic-bezier(.2, .7, .2, 1); }
+
+/* viewer arrows (work with or without animation) */
+.vn { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: .9rem; padding: .4rem .6rem calc(.4rem + env(safe-area-inset-bottom, 0px)); background: var(--surface, #fff); border-top: 1px solid var(--line, #ddd); z-index: 2; }
+.vn[hidden] { display: none; }
+.vn-b { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line, #ddd); background: var(--surface, #fff); color: var(--teal, #7A1F2B); cursor: pointer; }
+.vn-b:hover { background: var(--teal, #7A1F2B); color: #fff; border-color: var(--teal, #7A1F2B); }
+.vn-count { min-width: 5.5rem; text-align: center; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.viewer:has(.vn:not([hidden])) { padding-bottom: 64px; }
+@media (min-width: 1100px) {
+  .vn { display: contents; }
+  .vn[hidden] { display: none; }
+  .vn-b { position: fixed; top: 50%; margin-top: -28px; width: 56px; height: 56px; z-index: 3; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+  .vn-prev { left: 22px; } .vn-next { right: 22px; }
+  .vn-count { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); color: #fff; z-index: 3; }
+  .viewer:has(.vn:not([hidden])) { padding-bottom: 2.2rem; padding-inline: 96px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* pages */
+  .mv .page:not([hidden]) { animation: mv-page var(--mv-3) var(--mv-ease); }
+  .mv .section.mv-w, .mv .site-footer.mv-w { opacity: 0; transform: translateY(14px); transition: opacity 420ms var(--mv-ease), transform 420ms var(--mv-ease); }
+  .mv .section.mv-w.mv-in, .mv .site-footer.mv-w.mv-in { opacity: 1; transform: none; }
+
+  /* things that open: search, viewer, planning designs, donation card, lesson zoom */
+  .mv .search-dialog:not([hidden]), .mv .viewer:not([hidden]), .mv .pl-dlg, .mv .rf-zoom { animation: mv-fade var(--mv-2) ease-out; }
+  .mv .search-dialog:not([hidden]) > *, .mv .vy-donate-card { animation: mv-drop var(--mv-2) var(--mv-ease); }
+  .mv .viewer:not([hidden]) .viewer-box, .mv .pl-box { animation: mv-rise var(--mv-3) var(--mv-ease); }
+  .mv .pl-card { animation: mv-rise var(--mv-3) var(--mv-ease) backwards; }
+  .mv .pl-card:nth-child(2) { animation-delay: 30ms; } .mv .pl-card:nth-child(3) { animation-delay: 60ms; } .mv .pl-card:nth-child(4) { animation-delay: 90ms; }
+  .mv .pl-card:nth-child(5) { animation-delay: 120ms; } .mv .pl-card:nth-child(6) { animation-delay: 150ms; } .mv .pl-card:nth-child(7) { animation-delay: 180ms; } .mv .pl-card:nth-child(8) { animation-delay: 210ms; }
+  .mv .pl-dlg.pl-out { animation: mv-fade var(--mv-1) ease-in reverse forwards; }
+  .mv .pl-dlg.pl-out .pl-box { animation: none; }
+
+  /* moving between designs */
+  #viewerFrame.vn-in-next { animation: mv-from-right var(--mv-3) var(--mv-ease); }
+  #viewerFrame.vn-in-prev { animation: mv-from-left var(--mv-3) var(--mv-ease); }
+
+  /* units and lists: what opens slides down gently, new content fades in */
+  .mv details[open] > summary ~ * { animation: mv-drop var(--mv-2) var(--mv-ease); }
+  .mv #bookUnits > *, .mv #bookPanel:not([hidden]), .mv .dx-books .book, .mv .pl-row { animation: mv-fade var(--mv-3) ease-out; }
+
+  /* answers to the hand: cards lift, buttons press */
+  .mv .fcard, .mv .pl-card, .mv .dx-books .book, .mv .version, .mv .rf-doc, .mv .guide, .mv .resource, .mv .pl-row img { transition: transform var(--mv-1) ease-out, box-shadow var(--mv-1) ease-out, border-color var(--mv-1) ease-out; }
+  .mv a, .mv button, .mv .chip, .mv summary { transition: background-color var(--mv-1) ease-out, color var(--mv-1) ease-out, border-color var(--mv-1) ease-out, transform var(--mv-1) ease-out, box-shadow var(--mv-1) ease-out; }
+  @media (hover: hover) {
+    .mv .fcard:hover, .mv .pl-card:hover, .mv .dx-books .book:hover, .mv button.version:hover, .mv .rf-doc:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(90, 50, 20, .16); }
+    .mv .pl-row:hover img { transform: scale(1.04); }
+  }
+  .mv button:active, .mv .btn:active, .mv .chip:active, .mv .file-actions a:active, .mv .pl-acts a:active, .mv .vn-b:active { transform: scale(.96); }
+}
+@keyframes mv-page { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mv-fade { from { opacity: 0; } }
+@keyframes mv-drop { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes mv-rise { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+@keyframes mv-from-right { from { opacity: 0; transform: translateX(40px); } }
+@keyframes mv-from-left { from { opacity: 0; transform: translateX(-40px); } }
+
+/* loading sign in the viewer */
+.viewer-box { position: relative; }
+.viewer.vn-loading .viewer-box::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 4px solid color-mix(in srgb, var(--teal, #7A1F2B) 25%, transparent); border-top-color: var(--teal, #7A1F2B); animation: mv-spin 800ms linear infinite; pointer-events: none; }
+.viewer.vn-loading #viewerFrame { opacity: .35; }
+@keyframes mv-spin { to { transform: rotate(360deg); } }
+/* phones: the title and an X on one line, the buttons under it */
+@media (max-width: 640px) {
+  .viewer-bar { position: relative; padding-right: 56px; }
+  #viewerClose { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; }
+  #viewerClose::before { content: "\00d7"; font-size: 1.6rem; line-height: 1; }
+  #viewerTitle { display: block; min-height: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 640px) { .viewer-actions { gap: .35rem; } .viewer-actions .btn-small { padding: .3rem .55rem; font-size: .82rem; white-space: nowrap; } }

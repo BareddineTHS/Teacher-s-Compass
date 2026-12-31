@@ -1,0 +1,46 @@
+/* Forum page: teachers share a resource, every file is reviewed first */
+.share { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: 2rem clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.share-posts { grid-column: 1 / -1; display: grid; gap: 1rem; }
+.share-posts[hidden], .share-form[hidden], .share-done[hidden] { display: none; }
+.share-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.share-main { display: grid; gap: 1.1rem; min-width: 0; }
+.share-side { display: grid; gap: 1rem; }
+.share-form { gap: 1.8rem; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--star); border-radius: var(--radius); padding: clamp(1.1rem, 3vw, 2rem); }
+.share-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .9rem; }
+.share-form legend { padding: 0; margin-bottom: .7rem; font: 700 1.08rem/1.3 var(--font-display); color: var(--ink); }
+.share-form input:not([type="checkbox"]), .share-form select, .share-form textarea { width: 100%; min-height: 44px; }
+.share-form [aria-invalid="true"] { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.share-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.share-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.share-row .field { align-content: end; }
+.share-small { font-size: .88rem; color: var(--muted); }
+.share-error { font-size: .92rem; font-weight: 700; color: var(--teal); }
+.share-error:empty { display: none; }
+.share .file-list li { animation: share-in .28s ease both; }
+.share .file-remove { min-width: 32px; min-height: 32px; }
+.tick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; align-items: start; padding: .3rem 0; cursor: pointer; line-height: 1.45; }
+.tick input { width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; accent-color: var(--teal); }
+.tick.missing span { color: var(--teal); font-weight: 700; }
+.share-terms summary { cursor: pointer; color: var(--teal); font-weight: 700; padding: .4rem 0; }
+.share-terms ul { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .55rem; line-height: 1.5; }
+.share-send { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+.share-send .btn { min-height: 48px; }
+.share-send .form-msg { flex: 1 1 240px; font-size: .95rem; }
+.share-send .btn[disabled] { opacity: .6; cursor: progress; }
+.share-form.is-sending .share-send { padding-top: 1rem; background: linear-gradient(90deg, transparent, var(--star), transparent) 0 0 / 40% 3px no-repeat; animation: share-run 1.4s linear infinite; }
+.share-steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.share-steps li { counter-increment: s; display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .7rem; line-height: 1.45; }
+.share-steps li::before { content: counter(s); grid-row: span 2; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--star); display: grid; place-items: center; font: 700 .95rem/1 var(--font-display); color: var(--teal); }
+.share-tips { margin: 0; padding-left: 1.1rem; display: grid; gap: .45rem; line-height: 1.45; }
+.share-done { display: grid; justify-items: center; gap: .8rem; text-align: center; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--star); border-radius: var(--radius); padding: clamp(1.8rem, 5vw, 3rem) 1.4rem; outline: 0; animation: share-in .4s ease both; }
+.share-done h3 { font-size: 1.4rem; }
+.share-done p { max-width: 46ch; }
+.share-seal { width: 76px; height: 76px; color: var(--ink); animation: share-turn .9s cubic-bezier(.2, .9, .3, 1.15) both; }
+.share-ref { white-space: nowrap; letter-spacing: .04em; color: var(--teal); }
+.post-files { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .3rem; }
+@keyframes share-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes share-turn { from { transform: rotate(-120deg) scale(.7); opacity: 0; } }
+@keyframes share-run { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+@media (max-width: 860px) { .share { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .share-row, .share-row.two { grid-template-columns: minmax(0, 1fr); } .share-send .btn { width: 100%; } }
+#shareTitle { scroll-margin-top: 90px; }

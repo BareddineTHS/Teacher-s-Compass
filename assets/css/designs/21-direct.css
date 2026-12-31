@@ -165,3 +165,27 @@
 .dx .dx-all { display: none; }
 @media (max-width: 640px) { .dx .dx-all { display: inline-flex; justify-self: start; margin-top: -.4rem; } }
 @media (max-width: 380px) { .dx .vy-rib-no { font-size: .84rem; } }
+/* narrow phones (360 px and less): keep logo, search and Menu on one line */
+@media (max-width: 380px) {
+  .dx .header-row { gap: .35rem; flex-wrap: nowrap; }
+  .dx .brand { min-width: 0; gap: .4rem; }
+  .dx .brand-mark { width: 30px; height: 30px; flex: none; }
+  .dx .brand-name { font-size: 1.02rem; white-space: nowrap; }
+  .dx .menu-btn { padding-inline: .6rem; flex: none; }
+  .dx .search-btn { padding: .45rem .5rem; flex: none; }
+}
+
+/* quizzes: three files per quiz, the choices with a small time note */
+.dx-q3 .rf-pair { grid-template-columns: repeat(3, 1fr); }
+a.dx-paper { position: relative; text-decoration: none; overflow: hidden; }
+a.dx-paper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff; }
+.dx-quiz .rf-seg button small { display: block; font-weight: 400; font-size: .7rem; opacity: .8; }
+.dx-q-more { margin: .7rem 0 0; font-size: .88rem; color: var(--muted); }
+.dx-q-more a { color: var(--teal); font-weight: 700; }
+@media (max-width: 700px) { .dx-q3 .rf-pair { grid-template-columns: 1fr 1fr; } }
+.dx-quiz .rf-lessons { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+@media (min-width: 901px) {
+  .dx-quiz .rf-pick { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
+  .dx-quiz .rf-pick .rf-hint { flex-basis: 100%; }
+  .dx-quiz .rf-seg button { padding-inline: .8rem; }
+}

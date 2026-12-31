@@ -36,6 +36,17 @@ window.SITE = {
     instagram: "gha_badr"
   },
 
+  /* ---- What's new ----
+     Newest first. date: year-month-day. text: one short sentence. link (optional): where it opens, such as "#teachers".
+     The first entry shows as one line on the home page; an entry is marked "New" for 14 days. Empty list = no line. */
+  whatsNew: [
+    { date: "2026-12-31", text: "New Outlook quizzes 1 to 3: five kinds, three levels, three versions, with answer keys and remedial work.", link: "#teachers" },
+    { date: "2026-12-31", text: "A livelier site: arrows between designs, My shelf for the files you save, and a new compass to play with.", link: "" },
+    { date: "2026-12-31", text: "Annual plannings in eight designs for all 11 textbooks, as PDF and PowerPoint.", link: "#home" },
+    { date: "2026-12-31", text: "A simpler home page: open your textbook and its units in one click.", link: "#home" },
+    { date: "2026-12-31", text: "Oral exam lessons for applicants: 78 pages for high school and 55 for middle school.", link: "#applicants" }
+  ],
+
   /* ---- Help with Microsoft Office ----
      A short note shown on the Teachers page and in the How-To guide "Make it your own", with WhatsApp and Instagram buttons
      taken from "contact" above. Empty title = no note. */
@@ -63,14 +74,12 @@ window.SITE = {
     action: "Give online"
   },
 
-  /* ---- Forms (contact form + forum uploads) ----
-     Both forms are sent by FormSubmit (free, no account) to this email.
-     Contact messages arrive as an email. Forum uploads arrive as an email
-     with the files attached. A post goes live only when you add it to
-     forumPosts below. The very first message sends an activation email
-     from FormSubmit: click "Activate Form" in it once. */
+  /* ---- Contact form ----
+     Sent by FormSubmit (free, no account) to this email. The very first message
+     sends an activation email from FormSubmit: click "Activate Form" in it once. */
   formsEmail: "badreddine.ousfouri19@gmail.com",
-  /* Forum uploads go to Google Drive through this Apps Script web app URL (see forum-script/). Empty = sent by email instead. */
+  /* Teacher uploads: the web app address of the Google script that saves them in a private
+     Drive folder. While it is empty the form says that sharing opens soon and sends nothing. */
   forumScript: "",
 
   /* ---- Comments (htmlcommentbox.com) ----
@@ -222,8 +231,6 @@ window.SITE = {
     ]
   },
 
-  /* ---- Forum: approved posts ----
-     Only what you add here appears on the site. */
   /* ---- English Communication ----
      General English for one-to-one lessons, private schools and language centres.
      category must match one of the categories. */
@@ -253,12 +260,9 @@ window.SITE = {
     ]
   },
 
-  /* ---- Forum upload form ----
-     Each section offers its own categories (Teachers uses "types").
-     "Other" is always added at the end. */
-  forumPosts: [
-    { title: "Debate speaking cards with useful phrases", type: "Worksheet", level: "2BAC", from: "A teacher in Fes", date: "2026-10-12", link: "", sample: true },
-    { title: "Five-minute grammar warm-ups for the whole year", type: "Warm-up", level: "Common Core", from: "A teacher in Agadir", date: "2026-10-05", link: "", sample: true },
-    { title: "Kahoot-style quiz on phrasal verbs", type: "Review game", level: "1BAC", from: "Anonymous", date: "2026-09-28", link: "", sample: true }
-  ]
+  /* ---- Forum: approved posts ----
+     Only what is written here appears on the site, and only after the owner said yes to it.
+     { ref: "TC-0001", title: "", type: "Worksheet", level: "1BAC", from: "Anonymous", date: "2027-01-05",
+       files: [{ label: "PDF", link: "https://drive.google.com/file/d/.../view" }] } */
+  forumPosts: []
 };
