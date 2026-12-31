@@ -96,7 +96,7 @@
   function saveFailed() {
     var el = $('#saved');
     el.classList.add('bad');
-    el.textContent = 'Not saved: this device refused (its storage is full, or this is a private window). Use "Save a backup file" in the ⋯ menu to keep your work.';
+    el.textContent = 'Not saved: this device refused (its storage is full, or this is a private window). Use "Save my work to a file" in the ⋯ menu to keep your work.';
   }
   function saveNow() {
     clearTimeout(saveT); saveT = 0;
@@ -493,8 +493,10 @@
       h('button', { type: 'button', 'data-pact': 'dup', title: 'Make a copy of this page' }, ['Copy']),
       h('button', { type: 'button', 'data-pact': 'del', title: 'Delete this page' }, ['Delete'])
     ]);
-    if (n === 0) bar.children[2].disabled = true;
-    if (n === state.pages.length - 1) bar.children[3].disabled = true;
+    var dk = kindOfPage(pg, docKinds());
+    if (dk) bar.insertBefore(h('button', { type: 'button', 'class': 'many', 'data-pact': 'docs', title: 'Add many ' + dk.name.toLowerCase() + ' at once' }, ['+ Add many']), bar.children[1]);
+    if (n === 0) $('[data-pact=up]', bar).disabled = true;
+    if (n === state.pages.length - 1) $('[data-pact=down]', bar).disabled = true;
     var wrap = h('div', { 'class': 'sheet-wrap' }, [sheetEl(pg, n)]);
     sec.appendChild(bar); sec.appendChild(wrap);
     sec.appendChild(h('button', { type: 'button', 'class': 'add-here', 'data-pact': 'add' }, ['+ Add a page here']));
@@ -637,15 +639,20 @@
   function pick(pg, b, cb) {
     var inp = $('#file');
     inp.value = '';
+    inp.setAttribute('accept', b && b.kind === 'doc' ? 'image/*,application/pdf,.pdf' : 'image/*');
     inp.onchange = function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
+      if (b && b.kind === 'doc' && isPdf({ file: f })) {
+        var kk = docKinds(), kd = kindOfPage(pg, kk) || kk[0];
+        if (kd) { addDocs(kd, [{ file: f, label: labelOf(f.name) }], { first: pg }).then(function () { if (cb) cb(); }); return; }
+      }
       storeImage(f, b ? b.kind : 'me').then(function (meta) {
         if (!b || b.kind === 'me') { state.me = meta; drawMe(); render(true); }
         else { pg.im[b.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: b.kind === 'doc' ? 50 : 0, z: 1, fit: b.kind === 'doc' ? 1 : 0 }   /* a new photo starts from its top: no head cut off */; rerenderPage(pg); }
         save();
         if (cb) cb();
-      }).catch(function () { say('This file is not a picture', 'Choose a photo or a picture file (JPG or PNG). For a document in Word or PDF, take a screenshot of the page first, or take a photo of the printed page.'); });
+      }).catch(function () { say('This file is not a picture', b && b.kind === 'doc' ? 'Choose a PDF or a picture file (JPG or PNG). A Word or PowerPoint file: save it as PDF first.' : 'Choose a photo or a picture file (JPG or PNG).'); });
     };
     inp.click();
   }
@@ -766,6 +773,277 @@
     });
   }
 
+
+  /* ------------------------------------------------------------------ many documents at once
+     Lesson plans, worksheets, tests and certificates: the teacher chooses many files together (pictures or PDFs),
+     or picks plans from the website's library. Every sheet becomes one portfolio page of the right kind. */
+  var ROOT = 'vendor/';
+  function root(path) { return FILES && FILES['@' + path] ? FILES['@' + path] : path; }
+  var pdfLib = null;
+  function loadPdfLib() {
+    if (pdfLib) return pdfLib;
+    pdfLib = new Promise(function (res, rej) {
+      var s = h('script', { src: root(ROOT + 'pdf.min.js') });
+      s.onload = function () {
+        var lib = window.pdfjsLib;
+        if (!lib) { rej(new Error('pdf')); return; }
+        lib.GlobalWorkerOptions.workerSrc = root(ROOT + 'pdf.worker.min.js');
+        res(lib);
+      };
+      s.onerror = function () { pdfLib = null; rej(new Error('pdf')); };
+      document.head.appendChild(s);
+    });
+    return pdfLib;
+  }
+  /* the kinds of document page this design has: [{ i: sample page, name: 'Lesson plans', one: 'Lesson plan' }] */
+  function docKinds() {
+    var d = D(), out = [];
+    d.pages.forEach(function (p, i) {
+      var lay = d.layouts[p.l];
+      if (!lay.pics.some(function (b) { return b.kind === 'doc'; })) return;
+      var t = pageTitle({ t: p.t, ln: lay.name }).replace(/^Sample\s+/i, '');
+      var one = t.replace(/s$/, ''), low = one.toLowerCase(); one = one.charAt(0) + low.slice(1);
+      out.push({ i: i, l: p.l, one: one, name: one + 's', low: low });
+    });
+    return out;
+  }
+  function kindOfPage(pg, kinds) {
+    for (var i = 0; i < kinds.length; i++) if (pg.sp === kinds[i].i && D().layouts[D().pages[kinds[i].i].l].name === pg.ln) return kinds[i];
+    return null;
+  }
+  function docFrame(l) { return D().layouts[l].pics.filter(function (b) { return b.kind === 'doc'; })[0]; }
+  function captionBox(l) {       // the small line under the frame: the last text box below it
+    var f = docFrame(l), best = null;
+    D().layouts[l].text.forEach(function (b) { if (b.id !== 'title' && b.y >= f.y + f.h - 2 && (!best || b.y > best.y)) best = b; });
+    return best;
+  }
+  /* canvas -> stored picture; wide sheets are turned so that they fill a tall page */
+  function storeCanvas(c, turn) {
+    var out = c;
+    if (turn && c.width > c.height * 1.12) {
+      out = document.createElement('canvas'); out.width = c.height; out.height = c.width;
+      var g = out.getContext('2d'); g.translate(0, out.height); g.rotate(-Math.PI / 2); g.drawImage(c, 0, 0);
+    }
+    return new Promise(function (res, rej) {
+      out.toBlob(function (b) {
+        if (!b) { rej(new Error('canvas')); return; }
+        var key = uid(), meta = { k: key, w: out.width, h: out.height };
+        urls[key] = URL.createObjectURL(b);
+        c.width = c.height = 1; out.width = out.height = 1;
+        DB.set('img:' + key, b).then(function (ok) { if (!ok) setTimeout(saveFailed, 700); res(meta); });
+      }, 'image/jpeg', 0.88);
+    });
+  }
+  function isPdf(src) { return src.pdf != null ? src.pdf : src.file ? (/pdf/i.test(src.file.type) || /\.pdf$/i.test(src.file.name)) : /\.pdf($|\?)/i.test(src.url); }
+  function bytesOf(src) {
+    if (src.file) return src.file.arrayBuffer();
+    return fetch(src.url).then(function (r) { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); });
+  }
+  /* one source (file or library entry) -> sheets, handed over one by one so that memory stays low */
+  function sheetsOf(src, turn, each) {
+    if (!isPdf(src)) {
+      var job = src.file ? Promise.resolve(src.file) : fetch(src.url).then(function (r) { return r.blob(); });
+      return job.then(readImage).then(function (r) {
+        var w = r.im.naturalWidth, hh = r.im.naturalHeight, k = Math.min(1, 2200 / Math.max(w, hh));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(r.im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(r.u);
+        return storeCanvas(c, turn);
+      }).then(function (meta) { return each(meta, 1, 1); });
+    }
+    return Promise.all([loadPdfLib(), bytesOf(src)]).then(function (a) {
+      return a[0].getDocument({ data: new Uint8Array(a[1]), isEvalSupported: false }).promise;
+    }).then(function (doc) {
+      var n = doc.numPages, chain = Promise.resolve();
+      for (var i = 1; i <= n; i++) (function (i) {
+        chain = chain.then(function () { return doc.getPage(i); }).then(function (page) {
+          var v0 = page.getViewport({ scale: 1 }), sc = Math.min(2000 / Math.max(v0.width, v0.height), 4);
+          var v = page.getViewport({ scale: sc }), c = document.createElement('canvas');
+          c.width = Math.round(v.width); c.height = Math.round(v.height);
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+          return page.render({ canvasContext: g, viewport: v }).promise.then(function () { page.cleanup(); return storeCanvas(c, turn); });
+        }).then(function (meta) { return each(meta, i, n); });
+      })(i);
+      return chain.then(function () { return doc.destroy(); });
+    });
+  }
+  /* add the sources as pages of one kind. `first` (optional) is an empty page to fill before new ones are made */
+  function addDocs(kind, sources, opt) {
+    opt = opt || {};
+    var d = D(), frame = docFrame(kind.l), cap = captionBox(kind.l), kinds = docKinds();
+    var made = 0, failed = [], cancelled = false;
+    // empty pages of this kind are filled first; new pages go after the last page of this kind
+    var empties = state.pages.filter(function (pg) { return kindOfPage(pg, kinds) === kind && !(pg.im[frame.id] && pg.im[frame.id].k); });
+    if (opt.first) { empties = empties.filter(function (p) { return p !== opt.first; }); empties.unshift(opt.first); }
+    var last = null;
+    state.pages.forEach(function (pg) { if (kindOfPage(pg, kinds) === kind) last = pg; });
+    if (opt.first) last = opt.first;
+    return new Promise(function (done) {
+      modal(function (box, close) {
+        var line = h('p', {}, ['Getting ready…']);
+        box.appendChild(h('h2', {}, ['Adding your ' + kind.name.toLowerCase()]));
+        box.appendChild(line);
+        box.appendChild(h('p', { 'class': 'muted small' }, ['Everything is prepared on your device. Keep this page open.']));
+        var stop = h('button', { type: 'button', 'class': 'btn line' }, ['Stop']);
+        stop.onclick = function () { cancelled = true; stop.disabled = true; };
+        var row = h('div', { 'class': 'row' }, [stop]); box.appendChild(row);
+        var chain = Promise.resolve();
+        sources.forEach(function (src, si) {
+          chain = chain.then(function () {
+            if (cancelled) return;
+            line.textContent = 'File ' + (si + 1) + ' of ' + sources.length + ': ' + src.label;
+            return sheetsOf(src, opt.turn !== false, function (meta, i, n) {
+              var pg = empties.shift();
+              if (!pg) {
+                pg = pageFromSample(d, kind.i);
+                pg.t.title = '<p>' + esc(kind.one) + '</p>';
+                state.pages.splice((last ? state.pages.indexOf(last) : state.pages.length - 1) + 1, 0, pg);
+              }
+              last = pg;
+              pg.im[frame.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: 50, z: 1, fit: 1 };
+              if (cap) pg.t[cap.id] = '<p>' + esc(src.label + (n > 1 ? ' · page ' + i + ' of ' + n : '')) + '</p>';
+              made++;
+              if (n > 1) line.textContent = 'File ' + (si + 1) + ' of ' + sources.length + ': ' + src.label + ' (page ' + i + ' of ' + n + ')';
+            }).catch(function () { failed.push(src.label); });
+          });
+        });
+        chain.then(function () {
+          render(true); saveNow();
+          row.textContent = '';
+          line.textContent = made + (made === 1 ? ' page was added' : ' pages were added') + (cancelled ? ' before you stopped.' : '.') +
+            (failed.length ? ' Could not be read: ' + failed.join(', ') + '.' : '');
+          var ok = h('button', { type: 'button', 'class': 'btn gold' }, ['OK']);
+          ok.onclick = function () { close(); if (last) { var el = $('.pg[data-id="' + last.id + '"]'); if (el) el.scrollIntoView({ block: 'start' }); } done(made); };
+          row.appendChild(ok);
+        });
+      });
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function labelOf(name) { return name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim(); }
+
+  /* the dialog: kind, then "Upload mine" or "From the library" */
+  function docsDialog(preKind) {
+    var kinds = docKinds();
+    if (!kinds.length) { say('Not in this design', 'This design has no document pages.'); return; }
+    var LIB = window.PF_LIBRARY || null;
+    var kind = preKind || kinds[0], tab = 'mine', files = [], pickSet = {};
+    modal(function (box, close) {
+      function draw() {
+        box.textContent = '';
+        box.appendChild(h('h2', {}, ['Add documents']));
+        box.appendChild(h('p', { 'class': 'muted' }, ['Each sheet becomes one page of your portfolio, in your design. The page numbers follow by themselves.']));
+        var ks = h('div', { 'class': 'chips sm' });
+        kinds.forEach(function (k) {
+          var b = h('button', { type: 'button', 'class': 'chip' + (k === kind ? ' on' : '') }, [k.name]);
+          b.onclick = function () { kind = k; draw(); };
+          ks.appendChild(b);
+        });
+        box.appendChild(ks);
+        var isPlan = /lesson plan/.test(kind.low);
+        if (LIB && isPlan) {
+          var tabs = h('div', { 'class': 'tabs' });
+          [['mine', 'Upload mine'], ['lib', 'From the library']].forEach(function (t) {
+            var b = h('button', { type: 'button', 'class': tab === t[0] ? 'on' : '' }, [t[1]]);
+            b.onclick = function () { tab = t[0]; draw(); };
+            tabs.appendChild(b);
+          });
+          box.appendChild(tabs);
+        } else tab = 'mine';
+        var turn = h('input', { type: 'checkbox', id: 'docTurn' }); turn.checked = true;
+        var go = h('button', { type: 'button', 'class': 'btn gold' }, ['Add']);
+        var no = h('button', { type: 'button', 'class': 'btn line' }, ['Cancel']); no.onclick = close;
+        if (tab === 'mine') {
+          var inp = h('input', { type: 'file', accept: 'image/*,application/pdf,.pdf', multiple: 'multiple', hidden: 'hidden' });
+          var choose = h('button', { type: 'button', 'class': 'btn line wide' }, [files.length ? 'Choose more files' : 'Choose files (PDF or pictures, as many as you like)']);
+          choose.onclick = function () { inp.value = ''; inp.click(); };
+          inp.onchange = function () {
+            var add = Array.prototype.slice.call(inp.files || []);
+            add.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+            files = files.concat(add); draw();
+          };
+          box.appendChild(inp); box.appendChild(choose);
+          if (files.length) {
+            var list = h('ol', { 'class': 'flist' });
+            files.forEach(function (f, i) {
+              var up = h('button', { type: 'button', title: 'Move up', 'aria-label': 'Move up' }, ['↑']);
+              var dn = h('button', { type: 'button', title: 'Move down', 'aria-label': 'Move down' }, ['↓']);
+              var rm = h('button', { type: 'button', title: 'Remove', 'aria-label': 'Remove' }, ['×']);
+              up.disabled = i === 0; dn.disabled = i === files.length - 1;
+              up.onclick = function () { files.splice(i - 1, 0, files.splice(i, 1)[0]); draw(); };
+              dn.onclick = function () { files.splice(i + 1, 0, files.splice(i, 1)[0]); draw(); };
+              rm.onclick = function () { files.splice(i, 1); draw(); };
+              list.appendChild(h('li', {}, [h('span', {}, [f.name]), up, dn, rm]));
+            });
+            box.appendChild(list);
+            box.appendChild(h('p', { 'class': 'muted small' }, ['They are added in this order. Word and PowerPoint files: save them as PDF first.']));
+          }
+          go.textContent = files.length ? 'Add ' + files.length + (files.length === 1 ? ' file' : ' files') : 'Add';
+          go.disabled = !files.length;
+          go.onclick = function () {
+            var srcs = files.map(function (f) { return { file: f, label: labelOf(f.name) }; });
+            addDocs(kind, srcs, { turn: turn.checked });
+          };
+        } else {
+          libraryPicker(box, LIB, pickSet, function (n) { go.textContent = n ? 'Add ' + n + (n === 1 ? ' lesson plan' : ' lesson plans') : 'Add'; go.disabled = !n; });
+          go.onclick = function () {
+            var srcs = LIB.items.filter(function (it) { return pickSet[it.f]; }).map(function (it) {
+              return { url: root(LIB.base + it.f), pdf: /\.pdf$/i.test(it.f), label: it.book + ' · Unit ' + it.u + ' · Lesson ' + it.n + ': ' + it.t + ' (' + it.fw + ')' };
+            });
+            addDocs(kind, srcs, { turn: turn.checked });
+          };
+        }
+        box.appendChild(h('label', { 'class': 'check', 'for': 'docTurn' }, [turn, ' Turn wide sheets sideways so they fill the page']));
+        box.appendChild(h('div', { 'class': 'row' }, [no, go]));
+      }
+      draw();
+    });
+  }
+  /* library: book, framework, then units to tick */
+  function libraryPicker(box, LIB, pickSet, onCount) {
+    var books = [], fws = [];
+    LIB.items.forEach(function (it) { if (books.indexOf(it.book) < 0) books.push(it.book); if (fws.indexOf(it.fw) < 0) fws.push(it.fw); });
+    fws = Object.keys(LIB.frameworks || {}).filter(function (f) { return fws.indexOf(f) >= 0; }).concat(fws.filter(function (f) { return !(LIB.frameworks || {})[f]; }));
+    var st = libraryPicker.st || (libraryPicker.st = { book: books[0], fw: fws[0] });
+    if (books.indexOf(st.book) < 0) st.book = books[0];
+    var wrap = h('div', { 'class': 'lib' });
+    function count() { var n = 0; for (var k in pickSet) if (pickSet[k]) n++; onCount(n); }
+    function draw() {
+      wrap.textContent = '';
+      var sb = h('select', { 'aria-label': 'Textbook' }), sf = h('select', { 'aria-label': 'Framework' });
+      books.forEach(function (b) { var o = h('option', { value: b }, [b]); if (b === st.book) o.selected = true; sb.appendChild(o); });
+      fws.forEach(function (f) { var o = h('option', { value: f }, [LIB.frameworks[f] || f]); if (f === st.fw) o.selected = true; sf.appendChild(o); });
+      sb.onchange = function () { st.book = sb.value; for (var k in pickSet) delete pickSet[k]; draw(); };
+      sf.onchange = function () { st.fw = sf.value; for (var k in pickSet) delete pickSet[k]; draw(); };
+      wrap.appendChild(h('div', { 'class': 'lib-row' }, [h('label', {}, ['Textbook ', sb]), h('label', {}, ['Lesson plan style ', sf])]));
+      var units = {}, order = [];
+      LIB.items.forEach(function (it) {
+        if (it.book !== st.book || it.fw !== st.fw) return;
+        if (!units[it.u]) { units[it.u] = []; order.push(it.u); }
+        units[it.u].push(it);
+      });
+      var all = h('button', { type: 'button', 'class': 'link' }, ['Tick every unit']);
+      all.onclick = function () { order.forEach(function (u) { units[u].forEach(function (it) { pickSet[it.f] = 1; }); }); draw(); };
+      wrap.appendChild(all);
+      order.forEach(function (u) {
+        var its = units[u], on = its.filter(function (it) { return pickSet[it.f]; }).length;
+        var cb = h('input', { type: 'checkbox' }); cb.checked = on === its.length; cb.indeterminate = on > 0 && on < its.length;
+        cb.onchange = function () { its.forEach(function (it) { if (cb.checked) pickSet[it.f] = 1; else delete pickSet[it.f]; }); draw(); };
+        var det = h('details', {}, [h('summary', {}, [h('label', { 'class': 'check' }, [cb, ' Unit ' + u + (its[0].un ? ' · ' + its[0].un : '') + ' (' + its.length + ' lessons)'])])]);
+        its.forEach(function (it) {
+          var c = h('input', { type: 'checkbox' }); c.checked = !!pickSet[it.f];
+          c.onchange = function () { if (c.checked) pickSet[it.f] = 1; else delete pickSet[it.f]; count(); cb.checked = its.every(function (x) { return pickSet[x.f]; }); };
+          det.appendChild(h('label', { 'class': 'check sub' }, [c, ' ' + it.n + '. ' + it.t]));
+        });
+        wrap.appendChild(det);
+      });
+      if (LIB.note) wrap.appendChild(h('p', { 'class': 'muted small' }, [LIB.note]));
+      count();
+    }
+    draw();
+    box.appendChild(wrap);
+  }
+
   /* ------------------------------------------------------------------ backup file */
   function blobToData(b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(b); }); }
   function backup() {
@@ -777,7 +1055,7 @@
       return DB.get('img:' + k).then(function (b) { return b ? blobToData(b).then(function (d) { imgs[k] = d; }) : null; });
     })).then(function () {
       var blob = new Blob([JSON.stringify({ app: 'tc-portfolio', v: 1, state: state, images: imgs })], { type: 'application/json' });
-      download(blob, 'My portfolio - backup.json');
+      download(blob, 'My portfolio - saved work.json');
     });
   }
   function validState(s) {
@@ -810,7 +1088,7 @@
       var o;
       try { o = JSON.parse(r.result); } catch (e) { o = null; }
       if (!o || o.app !== 'tc-portfolio' || !validState(o.state) || !INDEX.some(function (d) { return d.key === o.state.design; })) {
-        say('This is not a portfolio backup', 'Choose the file "My portfolio - backup.json" that you saved from this page.'); return;
+        say('This is not a saved portfolio', 'Choose the file "My portfolio - saved work.json" that you saved from this page.'); return;
       }
       var ns = tidy(o.state);
       clearTimeout(saveT); saveT = 0;
@@ -907,6 +1185,7 @@
       else if (act === 'pdf') pdfMenu($('#pdfMenu').hidden);
       else if (act === 'pdf-a4' || act === 'pdf-a3') { pdfMenu(false); makePdf(act === 'pdf-a3' ? 'A3' : 'A4'); }
       else if (act === 'more') $('#menu').hidden = !$('#menu').hidden;
+      else if (act === 'docs') { $('#menu').hidden = true; docsDialog(); }
       else if (act === 'backup') { $('#menu').hidden = true; backup(); }
       else if (act === 'restore') { $('#menu').hidden = true; $('#fileBackup').value = ''; $('#fileBackup').click(); }
       else if (act === 'reset') {
@@ -929,6 +1208,7 @@
       else if (p === 'dup') { var c = JSON.parse(JSON.stringify(pg)); c.id = uid(); state.pages.splice(i + 1, 0, c); render(true); save(); }
       else if (p === 'del') ask('Delete this page?', 'Page ' + (i + 1) + ' (' + pageTitle(pg) + ') and what you wrote on it are removed.', 'Delete the page', function () { state.pages.splice(i, 1); render(true); save(); });
       else if (p === 'add') addDialog(pg);
+      else if (p === 'docs') docsDialog(kindOfPage(pg, docKinds()));
       else if (p === 'zoom') { var sec = a.closest('.pg'); zoom(sec, !sec.classList.contains('zoomed')); }
       return;
     }
@@ -1036,7 +1316,7 @@
   $('#fileBackup').addEventListener('change', function () {
     var f = this.files[0];
     if (!f) return;
-    if (state) ask('Replace your portfolio with the backup?', 'The portfolio that is on this device now is replaced by the one in the backup file. If you want to keep it, cancel and save a backup of it first.', 'Replace it', function () { restore(f); });
+    if (state) ask('Replace your portfolio with the saved one?', 'The portfolio that is on this device now is replaced by the one in the file. If you want to keep it, cancel and save it to a file first.', 'Replace it', function () { restore(f); });
     else restore(f);
   });
   $('#modal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pack the portfolio maker into ONE html file that works by double click (for previews).
-    python3 tools/build_single.py OUT.html [--no-pptx] [--small]
+    python3 tools/build_single.py OUT.html [--no-pptx] [--small] [--library-units=4,5]
 """
 import base64, mimetypes, os, re, sys
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +41,22 @@ for k in sorted(os.listdir(os.path.join(here, 'designs'))):
             if u not in uniq:
                 uniq[u] = len(uniq)
             files.append('"%s/%s":U[%d]' % (k, f, uniq[u]))
+for f in ('vendor/pdf.min.js', 'vendor/pdf.worker.min.js'):
+    files.append('"@%s":"data:text/javascript;base64,%s"' % (f, base64.b64encode(rd(f, 'rb')).decode()))
+lib_js = ''
+units = [a.split('=')[1] for a in sys.argv if a.startswith('--library-units=')]
+if units:
+    import json
+    raw = rd('library/index.js')
+    lib = json.loads(raw[raw.index('=') + 1:raw.rindex(';')])
+    keep = [int(u) for u in units[0].split(',')]
+    lib['items'] = [i for i in lib['items'] if i['u'] in keep]
+    lib['note'] = 'This preview file carries Outlook Unit %s only. The website has every finished unit.' % ', '.join(map(str, keep))
+    for i in lib['items']:
+        files.append('"@library/%s":"data:application/pdf;base64,%s"' % (i['f'], base64.b64encode(rd('library/' + i['f'], 'rb')).decode()))
+    lib_js = 'window.PF_LIBRARY=' + json.dumps(lib, ensure_ascii=False, separators=(',', ':')) + ';'
 h = rd('index.html')
+h = h.replace('<script src="library/index.js"></script>', '<script>' + lib_js + '</script>')
 h = h.replace('<link rel="stylesheet" href="app.css">', '<style>' + css + '</style>')
 h = h.replace('<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">', '')
 h = h.replace('<script src="designs/index.js"></script>', '<script>' + rd('designs/index.js') + '(function(){var U=[' + ','.join('"%s"' % u for u in uniq) + '];window.PF_FILES={' + ','.join(files) + '};})();</script>')

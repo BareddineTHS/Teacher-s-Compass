@@ -160,6 +160,29 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .modal-box ol, .modal-box ul { padding-left: 1.2em; margin: 8px 0; }
 .modal-box li { margin: 4px 0; }
 .modal-box .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.menu-n { display: block; font-size: .76rem; color: var(--muted, #6b5a4e); padding: 4px 12px 8px; max-width: 250px; line-height: 1.35; }
+.pg-bar .many { border-color: var(--wine); color: var(--wine); font-weight: 700; }
+.chips.sm { justify-content: flex-start; margin: 10px 0 12px; gap: 6px; }
+.chips.sm .chip { padding: 6px 11px; font-size: .9rem; }
+.chips.sm .chip.on { background: var(--wine); border-color: var(--wine); color: var(--cream); }
+.tabs { display: flex; border-bottom: 2px solid var(--line); margin: 4px 0 12px; }
+.tabs button { border: 0; background: none; padding: 8px 14px; font-weight: 700; color: var(--muted, #6b5a4e); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs button.on { color: var(--wine); border-bottom-color: var(--wine); }
+.flist { list-style: decimal; margin: 10px 0 4px; padding-left: 1.6em; max-height: 34vh; overflow: auto; }
+.flist li { padding: 3px 0; }
+.flist li span { display: inline-block; max-width: calc(100% - 110px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; margin-right: 6px; }
+.flist li button { border: 1px solid var(--line); background: #fff; border-radius: 3px; width: 30px; height: 30px; margin-left: 2px; }
+.check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: .92rem; cursor: pointer; }
+.check.sub { margin: 4px 0 4px 26px; font-size: .88rem; }
+.check input { margin-top: 3px; flex: none; }
+.lib { max-height: 44vh; overflow: auto; border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; background: #fff; }
+.lib-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.lib-row label { font-size: .85rem; font-weight: 700; display: grid; gap: 3px; }
+.lib-row select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; background: #fff; font: inherit; font-weight: 400; max-width: 100%; }
+.lib details { border-top: 1px solid var(--line); padding: 4px 0; }
+.lib summary { cursor: pointer; }
+.lib summary .check { display: inline-flex; margin-top: 2px; font-weight: 700; }
+.btn.wide { width: 100%; }
 .modal-box .types { display: grid; gap: 6px; margin-top: 10px; }
 .modal-box .types button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 3px; padding: 10px 12px; }
 .modal-box .types button:hover { border-color: var(--wine); }

@@ -29,8 +29,11 @@
     <span class="menu-w" id="pdfWarn" hidden></span>
   </div>
   <div class="menu" id="menu" hidden>
-    <button type="button" data-act="backup">Save a backup file</button>
-    <button type="button" data-act="restore">Open a backup file</button>
+    <button type="button" data-act="docs">Add lesson plans and other documents</button>
+    <span class="menu-h">Move to another phone or computer</span>
+    <button type="button" data-act="backup">Save my work to a file</button>
+    <button type="button" data-act="restore">Continue from a saved file</button>
+    <span class="menu-n">Your portfolio lives only on this device. The file carries it to another one, or keeps a spare copy.</span>
     <button type="button" data-act="reset" class="danger">Start again from empty</button>
   </div>
 </header>
@@ -45,7 +48,7 @@
     <p class="lead">Pick a design. Fill it in here on the website and download it as a PDF, or download the PowerPoint file and edit it on your computer.</p>
     <p class="privacy"><span aria-hidden="true">🔒</span> Private by design: your photos, your names and your class lists stay on your own phone or computer. Nothing is sent to this website or to anyone else.</p>
     <button type="button" class="btn gold big" id="resume" hidden>Continue my portfolio</button>
-    <button type="button" class="link" data-act="restore">Open a backup file</button>
+    <button type="button" class="link" data-act="restore" title="A portfolio you saved to a file from this page, on this or another device">Started on another device? Continue from a saved file</button>
   </div>
   <div class="chips" id="chips">
     <button type="button" class="chip" data-lv="" aria-pressed="true">All designs</button>
@@ -95,6 +98,7 @@
 <input type="file" id="fileBackup" accept=".json,application/json" hidden>
 
 <script src="designs/index.js"></script>
+<script src="library/index.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 </body>
