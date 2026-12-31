@@ -147,7 +147,51 @@
   }
 
   /* ------------------------------------------------------------------ designs */
-  window.PF_DESIGN = function (d) { designs[d.key] = d; };
+  /* sample sentences that tell the teacher what to do in PowerPoint have no place in a printed page */
+  function neutral(html) {
+    return html.replace(/Type the names of your (students|pupils)\.\s*/g, 'The $1 of this class.')
+      .replace(/One certificate per page\.\s*/g, 'A certificate from my training.')
+      .replace(/\s*[^.<>]*\bduplicate this page\b[^.<>]*\./gi, '');
+  }
+  window.PF_DESIGN = function (d) {
+    d.pages.forEach(function (p) { for (var k in p.t) p.t[k] = neutral(p.t[k]); });
+    designs[d.key] = d;
+  };
+  /* ornaments for frames that stay without a photo (drawn in a 100 x 100 box, in the frame's own ink colour) */
+  var ORN = {
+    Herbarium: 'M49 96C49 70 49 50 50 22L52 22C51 50 51 70 51 96ZM50 22C42 14 44 6 50 2C56 6 58 14 50 22ZM49 46C36 44 30 36 30 28C40 28 47 34 49 46ZM51 56C64 54 70 46 70 38C60 38 53 44 51 56ZM49 70C36 68 30 60 30 52C40 52 47 58 49 70ZM51 80C64 78 70 70 70 62C60 62 53 68 51 80Z',
+    Journey: 'M50 2L57 43L98 50L57 57L50 98L43 57L2 50L43 43ZM50 30L54 46L70 50L54 54L50 70L46 54L30 50L46 46Z M22 22L40 36L36 40ZM78 22L64 40L60 36ZM78 78L60 64L64 60ZM22 78L36 60L40 64Z',
+    Riad: 'M50 4L63.5 17.5H82.5V36.5L96 50L82.5 63.5V82.5H63.5L50 96L36.5 82.5H17.5V63.5L4 50L17.5 36.5V17.5H36.5ZM50 30L58 42H70L64 52L70 62H58L50 74L42 62H30L36 52L30 42H42Z',
+    '': 'M50 24C40 16 24 14 8 18V80C24 76 40 78 50 86C60 78 76 76 92 80V18C76 14 60 16 50 24ZM47 30V78C38 73 26 72 14 74V23C26 21 38 23 47 30ZM53 30C62 23 74 21 86 23V74C74 72 62 73 53 78Z'
+  };
+  function initials() {
+    var n = (state.info.name || '').replace(/[^\p{L}\s'-]/gu, ' ').trim().split(/\s+/).filter(function (w) { return w && !/^(el|al|ben|bou|ait|aït|de|d|l)$/i.test(w); });
+    if (!n.length) return '';
+    return (n[0][0] + (n.length > 1 ? n[n.length - 1][0] : '')).toUpperCase();
+  }
+  function titleFont() {
+    var t = D().layouts[0].text.filter(function (b) { return b.id === 'title'; })[0], m = t && /font-family:([^;]+)/.exec(t.css);
+    return m ? m[1] : "'PF Georgia',Georgia,serif";
+  }
+  /* what an empty frame shows: the teacher's initials on "my photo" frames, else an ornament of the design */
+  function ornament(b) {
+    if (b.kind === 'doc' || b.kind === 'logo') return null;
+    var m = Math.min(b.w, b.h), g = svg('g', { 'class': 'orn', opacity: '0.34' }), ini = b.kind === 'me' ? initials() : '';
+    if (ini) {
+      var size = m * (ini.length > 1 ? 0.36 : 0.46);
+      var t = svg('text', { x: b.w / 2, y: b.h / 2 + size * 0.35, 'text-anchor': 'middle', 'font-size': size, 'font-weight': '700', fill: b.ink });
+      t.setAttribute('style', 'font-family:' + titleFont());
+      t.textContent = ini;
+      g.appendChild(t);
+    } else {
+      var s = m * 0.4 / 100;
+      var p = svg('path', { d: ORN[D().name] || ORN[''], fill: b.ink, 'fill-rule': 'evenodd', transform: 'translate(' + (b.w / 2 - 50 * s) + ' ' + (b.h / 2 - 50 * s) + ') scale(' + s + ')' });
+      g.setAttribute('data-t', (b.w / 2 - 50 * s) + ' ' + (b.h / 2 - 50 * s) + ' ' + s);
+      g.appendChild(p);
+    }
+    return g;
+  }
+
   function loadDesign(key) {
     if (designs[key]) return Promise.resolve(designs[key]);
     return new Promise(function (res, rej) {
@@ -367,6 +411,8 @@
     if (b.line) s.appendChild(svg('path', { d: d, fill: 'none', stroke: b.line[0], 'stroke-width': b.line[1] * 0.3528 }));
     el.appendChild(s);
     if (!v) {
+      var orn = ornament(b);
+      if (orn) { s.appendChild(orn); el.classList.add('has-orn'); }
       el.classList.add('none');
       var words = b.kind === 'doc' ? 'Add a photo or scan of your document' : b.kind === 'logo' ? 'Add a logo' : b.kind === 'me' ? 'Add your photo' : 'Add a photo';
       el.appendChild(h('div', { 'class': 'hint', style: 'color:' + b.ink }, [h('i', {}, ['+']), words]));
@@ -538,8 +584,10 @@
       if (!$('[data-f="' + f + '"]', sh)) return;
       applyInfo(sh); storeSheet(sh);
     });
+    if (f === 'name' && !state.me) { clearTimeout(iniT); iniT = setTimeout(function () { render(true); }, 700); }   // initials in empty "my photo" frames
     save();
   }
+  var iniT;
 
   /* ------------------------------------------------------------------ context bar */
   function setSel(s) {
@@ -664,12 +712,32 @@
         });
     });
   }
+
+  /* short list of what is still example text, shown beside the download buttons */
+  var FIELD = { name: 'your name', school: 'your school', directorate: 'your directorate', academy: 'your academy', email: 'your email', phone: 'your phone number', city: 'your city' };
+  function unfilled() {
+    var out = [], miss = {}, order = ['name', 'school', 'directorate', 'academy', 'email', 'phone', 'city'];
+    $$('#pages [data-f]').forEach(function (sp) { var f = sp.getAttribute('data-f'); if (sp.getAttribute('data-d') === sp.textContent) miss[f] = 1; });
+    var m = order.filter(function (f) { return miss[f]; }).map(function (f) { return FIELD[f]; });
+    if (m.length) out.push('Still the example: ' + m.join(', ') + '. Fill them in under "Your information".');
+    var ex = [];
+    $$('#pages .pg').forEach(function (pg, i) {
+      var t = '';
+      $$('.tx .in, .tbw td', pg).forEach(function (e) { t += ' ' + e.textContent; });
+      if (/20XX|name@email\.com|Replace this text|Write here|Title of the|Name of the platform/.test(t)) ex.push(i + 1);
+    });
+    if (ex.length) out.push('Example text is still on page' + (ex.length > 1 ? 's ' : ' ') + ex.join(', ') + '.');
+    var docs = $$('#pages .ph.none').filter(function (p) { return /document/.test(p.textContent); }).length;
+    if (docs) out.push(docs + (docs === 1 ? ' document page is' : ' document pages are') + ' empty. Add the document or delete the page.');
+    return out;
+  }
   function pdfMenu(open) {
     var m = $('#pdfMenu');
     if (open) {
-      var over = $$('.sheet.over').length, w = $('#pdfWarn');
-      w.hidden = !over;
-      w.textContent = over ? over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label). It will be cut.' : '';
+      var over = $$('.sheet.over').length, w = $('#pdfWarn'), lines = unfilled();
+      if (over) lines.unshift(over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label). It will be cut.');
+      w.hidden = !lines.length;
+      w.textContent = lines.length ? 'Before you download:\n' + lines.map(function (l) { return '• ' + l; }).join('\n') : '';
     }
     m.hidden = !open;
   }

@@ -130,6 +130,7 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .tx.thru .in { pointer-events: auto; }
 .ph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
 .ph .hint { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font: 700 9.5pt/1.25 var(--body); padding: 3mm; pointer-events: none; }
+.ph.has-orn .hint { justify-content: flex-end; }
 .ph .hint i { font-style: normal; font-size: 20pt; line-height: 1; font-weight: 400; }
 .ph.sel { cursor: grab; touch-action: none; }
 .ph.sel:active { cursor: grabbing; }
@@ -192,7 +193,8 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .bar:has(.tools[hidden]) .brand b, .bar:has(.tools[hidden]) .brand small { display: block; }
 .menu.pdf { right: 62px; min-width: 200px; }
 .menu-h { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 6px 12px 2px; }
-.menu-w { font-size: .8rem; color: #A1261B; font-weight: 700; padding: 6px 12px; max-width: 230px; }
+.menu-w { font-size: .8rem; color: #A1261B; font-weight: 600; padding: 6px 12px; max-width: 290px; white-space: pre-line; line-height: 1.35; display: block; }
+.menu-w[hidden] { display: none; }
 .saved.bad { color: #A1261B; font-weight: 700; }
 .hero .link { display: block; margin: 8px auto 0; }
 .pg-bar .zoom { display: none; }

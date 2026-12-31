@@ -157,6 +157,21 @@
           g.drawImage(im, +image.getAttribute('x'), +image.getAttribute('y'), +image.getAttribute('width'), +image.getAttribute('height'));
           g.restore();
         }
+        var orn = svg.querySelector('g.orn');          // frame without a photo: ornament or initials
+        if (orn && !im) {
+          g.save(); g.clip(d); g.globalAlpha = parseFloat(orn.getAttribute('opacity')) || 1;
+          var op = orn.querySelector('path'), ot = orn.querySelector('text');
+          if (op) {
+            var tr = orn.getAttribute('data-t').split(' ').map(Number);
+            g.translate(tr[0], tr[1]); g.scale(tr[2], tr[2]);
+            g.fillStyle = op.getAttribute('fill'); g.fill(new Path2D(op.getAttribute('d')), 'evenodd');
+          } else if (ot) {
+            g.font = '700 ' + ot.getAttribute('font-size') + 'px ' + getComputedStyle(ot).fontFamily;
+            g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = ot.getAttribute('fill');
+            g.fillText(ot.textContent, +ot.getAttribute('x'), +ot.getAttribute('y'));
+          }
+          g.restore();
+        }
         Array.prototype.forEach.call(paths, function (p) {
           var st = p.getAttribute('stroke');
           if (st) { g.strokeStyle = st; g.lineWidth = +p.getAttribute('stroke-width'); g.stroke(d); }
