@@ -61,28 +61,65 @@
       });
     },
     _rq: function (mode, fn) {
-      var self = this;
+      var self = this, read = mode === 'readonly';
       return new Promise(function (res) {
         try {
           var tx = self.db.transaction('kv', mode), rq = fn(tx.objectStore('kv'));
-          rq.onsuccess = function () { res(rq.result); };
-          rq.onerror = function () { res(undefined); };
-        } catch (e) { res(undefined); }
+          if (read) { rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { res(undefined); }; }
+          else { tx.oncomplete = function () { res(true); }; tx.onerror = tx.onabort = function () { res(false); }; }
+        } catch (e) { res(read ? undefined : false); }
       });
     },
     get: function (k) { return this.db ? this._rq('readonly', function (s) { return s.get(k); }) : Promise.resolve(this.mem[k]); },
-    set: function (k, v) { if (!this.db) { this.mem[k] = v; return Promise.resolve(); } return this._rq('readwrite', function (s) { return s.put(v, k); }); },
-    del: function (k) { if (!this.db) { delete this.mem[k]; return Promise.resolve(); } return this._rq('readwrite', function (s) { return s.delete(k); }); }
+    set: function (k, v) { if (!this.db) { this.mem[k] = v; return Promise.resolve(true); } return this._rq('readwrite', function (s) { return s.put(v, k); }); },
+    del: function (k) { if (!this.db) { delete this.mem[k]; return Promise.resolve(true); } return this._rq('readwrite', function (s) { return s.delete(k); }); },
+    clear: function () { if (!this.db) { this.mem = {}; return Promise.resolve(true); } return this._rq('readwrite', function (s) { return s.clear(); }); }
   };
+  var TAB = uid0(), chan = null, asked = false;
+  function uid0() { return Math.random().toString(36).slice(2); }
+  try {
+    chan = new BroadcastChannel('tc-portfolio');
+    chan.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.id === TAB) return;
+      if (d.t === 'reset') { state = null; urls = {}; showGallery(); }
+      else if (d.t === 'saved' && !saveT) {        // the same portfolio was changed in another tab: show that version
+        DB.get('state').then(function (raw) {
+          var ns = null; try { ns = JSON.parse(raw); } catch (x) {}
+          if (!validState(ns)) return;
+          state = ns;
+          loadDesign(ns.design).then(function () { if (!$('#editor').hidden) loadUrls().then(function () { render(true); }); });
+        });
+      }
+    };
+  } catch (e) { chan = null; }
+  function saveFailed() {
+    var el = $('#saved');
+    el.classList.add('bad');
+    el.textContent = 'Not saved: this device refused (its storage is full, or this is a private window). Use "Save a backup file" in the ⋯ menu to keep your work.';
+  }
+  function saveNow() {
+    clearTimeout(saveT); saveT = 0;
+    if (!state) return Promise.resolve();
+    return DB.set('state', JSON.stringify(state)).then(function (ok) {
+      if (!ok) { saveFailed(); return; }
+      var t = new Date(), el = $('#saved');
+      el.classList.remove('bad');
+      try { localStorage.removeItem('tc-pf-pending'); } catch (e) {}
+      el.textContent = (DB.db ? 'Saved on this device at ' : 'Kept only while this page stays open (this browser does not allow saving), ') +
+        ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+      if (chan) chan.postMessage({ t: 'saved', id: TAB });
+    });
+  }
+  var firstDirty = 0;
   function save() {
+    // shortly after the last change, and never later than 1.5 seconds after the first one
+    var now = Date.now();
+    if (!saveT) firstDirty = now;
+    if (state) state.ts = now;
     clearTimeout(saveT);
-    saveT = setTimeout(function () {
-      DB.set('state', JSON.stringify(state)).then(function () {
-        var t = new Date();
-        $('#saved').textContent = (DB.db ? 'Saved on this device at ' : 'Kept while this page stays open (this browser does not allow saving), ') +
-          ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
-      });
-    }, 500);
+    saveT = setTimeout(saveNow, Math.max(0, Math.min(500, firstDirty + 1500 - now)));
+    if (!asked) { asked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
   }
 
   /* ------------------------------------------------------------------ safe HTML (also for backup files) */
@@ -148,33 +185,58 @@
     var t = document.createElement('template'); t.innerHTML = html;
     return $$('tr', t.content).map(function (tr) { return $$('td', tr).map(function (td) { return td.innerHTML; }); });
   }
+  function setCell(td, html, subStyle) {
+    var tmp = document.createElement('div'); tmp.innerHTML = html;
+    td.textContent = '';
+    Array.prototype.slice.call(tmp.childNodes).forEach(function (x) {
+      if (x.nodeType === 1 && x.tagName === 'DIV') td.appendChild(subStyle ? h('div', { style: subStyle }, [x.textContent]) : h('div', {}, [x.textContent]));
+      else if (x.nodeType === 1 && x.tagName === 'BR') td.appendChild(h('br'));
+      else td.appendChild(document.createTextNode(x.textContent));
+    });
+  }
+  function subStyleOf(root) { var d = root.querySelector('td div'); return d ? d.getAttribute('style') || '' : ''; }
+  function norm(html) { var d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/[\s\u2013\u2014-]+/g, '').toLowerCase(); }
+  function turnTable(oldHtml, oldSample, newSample) {
+    // the same table laid out the other way round (a timetable with the days across, or down)
+    if (!oldSample) return newSample;
+    var o = cellTexts(oldHtml), os = cellTexts(oldSample), ns = cellTexts(newSample), n = document.createElement('template');
+    n.innerHTML = newSample;
+    if (!os.length || !ns.length) return newSample;
+    var oRow = {}, oCol = {};
+    os.forEach(function (r, i) { if (i) oRow[norm(r[0])] = i; });
+    os[0].forEach(function (c, j) { if (j) oCol[norm(c)] = j; });
+    var colMap = ns[0].map(function (c, j) { return j ? oRow[norm(c)] : null; });
+    var rowMap = ns.map(function (r, i) { return i ? oCol[norm(r[0])] : null; });
+    var okc = colMap.filter(function (x) { return x != null; }).length, okr = rowMap.filter(function (x) { return x != null; }).length;
+    if (okc < (ns[0].length - 1) / 2 || okr < (ns.length - 1) / 2) return newSample;
+    var sub = subStyleOf(n.content);
+    $$('tr', n.content).forEach(function (tr, i) {
+      $$('td', tr).forEach(function (td, j) {
+        if (!i && !j) return;
+        var src = null;
+        if (!i) { if (colMap[j] != null && o[colMap[j]]) src = o[colMap[j]][0]; }
+        else if (!j) { if (rowMap[i] != null && o[0]) src = o[0][rowMap[i]]; }
+        else if (colMap[j] != null && rowMap[i] != null && o[colMap[j]]) src = o[colMap[j]][rowMap[i]];
+        if (src != null) setCell(td, src, sub);
+      });
+    });
+    return n.innerHTML;
+  }
   function moveTable(oldHtml, oldSample, newSample) {
     // same grid of columns: keep the teacher's cell texts inside the new design's table
-    var o = cellTexts(oldHtml), os = cellTexts(oldSample || ''), n = document.createElement('template');
+    var o = cellTexts(oldHtml), os = cellTexts(oldSample || ''), nsT = cellTexts(newSample), n = document.createElement('template');
     n.innerHTML = newSample;
     var rows = $$('tr', n.content);
-    if (!rows.length || !o.length || $$('td', rows[0]).length !== o[0].length) return newSample;
-    var body = rows[0].parentNode;
+    if (!rows.length || !o.length) return newSample;
+    if ($$('td', rows[0]).length !== o[0].length) return turnTable(oldHtml, oldSample, newSample);
+    var body = rows[0].parentNode, sub = subStyleOf(n.content);
     while (rows.length < o.length) { var c = rows[rows.length - 1].cloneNode(true); body.appendChild(c); rows.push(c); }
-    while (rows.length > o.length && rows.length > 2) { rows.pop().remove(); }
+    while (rows.length > o.length && rows.length > 2) { body.removeChild(rows.pop()); }
     rows.forEach(function (tr, r) {
       $$('td', tr).forEach(function (td, c) {
         if (!o[r] || o[r][c] == null) return;
-        var same = os[r] && os[r][c] === o[r][c];
-        if (same && r < cellTexts(newSample).length) return;        // untouched sample cell: take the new sample
-        var tmp = document.createElement('div'); tmp.innerHTML = o[r][c];
-        var lines = [];
-        Array.prototype.slice.call(tmp.childNodes).forEach(function (x) { lines.push(x.textContent); });
-        var sub = td.querySelector('div');
-        var subStyle = sub ? sub.getAttribute('style') : '';
-        td.textContent = '';
-        var first = true;
-        Array.prototype.slice.call(tmp.childNodes).forEach(function (x) {
-          if (x.nodeType === 1 && x.tagName === 'DIV') { td.appendChild(h('div', { style: subStyle }, [x.textContent])); }
-          else if (x.nodeType === 1 && x.tagName === 'BR') { td.appendChild(h('br')); }
-          else { td.appendChild(x.cloneNode(true)); }
-          first = false;
-        });
+        if (os[r] && os[r][c] === o[r][c] && r < nsT.length) return;        // untouched sample cell: take the new sample
+        setCell(td, o[r][c], sub);
       });
     });
     return n.innerHTML;
@@ -241,7 +303,7 @@
     }).then(function (o) {
       var key = uid();
       urls[key] = URL.createObjectURL(o.b);
-      return DB.set('img:' + key, o.b).then(function () { return { k: key, w: o.w, h: o.h }; });
+      return DB.set('img:' + key, o.b).then(function (ok) { if (!ok) setTimeout(saveFailed, 700); return { k: key, w: o.w, h: o.h }; });
     });
   }
   function geomPath(b) {
@@ -370,21 +432,22 @@
     return sheet;
   }
   function pageTitle(pg) {
-    var t = document.createElement('div'); t.innerHTML = clean(pg.t.title || '');
-    var s = t.textContent.trim();
+    var t = document.createElement('div'); t.innerHTML = clean(pg.t.title || '').replace(/<\/p>|<br\s*\/?>/gi, ' $&');
+    var s = t.textContent.replace(/\s+/g, ' ').trim();
     return s || pg.ln;
   }
   function pageEl(pg, n) {
     var sec = h('section', { 'class': 'pg', 'data-id': pg.id });
     var bar = h('div', { 'class': 'pg-bar' }, [
       h('span', { 'class': 'nm' }, [(n + 1) + ' · ' + pageTitle(pg)]),
+      h('button', { type: 'button', 'class': 'zoom', 'data-pact': 'zoom', title: 'Make this page bigger or smaller' }, ['Zoom']),
       h('button', { type: 'button', 'data-pact': 'up', title: 'Move this page up', 'aria-label': 'Move this page up' }, ['↑']),
       h('button', { type: 'button', 'data-pact': 'down', title: 'Move this page down', 'aria-label': 'Move this page down' }, ['↓']),
       h('button', { type: 'button', 'data-pact': 'dup', title: 'Make a copy of this page' }, ['Copy']),
       h('button', { type: 'button', 'data-pact': 'del', title: 'Delete this page' }, ['Delete'])
     ]);
-    if (n === 0) bar.children[1].disabled = true;
-    if (n === state.pages.length - 1) bar.children[2].disabled = true;
+    if (n === 0) bar.children[2].disabled = true;
+    if (n === state.pages.length - 1) bar.children[3].disabled = true;
     var wrap = h('div', { 'class': 'sheet-wrap' }, [sheetEl(pg, n)]);
     sec.appendChild(bar); sec.appendChild(wrap);
     sec.appendChild(h('button', { type: 'button', 'class': 'add-here', 'data-pact': 'add' }, ['+ Add a page here']));
@@ -414,7 +477,13 @@
     var w = Math.min(document.documentElement.clientWidth - 16, 900);
     document.documentElement.style.setProperty('--s', Math.min(1.1, w / (210 * PX_MM)).toFixed(4));
   }
-  function curScale() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) || 1; }
+  function scaleOf(node) { var sh = node.closest('.sheet'); return sh ? sh.getBoundingClientRect().width / (210 * PX_MM) : 1; }
+  function zoom(sec, on, target) {
+    $$('.pg.zoomed').forEach(function (x) { if (x !== sec) x.classList.remove('zoomed'); });
+    sec.classList.toggle('zoomed', on);
+    var b = $('.pg-bar .zoom', sec); if (b) b.textContent = on ? 'Whole page' : 'Zoom';
+    if (on && target) requestAnimationFrame(function () { target.scrollIntoView({ block: 'center', inline: 'center' }); });
+  }
 
   /* ------------------------------------------------------------------ typing */
   function collect(node) {
@@ -563,33 +632,45 @@
       box.appendChild(h('div', { 'class': 'row' }, [no, ok]));
     });
   }
-  function doPrint() {
+  function download(blob, name) {
+    var a = h('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function fileName() {
+    var n = (state.info.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim();
+    return 'Teaching portfolio' + (n ? ' - ' + n : '');
+  }
+  function makePdf(size) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     setSel(null);
     fitAll();
-    setTimeout(function () { window.print(); }, 60);
-  }
-  function pdfDialog(printing) {
     modal(function (box, close) {
-      box.appendChild(h('h2', {}, [printing ? 'Print your portfolio' : 'Download your portfolio as a PDF']));
-      box.appendChild(h('p', {}, ['The next window is your device\'s own print window. Check these four things there:']));
-      var ol = h('ol', {}, [
-        h('li', {}, [printing ? 'Printer: choose your printer.' : 'Printer or Destination: choose "Save as PDF".']),
-        h('li', {}, ['Paper size: A4.']),
-        h('li', {}, ['Margins: None.']),
-        h('li', {}, ['Background graphics: on (in "More settings").'])
-      ]);
-      box.appendChild(ol);
-      if (FRAMED) box.appendChild(h('p', { style: 'background:#FFF4DA;border:1px solid #E6CF8F;padding:8px 10px;border-radius:3px' }, ['You are looking at the preview inside Claude, which cannot open the print window. On the website itself, and in the copy on your computer, this button works.']));
-      var over = $$('.sheet.over').length;
-      if (over) box.appendChild(h('p', { style: 'color:#A1261B;font-weight:700' }, [over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label at the top of the page). Shorten the text first, or it will be cut.']));
-      box.appendChild(h('p', { 'class': 'muted small' }, ['Empty photo frames and grey sample hints are left out. Sample text that you did not change is printed as it is, so read every page first.']));
-      var no = h('button', { type: 'button', 'class': 'btn line' }, ['Not yet']);
-      var ok = h('button', { type: 'button', 'class': 'btn gold' }, [printing ? 'Open the print window' : 'Continue']);
-      no.onclick = close;
-      ok.onclick = function () { close(); doPrint(); };
-      box.appendChild(h('div', { 'class': 'row' }, [no, ok]));
+      var line = h('p', {}, ['Getting ready…']);
+      box.appendChild(h('h2', {}, ['Making your PDF']));
+      box.appendChild(line);
+      box.appendChild(h('p', { 'class': 'muted small' }, ['It is made on your device. Keep this page open.']));
+      var end = function () { var ok = h('button', { type: 'button', 'class': 'btn gold' }, ['OK']); ok.onclick = close; box.appendChild(h('div', { 'class': 'row' }, [ok])); };
+      window.PF_PDF.make($$('#pages .sheet'), { size: size, title: fileName() }, function (i, n) { line.textContent = 'Page ' + i + ' of ' + n; })
+        .then(function (blob) {
+          download(blob, fileName() + ' (' + size + ').pdf');
+          line.textContent = FRAMED ? 'Your PDF is ready, but the preview inside Claude cannot save files. On the website itself, and in the copy on your computer, it is saved to your downloads.' : 'Done. Your PDF is in your downloads.';
+          end();
+        })
+        .catch(function () {
+          line.textContent = 'The PDF could not be made on this device. Try again, or try on a computer.';
+          end();
+        });
     });
+  }
+  function pdfMenu(open) {
+    var m = $('#pdfMenu');
+    if (open) {
+      var over = $$('.sheet.over').length, w = $('#pdfWarn');
+      w.hidden = !over;
+      w.textContent = over ? over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label). It will be cut.' : '';
+    }
+    m.hidden = !open;
   }
   function addDialog(after) {
     var d = D(), seen = {};
@@ -627,8 +708,7 @@
       return DB.get('img:' + k).then(function (b) { return b ? blobToData(b).then(function (d) { imgs[k] = d; }) : null; });
     })).then(function () {
       var blob = new Blob([JSON.stringify({ app: 'tc-portfolio', v: 1, state: state, images: imgs })], { type: 'application/json' });
-      var a = h('a', { href: URL.createObjectURL(blob), download: 'My portfolio - backup.json' });
-      document.body.appendChild(a); a.click(); a.remove();
+      download(blob, 'My portfolio - backup.json');
     });
   }
   function validState(s) {
@@ -663,13 +743,18 @@
       if (!o || o.app !== 'tc-portfolio' || !validState(o.state) || !INDEX.some(function (d) { return d.key === o.state.design; })) {
         say('This is not a portfolio backup', 'Choose the file "My portfolio - backup.json" that you saved from this page.'); return;
       }
-      var ns = tidy(o.state), jobs = [];
-      for (var k in o.images || {}) {
-        if (!/^\w+$/.test(k) || !/^data:image\/(png|jpeg);base64,/.test(o.images[k])) continue;
-        (function (k) { jobs.push(fetch(o.images[k]).then(function (x) { return x.blob(); }).then(function (b) { urls[k] = URL.createObjectURL(b); return DB.set('img:' + k, b); })); })(k);
-      }
-      Promise.all(jobs).then(function () { return loadDesign(ns.design); }).then(function () {
-        state = ns; openEditor(); save();
+      var ns = tidy(o.state);
+      clearTimeout(saveT); saveT = 0;
+      DB.clear().then(function () {        // the portfolio that was here before goes, with its photos
+        var jobs = [];
+        urls = {};
+        for (var k in o.images || {}) {
+          if (!/^\w+$/.test(k) || !/^data:image\/(png|jpeg);base64,/.test(o.images[k])) continue;
+          (function (k) { jobs.push(fetch(o.images[k]).then(function (x) { return x.blob(); }).then(function (b) { urls[k] = URL.createObjectURL(b); return DB.set('img:' + k, b); })); })(k);
+        }
+        return Promise.all(jobs);
+      }).then(function () { return loadDesign(ns.design); }).then(function () {
+        state = ns; openEditor(); saveNow();
       });
     };
     r.readAsText(file);
@@ -718,7 +803,11 @@
       var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [d.level === 'hs' ? 'High school' : 'Middle school'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
-      if (d.pptx && !FRAMED && !FILES) kids.push(h('a', { 'class': 'btn line', href: BASE + d.key + '/' + d.pptx, download: d.pptx }, ['Download the PowerPoint']));
+      if (d.pptx && FRAMED) {
+        var pb = h('button', { type: 'button', 'class': 'btn line' }, ['Download the PowerPoint']);
+        pb.onclick = function () { say('Not in this preview', 'The preview inside Claude cannot save files. On the website itself, and in the copy on your computer, this button downloads the PowerPoint file.'); };
+        kids.push(pb);
+      } else if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: asset(d.key + '/' + d.pptx), download: d.pptx }, ['Download the PowerPoint']));
       box.appendChild(h('article', { 'class': 'card' }, kids));
     });
   }
@@ -739,22 +828,23 @@
   document.addEventListener('click', function (e) {
     var t = e.target, a;
     if (!t.closest('#menu') && !t.closest('[data-act="more"]')) $('#menu').hidden = true;
+    if (!t.closest('#pdfMenu') && !t.closest('[data-act="pdf"]')) $('#pdfMenu').hidden = true;
     if ((a = t.closest('[data-act]'))) {
       var act = a.getAttribute('data-act');
       if (act === 'designs') showGallery();
       else if (act === 'info') drawer(true);
       else if (act === 'info-close') drawer(false);
-      else if (act === 'pdf') pdfDialog(false);
-      else if (act === 'print') { $('#menu').hidden = true; pdfDialog(true); }
+      else if (act === 'pdf') pdfMenu($('#pdfMenu').hidden);
+      else if (act === 'pdf-a4' || act === 'pdf-a3') { pdfMenu(false); makePdf(act === 'pdf-a3' ? 'A3' : 'A4'); }
       else if (act === 'more') $('#menu').hidden = !$('#menu').hidden;
       else if (act === 'backup') { $('#menu').hidden = true; backup(); }
       else if (act === 'restore') { $('#menu').hidden = true; $('#fileBackup').value = ''; $('#fileBackup').click(); }
       else if (act === 'reset') {
         $('#menu').hidden = true;
         ask('Start again from empty?', 'Everything you typed and every photo you added is removed from this device. This cannot be undone.', 'Yes, remove everything', function () {
-          var keys = Object.keys(urls);
+          clearTimeout(saveT); saveT = 0;
           state = null; urls = {};
-          Promise.all(keys.map(function (k) { return DB.del('img:' + k); }).concat([DB.del('state')])).then(showGallery);
+          DB.clear().then(function () { if (chan) chan.postMessage({ t: 'reset', id: TAB }); showGallery(); });
         });
       }
       else if (act === 'tip-close') { $('#tip').hidden = true; try { localStorage.setItem('tc-pf-tip', '1'); } catch (x) {} }
@@ -769,6 +859,7 @@
       else if (p === 'dup') { var c = JSON.parse(JSON.stringify(pg)); c.id = uid(); state.pages.splice(i + 1, 0, c); render(true); save(); }
       else if (p === 'del') ask('Delete this page?', 'Page ' + (i + 1) + ' (' + pageTitle(pg) + ') and what you wrote on it are removed.', 'Delete the page', function () { state.pages.splice(i, 1); render(true); save(); });
       else if (p === 'add') addDialog(pg);
+      else if (p === 'zoom') { var sec = a.closest('.pg'); zoom(sec, !sec.classList.contains('zoomed')); }
       return;
     }
     if ((a = t.closest('[data-cact]'))) {
@@ -785,7 +876,7 @@
             var num = ci === 0 && /^\d+$/.test(x.textContent.trim());
             x.textContent = num ? String(rows.length) : '';
           });
-          body.insertBefore(nr, tr.nextSibling);
+          body.insertBefore(nr, rows.indexOf(tr) === 0 ? null : tr.nextSibling);
           lastCell = nr.firstElementChild; lastCell.focus();
         } else if (rows.length > 2 && rows.indexOf(tr) > 0) { var nx = (tr.nextElementSibling || tr.previousElementSibling).firstElementChild; tr.remove(); lastCell = nx; nx.focus(); }
         collect(body);
@@ -829,7 +920,7 @@
   });
   document.addEventListener('pointermove', function (e) {
     if (!drag || !sel) return;
-    var b = sel.b, k = curScale() * PX_MM, v = view(sel.pg, b);
+    var b = sel.b, k = scaleOf(sel.el) * PX_MM, v = view(sel.pg, b);
     var rot = (b.rot || 0) * Math.PI / 180;
     var dx0 = (e.clientX - drag.x) / k, dy0 = (e.clientY - drag.y) / k;
     var dx = dx0 * Math.cos(rot) + dy0 * Math.sin(rot), dy = -dx0 * Math.sin(rot) + dy0 * Math.cos(rot);
@@ -863,6 +954,8 @@
   document.addEventListener('focusin', function (e) {
     var td = e.target.closest && e.target.closest('.tbw td');
     if (td) lastCell = td;
+    var ed = e.target.closest && e.target.closest('.sheet .in, .sheet td');
+    if (ed && scaleOf(ed) < 0.7) zoom(ed.closest('.pg'), true, ed);
     if (e.target.closest && e.target.closest('.sheet')) { if (sel) setSel(null); else ctx(); }
   });
   document.addEventListener('focusout', function () { setTimeout(function () { if (!document.activeElement || !document.activeElement.closest('#ctx')) ctx(); }, 150); });
@@ -870,22 +963,39 @@
   $('#chips').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) drawCards(c.getAttribute('data-lv')); });
   $('#resume').addEventListener('click', openEditor);
   $('#shade').addEventListener('click', function () { drawer(false); });
-  $('#fileBackup').addEventListener('change', function () { if (this.files[0]) restore(this.files[0]); });
+  $('#fileBackup').addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    if (state) ask('Replace your portfolio with the backup?', 'The portfolio that is on this device now is replaced by the one in the backup file. If you want to keep it, cancel and save a backup of it first.', 'Replace it', function () { restore(f); });
+    else restore(f);
+  });
   $('#modal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { $('#modal').hidden = true; drawer(false); setSel(null); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && !$('#editor').hidden) { e.preventDefault(); pdfDialog(true); }
   });
   window.addEventListener('resize', scale);
   window.addEventListener('beforeprint', function () { fitAll(); });
+  // a font that arrives after the page was drawn changes the width of the text: fit again
+  var fontT = 0;
+  try { document.fonts.addEventListener('loadingdone', function () { clearTimeout(fontT); fontT = setTimeout(fitAll, 80); }); } catch (x) {}
+  // leaving the page with unsaved typing: keep the text at once (the browser may stop a slower save), then save properly
+  function leaving() {
+    if (!saveT || !state) return;
+    try { localStorage.setItem('tc-pf-pending', JSON.stringify(state)); } catch (e) {}
+    saveNow();
+  }
+  window.addEventListener('pagehide', leaving);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leaving(); });
 
   /* ------------------------------------------------------------------ start */
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}
   try { if (localStorage.getItem('tc-pf-tip')) $('#tip').hidden = true; } catch (x) {}
   scale();
   DB.open().then(function () { return DB.get('state'); }).then(function (raw) {
-    var s = null;
+    var s = null, pend = null;
     try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; }
+    try { pend = JSON.parse(localStorage.getItem('tc-pf-pending')); localStorage.removeItem('tc-pf-pending'); } catch (e) { pend = null; }
+    if (validState(pend) && (!validState(s) || (pend.ts || 0) > (s.ts || 0))) { s = pend; DB.set('state', JSON.stringify(s)); }
     var want = (location.hash.match(/design=([\w-]+)/) || [])[1];
     if (validState(s) && INDEX.some(function (d) { return d.key === s.design; })) {
       state = s;

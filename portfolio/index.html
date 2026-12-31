@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio maker · Teacher's Compass</title>
 <meta name="claude:search" content="A portfolio maker for school teachers. Pick a page design, type your name and school, add photos into the frames, and get a finished A4 teaching portfolio to print or save as PDF. Pages look like a designed booklet: cover, contents, CV, timetable, class list, photo pages. Also called a portfolio builder or template filler.">
-<meta name="description" content="Make your teaching portfolio online: pick a design, type your information, add your photos, then download it as a PDF or print it. Nothing leaves your device.">
+<meta name="description" content="Make your teaching portfolio online: pick a design, type your information, add your photos, then download it as a PDF in A4 or A3. Nothing leaves your device.">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -22,8 +22,13 @@
     <button type="button" class="btn gold" data-act="pdf">Download PDF</button>
     <button type="button" class="btn ghost more" data-act="more" aria-haspopup="true" aria-label="More">⋯</button>
   </nav>
+  <div class="menu pdf" id="pdfMenu" hidden>
+    <span class="menu-h">Paper size</span>
+    <button type="button" data-act="pdf-a4"><b>A4</b> · normal paper</button>
+    <button type="button" data-act="pdf-a3"><b>A3</b> · large paper</button>
+    <span class="menu-w" id="pdfWarn" hidden></span>
+  </div>
   <div class="menu" id="menu" hidden>
-    <button type="button" data-act="print">Print</button>
     <button type="button" data-act="backup">Save a backup file</button>
     <button type="button" data-act="restore">Open a backup file</button>
     <button type="button" data-act="reset" class="danger">Start again from empty</button>
@@ -40,6 +45,7 @@
     <p class="lead">Pick a design. Fill it in here on the website and download it as a PDF, or download the PowerPoint file and edit it on your computer.</p>
     <p class="privacy"><span aria-hidden="true">🔒</span> Private by design: your photos, your names and your class lists stay on your own phone or computer. Nothing is sent to this website or to anyone else.</p>
     <button type="button" class="btn gold big" id="resume" hidden>Continue my portfolio</button>
+    <button type="button" class="link" data-act="restore">Open a backup file</button>
   </div>
   <div class="chips" id="chips">
     <button type="button" class="chip" data-lv="" aria-pressed="true">All designs</button>
@@ -89,6 +95,7 @@
 <input type="file" id="fileBackup" accept=".json,application/json" hidden>
 
 <script src="designs/index.js"></script>
+<script src="pdf.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
