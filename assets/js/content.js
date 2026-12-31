@@ -36,6 +36,16 @@ window.SITE = {
     instagram: "gha_badr"
   },
 
+  /* ---- What's new ----
+     Newest first. date: year-month-day. text: one short sentence. link (optional): where it opens, such as "#teachers".
+     The first entry shows as one line on the home page; an entry is marked "New" for 14 days. Empty list = no line. */
+  whatsNew: [
+    { date: "2026-12-31", text: "Annual plannings in eight designs for all 11 textbooks, as PDF and PowerPoint.", link: "#home" },
+    { date: "2026-12-31", text: "A simpler home page: open your textbook and its units in one click.", link: "#home" },
+    { date: "2026-12-31", text: "Oral exam lessons for applicants: 77 pages for high school and 55 for middle school.", link: "#applicants" },
+    { date: "2026-12-31", text: "Night mode: tap the compass.", link: "" }
+  ],
+
   /* ---- Help with Microsoft Office ----
      A short note shown on the Teachers page and in the How-To guide "Make it your own", with WhatsApp and Instagram buttons
      taken from "contact" above. Empty title = no note. */

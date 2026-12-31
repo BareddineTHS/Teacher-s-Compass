@@ -1,0 +1,61 @@
+/* My shelf and What's new (assets/js/shelf.js) */
+.sh-host { position: relative; }
+.sh-heart { position: absolute; top: 6px; right: 6px; z-index: 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--muted); cursor: pointer; }
+.sh-heart:hover { color: var(--teal); border-color: var(--teal); }
+.sh-heart[aria-pressed="true"] { color: #fff; background: var(--teal); border-color: var(--teal); }
+.sh-heart[aria-pressed="true"] path { fill: currentColor; }
+.pl-card .sh-heart { top: 12px; right: 12px; }
+#homeRecent .sh-heart { display: none; }
+@media (prefers-reduced-motion: no-preference) { .sh-pop { animation: sh-pop 380ms cubic-bezier(.2, .7, .2, 1); } }
+@keyframes sh-pop { 40% { transform: scale(1.35); } }
+
+/* header button */
+.sh-btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-left: .4rem; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--on-band, #F8EBD2) 35%, transparent); background: color-mix(in srgb, var(--on-band, #F8EBD2) 10%, transparent); color: var(--on-band, #F8EBD2); cursor: pointer; }
+.sh-btn:hover { background: color-mix(in srgb, var(--on-band, #F8EBD2) 20%, transparent); }
+.sh-btn i { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; background: var(--saffron, #B48A3C); color: #2B1A14; font: 700 .72rem/1 Lato, sans-serif; font-style: normal; }
+.sh-btn i[hidden] { display: none; }
+
+/* the shelf */
+.sh-box { width: min(720px, 100%); }
+.sh-tabs { display: inline-flex; gap: .3rem; padding: .25rem; margin: .5rem 0 1rem; border-radius: 999px; background: var(--saffron-soft); }
+.sh-tabs button { min-height: 40px; padding: .3rem 1rem; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.sh-tabs button[aria-selected="true"] { background: var(--teal); color: #fff; }
+.sh-tabs span { opacity: .8; font-weight: 400; margin-left: .2rem; }
+.sh-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sh-list li { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.sh-name { flex: 1 1 auto; min-width: 0; display: grid; }
+.sh-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-name i { font-style: normal; font-size: .85rem; color: var(--muted); }
+.sh-acts { display: flex; gap: .35rem; flex: none; }
+.sh-acts a, .sh-acts button { min-height: 38px; display: grid; place-items: center; padding: .2rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--teal); font: inherit; font-size: .85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.sh-acts button { width: 38px; padding: 0; font-size: 1.2rem; color: var(--muted); }
+.sh-empty { padding: 1.4rem 0; color: var(--muted); }
+@media (max-width: 520px) { .sh-list li { flex-wrap: wrap; } .sh-name { flex-basis: 100%; } .sh-name b { white-space: normal; } }
+
+/* What's new: one line under the textbook card */
+.wn { display: flex; align-items: center; gap: .7rem; margin-top: 1.1rem; padding-block: .55rem; border-block: 1px solid var(--line); font-size: .95rem; }
+.wn-tag { flex: none; padding: .15rem .5rem; border-radius: 4px; background: var(--green, #3F5E3A); color: #fff; font: 500 .68rem/1.5 "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; font-style: normal; }
+.wn-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-text b { color: var(--muted); font-weight: 700; margin-right: .2rem; }
+.wn-all { flex: none; border: 0; background: none; color: var(--teal); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 40px; }
+.wn-list { list-style: none; margin: .8rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+.wn-list li { display: grid; grid-template-columns: 4.2rem 1fr; gap: .6rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.wn-list i { font-style: normal; color: var(--muted); font-weight: 700; }
+.wn-list a { color: var(--teal); font-weight: 700; }
+@media (max-width: 640px) { .wn-text { white-space: normal; } }
+
+/* header: a heart button on computers, a first line in the menu on phones and tablets */
+.sh-nav { display: none; }
+.sh-nav i { font-style: normal; margin-left: .35rem; padding: 0 .4rem; border-radius: 999px; background: var(--saffron, #B48A3C); color: #2B1A14; font-size: .8rem; font-weight: 700; }
+.sh-nav i[hidden] { display: none; }
+@media (max-width: 1100px) { .sh-btn { display: none; } .sh-nav { display: block; } }
+@media (min-width: 1101px) {
+  .sh-btn { width: 40px; height: 40px; margin-left: 0; flex: none; order: 9; }
+  .sh-on .header-row { gap: .7rem; }
+  .sh-on .nav a { padding-inline: .5rem; }
+}
+@media (max-width: 640px) {
+  .wn { align-items: flex-start; }
+  .wn-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .wn-all { min-height: 0; padding: 0; }
+}
