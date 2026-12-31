@@ -158,3 +158,8 @@ details.step > .body { padding: 2px 2px 18px; animation: rise .22s ease-out; }
 .hint.tight { margin-top: 4px; }
 .keep { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
 .link.danger { color: #a3271c; }
+
+/* the cleaned class list, shown under the box where it was pasted */
+.clean { margin-top: 8px; padding: 8px 12px; border: 1px dashed var(--line, #d8cdb8); border-radius: 10px; font-size: .84rem; }
+.clean b { display: block; font-size: .78rem; margin-bottom: 4px; }
+.clean ol { margin: 0; padding-left: 2.2em; max-height: 9.5em; overflow: auto; line-height: 1.5; }

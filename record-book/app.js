@@ -161,7 +161,8 @@
       '<div class="row2">' + field('Name of the class', 'classes.' + i + '.name', { ph: 'TC-1, 1BAC-2, 3APIC-4 …' }) + field('Level and stream', 'classes.' + i + '.level', { ph: 'Common Core, Sciences' }) + '</div>' +
       field('Textbook', 'classes.' + i + '.book', { ph: 'Choose or type', list: 'books' }) +
       field('Students <span data-count="' + c.id + '"></span>', 'classes.' + i + '.students', { area: true, rows: 6, ph: 'One student per line.\nYou can paste the whole list from Excel or from Massar.' }) +
-      '<p class="hint tight">Row numbers, Massar codes, dates and the heading line are left out by themselves. Check the count above.</p></div>';
+      '<p class="hint tight">Row numbers, Massar codes, dates and the heading line are left out by themselves.</p>' +
+      '<div class="clean" data-clean="' + c.id + '" hidden><b>The names as they will be printed</b><ol></ol></div></div>';
   }
   function ttGrid() {
     if (!S.classes.length) return '<p class="hint">Add your classes in step 3 first. Then tap the hours here to place each class. Or leave the timetable empty and fill it in by hand after printing.</p>';
@@ -249,7 +250,10 @@
     set('classes', S.classes.length ? S.classes.length + (S.classes.length === 1 ? ' class' : ' classes') + (ns ? ', ' + ns + ' students' : '') : 'None yet');
     set('tt', Object.keys(view().tt).length ? Object.keys(view().tt).length + ' hours' : '');
     var b = $('themeBlurb'); if (b) b.textContent = theme().blurb;
-    S.classes.forEach(function (c) { var e = document.querySelector('[data-count="' + c.id + '"]'), n = RB.students(c).length; if (e) e.textContent = n ? '· ' + n : ''; });
+    S.classes.forEach(function (c) { var e = document.querySelector('[data-count="' + c.id + '"]'), n = RB.students(c).length; if (e) e.textContent = n ? '· ' + n : '';
+      var box = document.querySelector('[data-clean="' + c.id + '"]');
+      if (box) { var ol = box.lastChild; box.hidden = !n; ol.textContent = ''; RB.students(c).forEach(function (nm) { var li = document.createElement('li'), sp = document.createElement('bdi'); sp.textContent = nm; li.appendChild(sp); ol.appendChild(li); }); }
+    });
     var sm = document.querySelector('[data-small="p.daily"]'), hw = hoursWeek(), les = RB.lessons(S.p), per = RB.perPage(S.p);
     if (sm) sm.textContent = S.p.daily ? 'Room for ' + les + ' lessons: about ' + Math.max(1, Math.round(les / hw.h)) + ' weeks at ' + hw.h + ' hours a week' + (hw.mine ? '' : ' (a full timetable)') : 'No daily pages';
     var tip = $('dailyTip');

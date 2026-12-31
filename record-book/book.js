@@ -49,29 +49,49 @@
   /* the names of a class, from whatever was pasted: a column from Excel, a Massar list with its numbers, codes and dates.
      Kept: the words of the name. Dropped: heading lines, row numbers, Massar codes, dates, boy/girl columns. */
   var NUM = '0-9\u0660-\u0669\u06f0-\u06f9';
-  var RE_NUM = new RegExp('^[' + NUM + ']+$'), RE_LEAD = new RegExp('^[' + NUM + ']+[.)\\-–—:،,/]+');
+  var RE_NUM = new RegExp('^[' + NUM + ']+$'), RE_LEAD = new RegExp('^\\(?[' + NUM + ']+[.)\\-–—:،,/]+');
   var RE_DATE = new RegExp('^[' + NUM + ']{1,4}[/.\\-][' + NUM + ']{1,2}[/.\\-][' + NUM + ']{1,4}$'), RE_CODE = /^[A-Za-z]{1,2}\d{7,11}$/;
   var RE_PUNCT = /^[\-–—.:،,;|/\\()°*#]+$/;
   var HEAD_STRONG = /^(nom|noms|prenom|prenoms|name|names|n|no|num|numero|nr|code|massar|eleve|eleves|student|students|الاسم|الإسم|النسب|رقم|الرقم|التلميذ|التلاميذ|ر\.ت|رت)$/;
-  var HEAD_WEAK = /^(et|and|de|du|of|the|full|first|last|family|complet|date|naissance|birth|sexe|genre|gender|list|liste|ordre|order|الكامل|و|الترتيبي|الشخصي|العائلي|مسار|تاريخ|الازدياد|الجنس|النوع|لائحة)$/;
+  var HEAD_WEAK = /^(et|and|de|du|of|the|full|first|last|family|complet|date|naissance|birth|sexe|genre|gender|list|liste|ordre|order|lieu|place|des|les|la|le|classe|class|الكامل|مكان|رمز|و|الترتيبي|الشخصي|العائلي|مسار|تاريخ|الازدياد|الجنس|النوع|لائحة)$/;
   var RE_SEX = /^(m|f|g|h|garcon|fille|male|female|boy|girl|ذكر|أنثى|انثى)$/;
-  function plainWord(w) { return w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[°º.:]+$/, ''); }
+  var RE_NAMECOL = /^(nom|noms|prenom|prenoms|name|names|الاسم|الإسم|النسب)$/;
+  var RE_TITLE = /^\s*(classe|class|groupe|group|niveau|level|ann[ée]e scolaire|school year|[ée]tablissement|school|mati[èe]re|subject|professeur|teacher|القسم|المستوى|السنة الدراسية|المؤسسة|المادة|الأستاذ|الأستاذة)\s*[:：]/i;
+  function plainWord(w) { return w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[°º.:]+$/, ''); }
+  function headWords(text) {
+    var strong = 0, head = 0, n = 0, name = 0;
+    text.replace(/\u00a0/g, ' ').split(/[\s\t;|/]+/).forEach(function (w) {
+      var pw = plainWord(w.replace(/^[\-–(]+|[)\-–]+$/g, ''));
+      if (!pw || RE_PUNCT.test(pw)) return;
+      n++; if (HEAD_STRONG.test(pw)) { strong++; head++; } else if (HEAD_WEAK.test(pw)) head++;
+      if (RE_NAMECOL.test(pw)) name++;
+    });
+    return { is: strong > 0 && head === n, name: name };
+  }
   RB.students = function (cls) {
-    var out = [];
+    var out = [], keep = null;
     String(cls.students || '').split(/\r?\n/).forEach(function (line) {
-      var cells = line.split(/\t|;|\|/), words = [], strong = 0, head = 0, n = 0;
-      cells.forEach(function (cell) {
+      if (RE_TITLE.test(line)) return;
+      var cells = line.split(/\t|;|\|/), words = [];
+      if (headWords(line).is) {                       // a heading line: remember which columns hold the name
+        keep = null;
+        if (cells.length > 1) { var k = []; cells.forEach(function (c, i) { if (headWords(c).name) k.push(i); }); if (k.length) keep = { cols: k, n: cells.length }; }
+        return;
+      }
+      function read(use) {
+        words = [];
+        use.forEach(function (cell) {
         cell.replace(/\u00a0/g, ' ').trim().split(/\s+/).forEach(function (w) {
           if (!RE_DATE.test(w)) w = w.replace(RE_LEAD, '');
           if (!w || RE_NUM.test(w) || RE_DATE.test(w) || RE_CODE.test(w) || RE_PUNCT.test(w)) return;
-          if (cells.length > 1 && RE_SEX.test(plainWord(w)) && cell.trim() === w) return;
-          var pw = plainWord(w.replace(/^[\-–(]+|[)\-–]+$/g, ''));
-          n++; if (HEAD_STRONG.test(pw)) { strong++; head++; } else if (HEAD_WEAK.test(pw)) head++;
-          words.push(w);
+            if (cells.length > 1 && RE_SEX.test(plainWord(w)) && cell.trim() === w) return;
+            words.push(w);
+          });
         });
-      });
-      if (!words.length || (strong && head === n)) return;
-      out.push(words.join(' ').replace(/^[\-–—.:،,]+\s*|\s*[\-–—:،,]+$/g, ''));
+      }
+      if (keep && cells.length === keep.n) read(keep.cols.map(function (i) { return cells[i]; }));
+      if (!words.length) read(cells);
+      if (words.length) out.push(words.join(' ').replace(/^[\-–—.:،,]+\s*|\s*[\-–—:،,]+$/g, ''));
     });
     return out.filter(Boolean);
   };
