@@ -3,6 +3,10 @@
 (function () {
   "use strict";
   var TOOLS = [
+    { key: "exam", menu: "Exams", href: "exam/index.html", title: "2nd Bac national exam",
+      text: "98 past papers with their answer keys, and practice for every part of the exam.", button: "Open the exam page",
+      pics: ["exam/thumbs/practice-passive-voice.webp", "exam/thumbs/2023-sciences-normal.webp", "exam/thumbs/practice-writing-article.webp"],
+      books: { level: "2BAC", badge: "Exam", text: "National exam: past papers, keys and practice" } },
     { key: "portfolio", menu: "Portfolio", href: "portfolio/index.html", title: "Make your teaching portfolio",
       text: "Pick one of ten designs, fill it in, download the PDF or the PowerPoint.", button: "Open the portfolio maker",
       pics: ["portfolio/designs/riad-hs/thumb.jpg", "portfolio/designs/journey-hs/thumb.jpg", "portfolio/designs/edition-hs/thumb.jpg"],
@@ -29,6 +33,21 @@
         var p = document.createElement("a"); p.className = "tl-point"; p.href = t.href; p.textContent = t.pointers[pg] + " \u2192"; head.appendChild(p);
       });
     });
+    /* textbooks of one level: a line above the units that opens the tool */
+    var units = $("#bookUnits");
+    var line = function () {
+      var cur = $('#teacherShelf .book[aria-pressed="true"]'), nm = cur && cur.getAttribute("data-book"), h = $("h2", units);
+      var bk = ((window.TC && window.TC.books) || []).filter(function (x) { return x.name === nm; })[0];
+      TOOLS.forEach(function (t) {
+        var old = $('.tl-book[data-tool="' + t.key + '"]', units), want = !!(t.books && bk && h && bk.level === t.books.level);
+        if (old && !want) old.remove();
+        if (old || !want) return;
+        var a = document.createElement("a"); a.className = "tl-book"; a.href = t.href; a.setAttribute("data-tool", t.key);
+        var g = document.createElement("span"); g.textContent = t.books.badge; var x = document.createElement("b"); x.textContent = t.books.text; var o = document.createElement("i"); o.textContent = "\u2192"; o.setAttribute("aria-hidden", "true");
+        a.appendChild(g); a.appendChild(x); a.appendChild(o); h.after(a);
+      });
+    };
+    if (units) { new MutationObserver(line).observe(units, { childList: true }); line(); }
     /* computers: the less used pages fold under "More", so the menu stays on one line; phones list everything */
     if (nav && !$(".tl-more", nav)) {
       var box = document.createElement("div"); box.className = "tl-more";

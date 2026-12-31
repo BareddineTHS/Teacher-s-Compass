@@ -5,6 +5,13 @@ a.tl-band { text-decoration: none; margin-top: .9rem; }
 .tl-point:hover { background: color-mix(in srgb, var(--on-band, #F8EBD2) 14%, transparent); }
 @media (max-width: 640px) { .tl-fan img { width: 44px; } }
 
+/* one line above the units of a textbook */
+.tl-book { display: flex; align-items: center; gap: .9rem; margin: 0 0 .6rem; padding: .7rem 1.1rem; min-height: 48px; border: 1px solid var(--saffron, #B48A3C); border-radius: 4px; background: var(--saffron-soft, #F8EBD2); color: var(--ink); text-decoration: none; }
+.tl-book span { flex: none; padding: .2rem .55rem; border-radius: 4px; background: var(--saffron, #B48A3C); color: #2B1A14; font: 700 .8rem "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+.tl-book b { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.35; }
+.tl-book i { font-style: normal; font-weight: 700; font-size: 1.15rem; color: var(--teal); }
+.tl-book:hover b { text-decoration: underline; }
+
 /* "More" in the menu: a small drop-down on computers, plain links on phones */
 .tl-more { display: contents; }
 .tl-more-btn { display: none; }
