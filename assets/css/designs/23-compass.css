@@ -47,16 +47,18 @@
 
 /* phones: a real, solid compass at the top right of the banner instead of a faint mark */
 @media (max-width: 700px) {
-  .vy-dial.tc-ready { right: 14px; top: 16px; width: 104px; opacity: 1; pointer-events: auto; }
+  .vy-dial.tc-ready { right: 12px; top: 12px; width: 88px; opacity: 1; pointer-events: auto; }
   .vy-dial.tc-ready::before { inset: -10%; }
   .tc-ready .tc-ring text { display: none; }
-  .banner-inner:has(.tc-ready) .banner-text { padding-right: 112px; min-height: 108px; }
-  .tc-mode { width: 30px; right: -2%; bottom: -2%; }
-  .tc-polaris { left: 48%; top: -24%; }
+  /* only the small line above the title makes room; the title keeps the full width under the compass */
+  .banner-inner:has(.tc-ready) .eyebrow { padding-right: 96px; }
+  .tc-mode { width: 28px; min-width: 0; right: -4%; bottom: -4%; }
+  .tc-polaris { left: 44%; top: -26%; }
 }
 @media (max-width: 350px) {
-  .vy-dial.tc-ready { width: 84px; right: 10px; }
-  .banner-inner:has(.tc-ready) .banner-text { padding-right: 90px; }
+  .vy-dial.tc-ready { width: 62px; right: 8px; top: 8px; }
+  .banner-inner:has(.tc-ready) .eyebrow { padding-right: 62px; }
+  .tc-mode { width: 24px; }
 }
 
 /* ---------- small compasses: header and footer ---------- */
@@ -76,6 +78,8 @@
 .tc-colours-x:hover { background: rgba(248,235,210,.12); }
 .tc-toast-small { display: block; font-weight: 400; font-size: .8rem; color: #E0CDAE; margin-top: .1rem; }
 .vy-toast:has(.tc-toast-small) { border-radius: 18px; }
+body:has(.tc-colours.on) .vy-toast { bottom: 196px; }
+.tc-colours b { min-width: 5.4em; }
 
 /* ---------- sparkles ---------- */
 .tc-burst { position: fixed; z-index: 302; width: 0; height: 0; pointer-events: none; }

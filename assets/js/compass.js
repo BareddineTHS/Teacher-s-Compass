@@ -86,11 +86,11 @@
   function openColours(opener) {
     if (!bar) {
       bar = document.createElement("div"); bar.className = "tc-colours"; bar.setAttribute("role", "radiogroup"); bar.setAttribute("aria-label", "Accent colour of the site");
-      var lab = document.createElement("b"); lab.textContent = "Your colour"; bar.appendChild(lab);
+      var lab = document.createElement("b"); lab.textContent = "Your colour"; lab.setAttribute("aria-live", "polite"); bar.appendChild(lab);
       ACCENTS.forEach(function (a) {
         var o = document.createElement("button"); o.type = "button"; o.setAttribute("role", "radio"); o.setAttribute("data-accent-pick", a[0]);
         o.setAttribute("aria-label", a[1]); o.title = a[1]; o.style.setProperty("--c", a[2]);
-        o.addEventListener("click", function () { applyAccent(a[0]); set(AKEY, a[0]); mark(); toast(a[1] + (a[0] === "gold" ? ". The original." : ". Kept on this device.")); });
+        o.addEventListener("click", function () { applyAccent(a[0]); set(AKEY, a[0]); mark(); lab.textContent = a[1]; });
         bar.appendChild(o);
       });
       var x = document.createElement("button"); x.type = "button"; x.className = "tc-colours-x"; x.setAttribute("aria-label", "Close the colours"); x.textContent = "\u00d7";
