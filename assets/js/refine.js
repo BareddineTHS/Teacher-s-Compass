@@ -91,10 +91,11 @@
           (small ? esc(x.key) + " <small>" + esc(x.label) + "</small>" : esc(x.label) + (x.alt ? " <small>/ " + esc(x.alt) + "</small>" : "")) + "</button>";
       }).join("") + "</div>";
     }
+    var src = function (img) { var m = window.TC_DEMO_IMG; return m && m[img] ? m[img] : set.base + img + ".jpg"; };
     function doc(kind, sub, img) {
-      return '<div class="rf-doc"><button type="button" class="rf-thumb" data-zoom="' + esc(set.base + img + ".jpg") + '" aria-label="Look at the ' + esc(kind) + '"><img loading="lazy" alt="" src="' + esc(set.base + img + ".jpg") + '"></button>' +
+      return '<div class="rf-doc"><button type="button" class="rf-thumb" data-zoom="' + esc(src(img)) + '" aria-label="Look at the ' + esc(kind) + '"><img loading="lazy" alt="" src="' + esc(src(img)) + '"></button>' +
         "<p>" + esc(kind) + "<span>" + esc(sub) + "</span></p>" +
-        '<div class="rf-btns"><a role="button" tabindex="0" data-zoom="' + esc(set.base + img + ".jpg") + '">View</a><a role="button" tabindex="0" data-soon>PDF</a><a role="button" tabindex="0" data-soon>PowerPoint</a></div></div>';
+        '<div class="rf-btns"><a role="button" tabindex="0" data-zoom="' + esc(src(img)) + '">View</a><a role="button" tabindex="0" data-soon>PDF</a><a role="button" tabindex="0" data-soon>PowerPoint</a></div></div>';
     }
     function draw() {
       var fw = set.frameworks.filter(function (x) { return x.key === pick.fw; })[0], lv = set.levels.filter(function (x) { return x.key === pick.lv; })[0];
