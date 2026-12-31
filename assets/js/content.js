@@ -40,6 +40,7 @@ window.SITE = {
      Newest first. date: year-month-day. text: one short sentence. link (optional): where it opens, such as "#teachers".
      The first entry shows as one line on the home page; an entry is marked "New" for 14 days. Empty list = no line. */
   whatsNew: [
+    { date: "2026-12-31", text: "A livelier site: arrows between designs, My shelf for the files you save, and a new compass to play with.", link: "" },
     { date: "2026-12-31", text: "Annual plannings in eight designs for all 11 textbooks, as PDF and PowerPoint.", link: "#home" },
     { date: "2026-12-31", text: "A simpler home page: open your textbook and its units in one click.", link: "#home" },
     { date: "2026-12-31", text: "Oral exam lessons for applicants: 78 pages for high school and 55 for middle school.", link: "#applicants" }
