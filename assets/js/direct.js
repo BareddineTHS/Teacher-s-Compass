@@ -9,6 +9,8 @@
   document.documentElement.classList.add("dx");
 
   function ready() { if (!window.TC) return; finder(); teachers(); arrows(); }
+  /* the donation button waits for a little scrolling, so it never sits on the first screen's controls */
+  window.addEventListener("scroll", function () { document.documentElement.classList.toggle("dx-scrolled", window.scrollY > 240); }, { passive: true });
 
   function go(stage, book, unit) {
     window.TC.openBook(stage, book);
@@ -17,7 +19,7 @@
       if (++tries > 40) clearInterval(t);
       if (!box || box.hidden || !cur || cur.getAttribute("data-book") !== book || $('[data-page="teachers"]').hidden) return;
       clearInterval(t);
-      var d = unit && $$(".unit", box).filter(function (x) { return $(".unit-no", x).textContent.replace(/\D/g, "") === String(unit); })[0];
+      var d = unit === "" ? $(".dx-quiz", box) : unit && $$(".unit", box).filter(function (x) { return $(".unit-no", x).textContent.replace(/\D/g, "") === String(unit); })[0];
       if (d) d.open = true;
       toUnits(d);
     }, 120);
@@ -46,7 +48,7 @@
       $$(".book", list).forEach(function (b) { var bk = books.filter(function (x) { return x.name === b.getAttribute("data-book"); })[0]; b.hidden = !!(bk && bk.stage && bk.stage !== stage); });
       var L = get("tc-last");
       last.hidden = !L;
-      if (L) { last.innerHTML = "<span>Last time: <b></b></span><button type=\"button\">Continue</button>"; $("b", last).textContent = L.book + ", Unit " + L.unit + (L.title ? " (" + L.title + ")" : ""); }
+      if (L) { last.innerHTML = "<span>Last time: <b></b></span><button type=\"button\">Continue</button>"; $("b", last).textContent = L.book + ", " + (L.unit ? "Unit " + L.unit + (L.title ? " (" + L.title + ")" : "") : L.title); }
     }
     sw.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; stage = b.getAttribute("data-s"); put("tc-stage", stage); draw(); });
     list.addEventListener("click", function (e) { var b = e.target.closest(".book"); if (!b) return; var bk = books.filter(function (x) { return x.name === b.getAttribute("data-book"); })[0]; go(bk.stage || stage, bk.name); });
@@ -112,7 +114,7 @@
       body.innerHTML = '<div class="rf-pick' + (open ? " open" : "") + '"><button type="button" class="rf-sum" data-fold><span>' + esc(pick.mix) + " \u00b7 Level " + esc(pick.lv) + " \u00b7 Version " + esc(pick.ver) + "</span><b>" + (open ? "Done" : "Change") + "</b></button>" +
         "<fieldset><legend><i>1</i>Skill mix</legend>" + seg("mix", set.mixes, pick.mix) + "</fieldset><fieldset><legend><i>2</i>Level</legend>" + seg("lv", set.levels, pick.lv) + "</fieldset><fieldset><legend><i>3</i>Version</legend>" + seg("ver", set.versions, pick.ver) + "</fieldset>" +
         '<p class="rf-hint">' + esc(set.note) + '</p></div><div class="rf-lessons">' + set.quizzes.map(function (q) {
-          return '<article class="rf-lesson"><header><small>' + esc(q.covers) + "</small><h4>" + esc(q.title) + '</h4><span class="rf-code">' + esc(pick.ver) + '</span></header><div class="rf-pair">' +
+          return '<article class="rf-lesson"><header><small>' + esc(q.covers) + "</small><h4>" + esc(q.title) + '</h4><span class="rf-code">Version ' + esc(pick.ver) + '</span></header><div class="rf-pair">' +
             tile("Quiz paper", pick.mix + " \u00b7 Level " + pick.lv) + tile("Answer key", "With remedial work") + "</div></article>";
         }).join("") + "</div>";
     }

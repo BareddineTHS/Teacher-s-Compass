@@ -97,8 +97,10 @@
   .dx .banner .lede, .dx .banner .cta-row { display: none; }
   .dx .banner h1 { font-size: 1.75rem; }
   .dx .banner-inner { padding-block: 1.4rem .6rem; }
-  .dx .vy-route { display: flex; overflow-x: auto; gap: .2rem; padding: .3rem 12px .9rem; scrollbar-width: none; }
+  .dx .vy-route { display: flex; flex-wrap: wrap; gap: .35rem; padding: .3rem 16px .9rem; }
   .dx .vy-route::-webkit-scrollbar { display: none; }
   .dx .vy-route-line, .dx .vy-route small, .dx .vy-route i { display: none; }
-  .dx .vy-route a { flex: 0 0 auto; padding: .4rem .7rem; border: 1px solid rgba(248,235,210,.3); border-radius: 999px; font-size: .85rem; align-items: center; }
+  .dx .vy-route a { flex: 0 0 auto; padding: .3rem .65rem; border: 1px solid rgba(248,235,210,.3); border-radius: 999px; font-size: .85rem; align-items: center; }
 }
+.dx .vy-donate { transition: opacity .3s, transform .3s; }
+.dx:not(.dx-scrolled) .vy-donate:not(.open) { opacity: 0; transform: translateY(12px); pointer-events: none; }
