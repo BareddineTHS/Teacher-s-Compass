@@ -237,14 +237,15 @@
   window.addEventListener("hashchange", show);
 
   /* ---------- Breadcrumbs: where you are, on every page but the home page ---------- */
-  var pageNames = { teachers: "Teachers", applicants: "Teaching Applicants", crmef: "CRMEF Trainees", communication: "English Communication",
-    improvement: "English Improvement", forum: "Forum", howto: "How-To", contact: "Contact", browse: "Browse all files", explore: "Explore" };
+  var pageNames = { teachers: "Lessons", applicants: "Recruitment exam", crmef: "CRMEF training year", communication: "Speaking and general English",
+    improvement: "Improve your own English", forum: "Share your material", howto: "How to use the site", contact: "Contact", browse: "Browse all files", explore: "Explore" };
   var crumbExtra = {};
   function crumbsFor(id) {
     var bar = $("#crumbbar"); if (!bar) return;
     bar.hidden = id === "home" || !pageNames[id];
     if (bar.hidden) return;
-    var parts = ['<a href="#home">Home</a>', '<a href="#' + id + '">' + esc(pageNames[id]) + "</a>"].concat((crumbExtra[id] || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }));
+    var group = { applicants: "Become a teacher", crmef: "Become a teacher" }[id];
+    var parts = ['<a href="#home">Home</a>'].concat(group ? ["<span>" + group + "</span>"] : [], ['<a href="#' + id + '">' + esc(pageNames[id]) + "</a>"]).concat((crumbExtra[id] || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }));
     parts[parts.length - 1] = parts[parts.length - 1].replace(/^<a [^>]*>(.*)<\/a>$/, "<span>$1</span>").replace("<span>", '<span aria-current="page">');
     $("#crumbs").innerHTML = parts.join('<span class="crumb-sep" aria-hidden="true">›</span>');
   }
@@ -668,12 +669,16 @@
   /* A section with its own Drive snapshot (assets/js/<section>-data.js) becomes a browsable library:
      the chips are its main folders, search looks through every file, and every file downloads in one click. */
   var sectionOpeners = {};
+  /* Clearer names for a few Drive folders (display only; the old name still works in the search box) */
+  var folderNames = { "S1": "Semester 1", "S2": "Semester 2", "Useful Materials (Books, Lesson Plans, Etc)": "Books, lesson plans and more",
+    "Reports (Presentations + Practicum)": "Practicum and presentation reports", "Extras (Mainly Advice)": "Advice and extras" };
+  function folderName(t) { return folderNames.hasOwnProperty(t) ? folderNames[t] : t; }
   function sectionLibrary(key, items) {
     var kids = {}, open = 0, q = "", pg = 1, pgKey = "";
     items.forEach(function (n, i) { if (i) (kids[n[2]] = kids[n[2]] || []).push(i); });
     var chips = $("#" + key + "Chips"), list = $("#" + key + "List"), count = $("#" + key + "Count");
     var isDir = function (i) { return items[i][3] === "d"; };
-    var name = function (i) { return isDir(i) ? items[i][1].replace(/^\d+\s*[-.]\s*/, "") : items[i][1]; };
+    var name = function (i) { return isDir(i) ? folderName(items[i][1].replace(/^\d+\s*[-.]\s*/, "")) : items[i][1]; };
     var trail = function (i) { var t = []; while (i > 0) { t.unshift(i); i = items[i][2]; } t.unshift(0); return t; };
     var where = function (i, from) { return trail(items[i][2]).filter(function (j) { return j && trail(j).indexOf(from) !== -1 && j !== from; }).map(name).join(" / "); };
     function total(i) { var c = 0, st = [i]; while (st.length) (kids[st.pop()] || []).forEach(function (k) { if (isDir(k)) st.push(k); else c++; }); return c; }
@@ -687,7 +692,7 @@
         var hits = [], st = [open];
         while (st.length) (kids[st.shift()] || []).forEach(function (k) {
           if (isDir(k)) st.push(k);
-          else { var hay = (where(k, open) + " " + items[k][1]).toLowerCase(); if (words.every(function (w) { return hay.indexOf(w) !== -1; })) hits.push(k); }
+          else { var hay = (where(k, open) + " " + trail(k).filter(function (j) { return j && j !== open && trail(j).indexOf(open) !== -1; }).map(function (j) { return items[j][1]; }).join(" ")).toLowerCase(); if (words.every(function (w) { return hay.indexOf(w) !== -1; })) hits.push(k); }
         });
         if (pgKey !== q + "|" + open) { pgKey = q + "|" + open; pg = 1; }
         pg = clampPage(pg, hits.length);
@@ -847,11 +852,11 @@
   var gLibs = [
     { name: "High School", page: "teachers", snap: window.DRIVE },
     { name: "Middle School", page: "teachers", snap: (window.DRIVES || {}).middle },
-    { name: "Applicants", page: "applicants", snap: (window.DRIVES || {}).applicants },
-    { name: "CRMEF", page: "crmef", snap: (window.DRIVES || {}).crmef },
-    { name: "Communication", page: "communication", snap: (window.DRIVES || {}).communication },
-    { name: "Improvement", page: "improvement", snap: (window.DRIVES || {}).improvement },
-    { name: "PPT Realm", page: "teachers", snap: (window.DRIVES || {}).ppt }
+    { name: "Recruitment exam", page: "applicants", snap: (window.DRIVES || {}).applicants },
+    { name: "CRMEF training", page: "crmef", snap: (window.DRIVES || {}).crmef },
+    { name: "General English", page: "communication", snap: (window.DRIVES || {}).communication },
+    { name: "Your own English", page: "improvement", snap: (window.DRIVES || {}).improvement },
+    { name: "One-hour PowerPoints", page: "teachers", snap: (window.DRIVES || {}).ppt }
   ].filter(function (l) { return l.snap && l.snap.items && l.snap.items.length > 1; });
   var gIndex = null, gScope = "", gType = "", gPg = 1, gPgKey = "";
   function gTypeOk(r) { return !gType || r.kinds.indexOf(gType) !== -1; }

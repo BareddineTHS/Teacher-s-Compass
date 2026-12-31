@@ -25,8 +25,8 @@
 
   /* ---------- Choices ---------- */
   var options = function (list) { return list.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join(""); };
-  var sections = [["Teachers", S.types], ["Teaching Applicants", (S.applicants || {}).categories], ["CRMEF Trainees", (S.crmef || {}).categories],
-    ["English Communication", (S.communication || {}).categories], ["English Improvement", (S.improvement || {}).categories]];
+  var sections = [["Lessons", S.types], ["Recruitment exam", (S.applicants || {}).categories], ["CRMEF training year", (S.crmef || {}).categories],
+    ["Speaking and general English", (S.communication || {}).categories], ["Improve your own English", (S.improvement || {}).categories]];
   var choose = '<option value="">Choose</option>';
   $("ffLevel").innerHTML = choose + options((S.levels || []).concat("Any level"));
   $("ffSection").innerHTML = options(sections.map(function (s) { return s[0]; }));

@@ -1,5 +1,5 @@
 /* Teacher tools: links to the tools that live in their own folders (styles: assets/css/designs/26-tools.css).
-   SITE-independent list below; add a tool here and it appears in the home row, the menu and the pointers. */
+   SITE-independent list below; add a tool here and it appears on the home page, in the "Teacher tools" menu and in the pointers. */
 (function () {
   "use strict";
   var TOOLS = [
@@ -14,19 +14,19 @@
   ];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function start() {
-    var nav = $("#nav"), home = $("#homeRecent"), sec = home && home.closest(".section");
+    var nav = $("#nav");
     TOOLS.forEach(function (t) {
-      if (nav && !$('[data-tool="' + t.key + '"]', nav)) {
-        var a = document.createElement("a"); a.href = t.href; a.textContent = t.menu; a.setAttribute("data-tool", t.key);
-        var before = $('[data-nav="forum"]', nav) || $(".nav-contact", nav); nav.insertBefore(a, before);
+      /* a tool that is not in index.html yet joins the "Teacher tools" menu and the row on the home page */
+      var group = nav && $('[data-group="tools"] .tl-more-list', nav), row = $("#homeTools");
+      if (group && !$('[data-tool="' + t.key + '"]', nav)) {
+        var a = document.createElement("a"); a.href = t.href; a.textContent = t.menu; a.setAttribute("data-tool", t.key); group.appendChild(a);
       }
-      if (sec && !$('.tl-band[data-tool="' + t.key + '"]')) {
-        var b = document.createElement("a"); b.className = "pl-band tl-band"; b.href = t.href; b.setAttribute("data-tool", t.key);
-        var fan = document.createElement("span"); fan.className = "pl-fan tl-fan";
-        t.pics.forEach(function (p) { var i = document.createElement("img"); i.src = p; i.alt = ""; i.loading = "lazy"; fan.appendChild(i); });
-        var tx = document.createElement("span"); tx.className = "pl-band-t"; var h = document.createElement("b"); h.textContent = t.title; var s = document.createElement("i"); s.textContent = t.text; tx.appendChild(h); tx.appendChild(s);
-        var em = document.createElement("em"); em.textContent = t.button;
-        b.appendChild(fan); b.appendChild(tx); b.appendChild(em); home.after(b);
+      if (row && !$('[data-tool="' + t.key + '"]', row)) {
+        var c = document.createElement("a"); c.className = "hm-tile"; c.href = t.href; c.setAttribute("data-tool", t.key);
+        var pics = document.createElement("span"); pics.className = "hm-pics";
+        t.pics.forEach(function (p) { var i = document.createElement("img"); i.src = p; i.alt = ""; i.loading = "lazy"; pics.appendChild(i); });
+        var h = document.createElement("b"); h.textContent = t.title; var x = document.createElement("span"); x.textContent = t.text;
+        c.appendChild(pics); c.appendChild(h); c.appendChild(x); row.appendChild(c);
       }
       Object.keys(t.pointers || {}).forEach(function (pg) {
         var head = $('[data-page="' + pg + '"] .page-head .wrap'); if (!head || $(".tl-point", head)) return;
@@ -48,23 +48,6 @@
       });
     };
     if (units) { new MutationObserver(line).observe(units, { childList: true }); line(); }
-    /* computers: the less used pages fold under "More", so the menu stays on one line; phones list everything */
-    if (nav && !$(".tl-more", nav)) {
-      var box = document.createElement("div"); box.className = "tl-more";
-      var btn = document.createElement("button"); btn.type = "button"; btn.className = "tl-more-btn"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-haspopup", "true"); btn.textContent = "More";
-      var list = document.createElement("div"); list.className = "tl-more-list";
-      ["communication", "improvement", "howto"].forEach(function (k) { var l = $('[data-nav="' + k + '"]', nav); if (l) list.appendChild(l); });
-      if (list.children.length) {
-        box.appendChild(btn); box.appendChild(list); nav.insertBefore(box, $(".nav-contact", nav));
-        var set = function (on) { box.classList.toggle("open", on); btn.setAttribute("aria-expanded", on ? "true" : "false"); };
-        btn.addEventListener("click", function (e) { e.stopPropagation(); set(!box.classList.contains("open")); });
-        document.addEventListener("click", function () { set(false); });
-        document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
-        var mark = function () { btn.classList.toggle("has-current", !!list.querySelector('[aria-current="page"], .active, .is-active')); };
-        window.addEventListener("hashchange", function () { setTimeout(mark, 50); }); mark();
-      }
-    }
-    if (sec) { var k = $(".rf-kicker", sec); if (k) k.textContent = "Teacher tools"; }
     document.documentElement.classList.add("tl-on");
   }
   if (document.readyState === "complete") setTimeout(start, 30); else window.addEventListener("load", function () { setTimeout(start, 30); });

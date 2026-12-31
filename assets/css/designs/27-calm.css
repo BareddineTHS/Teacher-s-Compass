@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Teacher's Compass, "Calm" round (31 Dec 2026): fewer things at once.
+   One rule for frames: the braided gold frame marks the ONE main thing on the
+   site, the textbook card on the home page. Everything else is a plain line.
+   One colour for each menu group. Loaded last; names live in index.html.
+   ========================================================================== */
+
+/* ---------- Menu ---------- */
+.nav .tl-more-btn { font: 700 .95rem/1.6 var(--font-body); color: inherit; }
+@media (min-width: 1101px) {
+  .nav { gap: .3rem; align-items: center; margin-left: auto; }
+  .nav > a { color: var(--on-band); line-height: 1.6; padding: .55rem .6rem; }
+  .nav .tl-more-btn { color: var(--on-band); }
+  .nav .tl-more-btn::after { margin-left: .15rem; }
+  .dx .search-btn { width: auto; padding-inline: .9rem; gap: .5rem; }
+  .dx .search-btn-text { display: inline; }
+  .nav .tl-more-btn { padding: .55rem .6rem; border: 0; border-radius: 6px; }
+  .nav .tl-more-btn:hover, .nav .tl-more.open .tl-more-btn { color: var(--on-band); background: color-mix(in srgb, var(--on-band) 10%, transparent); }
+  .nav .tl-more:has([aria-current="page"]) .tl-more-btn { color: var(--on-band); box-shadow: inset 0 -3px 0 var(--star); border-radius: 0; }
+  .nav .tl-more-list { min-width: 240px; }
+  .nav .tl-more-list a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--star); }
+}
+@media (max-width: 1100px) {
+  .nav .tl-more-btn { display: block; width: 100%; margin-top: .5rem; padding: .7rem .8rem .15rem; border: 0; border-top: 1px solid color-mix(in srgb, var(--on-band) 16%, transparent); background: none; text-align: left; font: 700 .82rem var(--font-body); color: var(--star); pointer-events: none; }
+  .nav .sh-nav { order: 9; margin-top: .5rem; border-top: 1px solid color-mix(in srgb, var(--on-band) 16%, transparent); border-radius: 0; }
+}
+
+/* ---------- Home: banner, textbooks, then one calm block ---------- */
+.dx [data-page="home"] > .wrap.section { display: none; }
+@media (min-width: 901px) {
+  .dx .banner-inner { padding-block: 2.2rem 1.8rem; }
+  .dx .banner h1 { font-size: clamp(2.4rem, 3.7vw, 3.1rem); max-width: 15em; }
+}
+.dx-find h2 small, .dx .dx-more { font-weight: 400; }
+.dx-find h2 small { display: none; }
+.hm { display: grid; gap: 2.2rem; padding-block: 2.2rem 1rem; }
+.hm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
+.hm-tile { display: grid; align-content: start; gap: .25rem; color: var(--ink); text-decoration: none; }
+.hm-tile b { font: 700 1.2rem/1.3 var(--font-display); }
+.hm-tile > span:last-child { color: var(--muted); font-size: .95rem; }
+.hm-pics { display: flex; justify-content: center; align-items: flex-end; gap: 0; height: 128px; margin-bottom: .55rem; padding: 14px 14px 0; overflow: hidden; border-radius: 6px; background: color-mix(in srgb, var(--saffron-soft) 75%, var(--surface)); }
+.hm-pics img { width: 92px; height: 122px; object-fit: cover; object-position: top; border: 1px solid var(--line); border-bottom: 0; background: #fff; box-shadow: 0 4px 12px rgba(43,26,20,.18); transition: transform .2s; }
+.hm-pics img + img { margin-left: -14px; }
+.hm-pics img:nth-child(2) { position: relative; z-index: 1; transform: translateY(-6px); }
+.hm-wide img { width: 142px; height: 100px; margin-bottom: 0; }
+.hm-wide img + img { margin-left: -44px; }
+.hm-tile:hover b, .hm-cols a:hover b { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.hm-tile:hover .hm-pics img:nth-child(2) { transform: translateY(-10px); }
+.hm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 3rem; }
+.hm-cols h2 { margin: 0 0 .3rem; font: 700 1.2rem var(--font-display); }
+.hm-cols a { display: grid; gap: .1rem; padding: .8rem 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.hm-cols a span { color: var(--muted); font-size: .95rem; }
+@media (max-width: 700px) {
+  .hm { gap: 1.6rem; padding-top: 1.2rem; }
+  .hm-tiles { grid-template-columns: 1fr; gap: 0; }
+  .hm-tile { grid-template-columns: 96px 1fr; column-gap: 1rem; row-gap: 0; align-content: center; padding: .8rem 0; border-top: 1px solid var(--line); }
+  .hm-pics { grid-row: span 2; height: 72px; margin: 0; padding: 8px 6px 0; }
+  .hm-pics img { width: 46px; height: 64px; } .hm-pics img:nth-child(3) { display: none; }
+  .hm-wide img { width: 64px; height: 46px; } .hm-wide img + img { margin-left: -36px; }
+  .hm-tile b { align-self: end; font-size: 1.08rem; } .hm-tile > span:last-child { font-size: .9rem; line-height: 1.4; }
+  .hm-cols { grid-template-columns: 1fr; }
+}
+
+/* ---------- Page heads: name, one sentence; one colour for each menu group ---------- */
+.dx .page-head { padding-block: 1.7rem; }
+.dx .page-head .eyebrow { display: none; }
+.dx .head-teachers .wrap { padding-block: 0; }
+.head-crmef { background-color: var(--band-applicants); }
+.head-improvement, .head-forum, .head-howto, .head-contact { background-color: var(--band-communication); }
+.cl-switches > * { margin: 0 !important; }
+.cl-switches { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; align-items: center; margin-top: .4rem; }
+.dx .cl-switches .realms { display: inline-flex; gap: 0; margin: 0; padding: 5px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-band) 22%, transparent); background: color-mix(in srgb, var(--on-band) 12%, transparent); }
+.dx .cl-switches .realm { display: inline-flex; min-height: 0; padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: none; box-shadow: none; }
+.dx .cl-switches .realm b { font: 700 .98rem/1 var(--font-body); color: var(--on-band-muted); }
+.dx .cl-switches .realm[aria-selected="true"] { background: var(--star); }
+.dx .cl-switches .realm[aria-selected="true"] b { color: #2B1A14; }
+.dx .cl-switches .realm em { display: none; }
+
+/* ---------- Titles: the star only where a page has parts; the step numbers stay in the rail ---------- */
+.dx #realmTextbook .section-title::before, .dx #realmTextbook .section-title .step-no { display: none; }
+.dx [data-page="teachers"] > .wrap.section { padding-top: .6rem; }
+.dx .shelf-row { margin-top: .6rem; }
+
+/* ---------- Frames: plain lines everywhere but the textbook card ---------- */
+.dx .oral-guides, .dx .guide, .dx #bookPanel:not([hidden]), .dx .dx-browse, .dx .rf-lesson { border: 1px solid var(--line); border-image: none; border-radius: 6px; box-shadow: none; }
+.dx #bookUnits:not([hidden]) { padding: .4rem 0 0; border: 0; background: none; box-shadow: none; }
+.dx #bookPanel:not([hidden]), .dx .dx-browse { border-width: 1px 0 0; border-radius: 0; background: none; padding-inline: 0; }
+.dx .dx-browse > summary, .dx .dx-browse > div { padding-inline: 0; }
+.dx .guide { border-width: 1px 0 0; border-radius: 0; background: none; padding-inline: 0; }
+.dx .howto-layout .howto-grid { column-gap: 2.4rem; }
+.dx .quick-folders::before { content: "For every textbook:"; }
+
+/* a book's own files: all six in sight, no sideways scrolling */
+.dx #bookPanel .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: visible; padding: 0; }
+
+/* ---------- Lesson cards: the buttons already say PDF, Word or Download ---------- */
+.unit-line { border: 1px solid var(--line); background: none; }
+.unit-line .fcard:has(.file-actions a:nth-child(3)) .pic .ext { display: none; }
+.unit-line .fcard:has(.file-actions) .lib-name .muted { display: none; }
+.dx .sh-heart { width: 30px; height: 30px; border-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .dx .sh-heart:not([aria-pressed="true"]) { opacity: 0; transition: opacity .15s; }
+  .dx .sh-host:hover .sh-heart, .dx .sh-heart:focus-visible { opacity: 1; }
+}
+
+/* ---------- Folder pages: the folders say it once ---------- */
+.lib-tools:has(+ .result-count + div .lib-folders):not(:has(+ .result-count + div .lib-crumbs)) .chips { display: none; }
+.cl-also { margin: 0; color: var(--muted); }
+.cross-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.page > .wrap > .dx-drive { order: 0; border: 0; padding: 0; }
+
+/* ---------- Oral exam lessons: text first, covers beside it, one under the other on phones ---------- */
+@media (max-width: 800px) { .dx .oral-guides { grid-template-columns: minmax(0, 1fr); padding: 1rem; } }
+
+/* ---------- Support button: a round button in the margin, so it never sits on a file or a unit ---------- */
+@media (max-width: 1500px) { .dx .vy-donate-btn { padding: .7rem; } .dx .vy-donate-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1240px) { .cl.cl-down .vy-donate:not(.open) { opacity: 0; transform: translateY(12px); pointer-events: none; } }
+
+/* ---------- Help and comments at the end of a page ---------- */
+.dx #realmTextbook > .cl-help { order: 8; }
+.cl-help { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2.4rem; margin-top: 1rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
+.cl-help h2 { grid-column: 1 / -1; margin: 0; font: 700 1.2rem var(--font-display); }
+.cl-help > * { min-width: 0; }
+.cl-help .vy-office, .cl-help .pic-note, .cl-help .dx-drive { grid-column: auto; display: block; margin: 0; padding: 0; border: 0; background: none; font-size: .92rem; }
+.cl-help .vy-office p, .cl-help .pic-note p { margin: .25rem 0 0; font-size: .92rem; color: var(--muted); }
+.cl-help .dx-drive > span { display: block; font-weight: 700; font-size: 1rem; color: var(--ink); }
+.cl-help .vy-office b, .cl-help .pic-note > b { font-size: 1rem; }
+.cl-help .vy-office-row, .cl-help .dx-drive .cta-row { margin-top: .6rem; }
+.cl-comments { margin-top: 1.6rem; border-top: 1px solid var(--line); }
+.cl-comments > summary { padding: .9rem 0; cursor: pointer; font: 700 1.05rem var(--font-display); color: var(--ink); }
+.dx .cl-comments .comments-block { margin: 0; padding: 0 0 1rem; border: 0; border-image: none; background: none; box-shadow: none; }
+.cl-comments .comments-block > h2 { display: none; }
+.cl-soon { margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid var(--star); border-radius: 6px; background: color-mix(in srgb, var(--saffron-soft) 60%, var(--surface)); }
+.cl-soon a { color: var(--teal); font-weight: 700; }
+@media (max-width: 800px) { .cl-help { grid-template-columns: 1fr; } }
+
+@media (max-width: 640px) {
+  .dx .page-head { padding-block: 1.3rem; }
+  .dx .cl-switches .realm, .stage-switch button { padding: .65rem .85rem; }
+  .dx .cl-switches .realm { flex-direction: row; }
+  .dx .cl-switches .realm b { font-size: .9rem; }
+  .dx #bookPanel .versions { grid-template-columns: 1fr 1fr; }
+}
+:root[data-theme="dark"].dx .dx-last button { color: #2B1A14; }

@@ -255,7 +255,7 @@
     /* one gentle hint, once, for someone working late in day mode */
     var h = new Date().getHours();
     if ((h >= 21 || h < 5) && !get(KEY) && !get("tc-late") && document.querySelector("[data-tc-compass]")) {
-      setTimeout(function () { if (!isDark()) { toast("Working late? Tap the compass for night mode."); set("tc-late", "1"); } }, 4000);
+      setTimeout(function () { if (!isDark() && /^(#home)?$/.test(location.hash)) { toast("Working late? Tap the compass for night mode."); set("tc-late", "1"); } }, 4000);
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

@@ -64,18 +64,6 @@
   }
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-planning-list]")) { e.preventDefault(); openList(); } });
 
-  /* ---------- home: one row that opens the plannings ---------- */
-  function home() {
-    var rec = $("#homeRecent"); if (!rec || !books.length) return;
-    var sec = rec.closest(".section"), all = sec && $(".dx-all", sec);
-    if (sec) sec.classList.add("pl-one");
-    if (all) all.remove();
-    var b0 = books[0].name;
-    rec.classList.add("pl-home");
-    rec.innerHTML = '<button type="button" class="pl-band" data-planning-list="1"><span class="pl-fan"><img src="' + pic(b0, 5) + '" alt=""><img src="' + pic(b0, 6) + '" alt=""><img src="' + pic(b0, 1) + '" alt=""></span>' +
-      '<span class="pl-band-t"><b>Annual plannings 2026–27</b><i>' + books.length + ' textbooks, eight designs each. PDF to print, PowerPoint to edit.</i></span><em>Choose your textbook</em></button>';
-  }
-
   /* ---------- book panel: the planning tile opens the picker ---------- */
   function tile() {
     var panel = $("#bookPanel"); if (!panel) return;
@@ -91,7 +79,7 @@
     fix(); new MutationObserver(fix).observe(panel, { childList: true, subtree: true });
   }
 
-  function start() { home(); tile(); }
+  function start() { tile(); }   /* the home page opens the list with [data-planning-list] */
   if (document.readyState === "complete") setTimeout(start, 0); else window.addEventListener("load", function () { setTimeout(start, 0); });
   window.TC_openPlanning = open;
 })();
