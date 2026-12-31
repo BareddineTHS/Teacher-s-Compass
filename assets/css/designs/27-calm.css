@@ -1,7 +1,7 @@
 /* ==========================================================================
    Teacher's Compass, "Calm" round (31 Dec 2026): fewer things at once.
-   One rule for frames: the braided gold frame marks the ONE main thing on the
-   site, the textbook card on the home page. Everything else is a plain line.
+   Gold frames stay on the lessons: the textbook card on the home page, the book
+   and its units (his wish, 31 Dec). Notes, help and comments have a plain line.
    One colour for each menu group. Loaded last; names live in index.html.
    ========================================================================== */
 
@@ -44,12 +44,22 @@
 .hm-pics img:nth-child(2) { position: relative; z-index: 1; transform: translateY(-6px); }
 .hm-wide img { width: 142px; height: 100px; margin-bottom: 0; }
 .hm-wide img + img { margin-left: -44px; }
-.hm-tile:hover b, .hm-cols a:hover b { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.hm-tile:hover b, .hm-card:hover b { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
 .hm-tile:hover .hm-pics img:nth-child(2) { transform: translateY(-10px); }
-.hm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 3rem; }
-.hm-cols h2 { margin: 0 0 .3rem; font: 700 1.2rem var(--font-display); }
-.hm-cols a { display: grid; gap: .1rem; padding: .8rem 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-.hm-cols a span { color: var(--muted); font-size: .95rem; }
+/* the two groups that are not lessons: a drawn scene each, in the colour of the pages behind them */
+.hm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+.hm-cols > section { display: grid; grid-template-rows: auto 1fr; }
+.hm-cols h2 { display: flex; align-items: center; gap: .7rem; margin: 0 0 .8rem; font: 700 1.35rem var(--font-display); }
+.hm-cols h2::after { content: ""; flex: 1; height: 1px; background: var(--star); opacity: .7; }
+.hm-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.hm-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-top: 3px solid var(--star); border-radius: 6px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: 0 3px 10px rgba(43,26,20,.08); transition: transform .2s, box-shadow .2s; }
+.hm-card:hover { transform: translateY(-3px); box-shadow: 0 9px 20px rgba(43,26,20,.18); }
+.hm-card img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.hm-txt { display: grid; align-content: start; gap: .2rem; padding: .8rem .95rem 1rem; }
+.hm-txt b { font: 700 1.08rem/1.3 var(--font-display); }
+.hm-txt span { color: var(--muted); font-size: .92rem; line-height: 1.45; }
+@media (max-width: 1000px) { .hm-cols { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .hm-card { transition: none; } .hm-card:hover { transform: none; } }
 @media (max-width: 700px) {
   .hm { gap: 1.6rem; padding-top: 1.2rem; }
   .hm-tiles { grid-template-columns: 1fr; gap: 0; }
@@ -58,7 +68,10 @@
   .hm-pics img { width: 46px; height: 64px; } .hm-pics img:nth-child(3) { display: none; }
   .hm-wide img { width: 64px; height: 46px; } .hm-wide img + img { margin-left: -36px; }
   .hm-tile b { align-self: end; font-size: 1.08rem; } .hm-tile > span:last-child { font-size: .9rem; line-height: 1.4; }
-  .hm-cols { grid-template-columns: 1fr; }
+  .hm-pair { grid-template-columns: 1fr; gap: .7rem; }
+  .hm-card { flex-direction: row; border-top-width: 1px; border-left: 3px solid var(--star); }
+  .hm-card img { flex: none; width: 116px; height: auto; min-height: 104px; aspect-ratio: auto; }
+  .hm-txt { align-content: center; padding: .7rem .85rem; }
 }
 
 /* ---------- Page heads: name, one sentence; one colour for each menu group ---------- */
@@ -76,15 +89,13 @@
 .dx .cl-switches .realm[aria-selected="true"] b { color: #2B1A14; }
 .dx .cl-switches .realm em { display: none; }
 
-/* ---------- Titles: the star only where a page has parts; the step numbers stay in the rail ---------- */
-.dx #realmTextbook .section-title::before, .dx #realmTextbook .section-title .step-no { display: none; }
+/* ---------- Lessons page ---------- */
 .dx [data-page="teachers"] > .wrap.section { padding-top: .6rem; }
 .dx .shelf-row { margin-top: .6rem; }
 
-/* ---------- Frames: plain lines everywhere but the textbook card ---------- */
-.dx .oral-guides, .dx .guide, .dx #bookPanel:not([hidden]), .dx .dx-browse, .dx .rf-lesson { border: 1px solid var(--line); border-image: none; border-radius: 6px; box-shadow: none; }
-.dx #bookUnits:not([hidden]) { padding: .4rem 0 0; border: 0; background: none; box-shadow: none; }
-.dx #bookPanel:not([hidden]), .dx .dx-browse { border-width: 1px 0 0; border-radius: 0; background: none; padding-inline: 0; }
+/* ---------- Frames: gold on the lessons, plain lines on notes and help ---------- */
+.dx .oral-guides, .dx .guide, .dx .dx-browse { border: 1px solid var(--line); border-image: none; border-radius: 6px; box-shadow: none; }
+.dx .dx-browse { border-width: 1px 0 0; border-radius: 0; background: none; padding-inline: 0; }
 .dx .dx-browse > summary, .dx .dx-browse > div { padding-inline: 0; }
 .dx .guide { border-width: 1px 0 0; border-radius: 0; background: none; padding-inline: 0; }
 .dx .howto-layout .howto-grid { column-gap: 2.4rem; }
@@ -92,15 +103,6 @@
 
 /* a book's own files: all six in sight, no sideways scrolling */
 .dx #bookPanel .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: visible; padding: 0; }
-
-/* ---------- Lesson cards: the buttons already say PDF, Word or Download ---------- */
-.unit-line { border: 1px solid var(--line); background: none; }
-.unit-line .fcard:has(.file-actions a:nth-child(3)) .pic .ext { display: none; }
-.unit-line .fcard:has(.file-actions) .lib-name .muted { display: none; }
-/* the save heart is always there, small and grey, and a little wider to touch than it looks */
-.dx .sh-heart { width: 30px; height: 30px; border-color: transparent; }
-.dx .sh-heart:not([aria-pressed="true"]):not(:hover):not(:focus-visible) { color: var(--muted); }
-.dx .sh-heart::after { content: ""; position: absolute; inset: -6px; }
 
 /* ---------- Folder pages: the folders say it once ---------- */
 .lib-tools:has(+ .result-count + div .lib-folders):not(:has(+ .result-count + div .lib-crumbs)) .chips { display: none; }
