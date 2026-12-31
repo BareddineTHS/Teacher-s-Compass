@@ -323,7 +323,7 @@
   /* which picture does this frame show? */
   function shown(pg, b) {
     var own = pg.im[b.id] || {};
-    var view = { x: own.x == null ? 50 : own.x, y: own.y == null ? (b.kind === 'me' ? 30 : 50) : own.y, z: own.z || 1, fit: own.fit };
+    var view = { x: own.x == null ? 50 : own.x, y: own.y == null ? (b.kind === 'doc' || b.kind === 'logo' ? 50 : 0) : own.y, z: own.z || 1, fit: own.fit };
     if (b.kind === 'me') {
       if (!state.me) return null;
       view.k = state.me.k; view.w = state.me.w; view.h = state.me.h; view.src = urls[state.me.k];
@@ -594,7 +594,7 @@
       if (!f) return;
       storeImage(f, b ? b.kind : 'me').then(function (meta) {
         if (!b || b.kind === 'me') { state.me = meta; drawMe(); render(true); }
-        else { pg.im[b.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: 50, z: 1, fit: b.kind === 'doc' ? 1 : 0 }; rerenderPage(pg); }
+        else { pg.im[b.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: b.kind === 'doc' ? 50 : 0, z: 1, fit: b.kind === 'doc' ? 1 : 0 }   /* a new photo starts from its top: no head cut off */; rerenderPage(pg); }
         save();
         if (cb) cb();
       }).catch(function () { say('This file is not a picture', 'Choose a photo or a picture file (JPG or PNG). For a document in Word or PDF, take a screenshot of the page first, or take a photo of the printed page.'); });
@@ -888,7 +888,7 @@
       var spg = sel.pg, sb = sel.b;
       if (c2 === 'done') setSel(null);
       else if (c2 === 'change') pick(spg, sb, function () { reselect(spg, sb); });
-      else if (c2 === 'fit') { var v = view(spg, sb); v.fit = v.fit ? 0 : 1; v.x = 50; v.y = 50; redrawSel(); ctx(); save(); }
+      else if (c2 === 'fit') { var v = view(spg, sb); v.fit = v.fit ? 0 : 1; v.x = 50; v.y = v.fit || sb.kind === 'doc' ? 50 : 0; redrawSel(); ctx(); save(); }
       else if (c2 === 'remove') {
         if (sb.kind === 'me') { state.me = null; drawMe(); render(true); }
         else { spg.im[sb.id] = { off: 1 }; rerenderPage(spg); reselect(spg, sb); }
