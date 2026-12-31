@@ -99,11 +99,12 @@
     }
     function draw() {
       var fw = set.frameworks.filter(function (x) { return x.key === pick.fw; })[0], lv = set.levels.filter(function (x) { return x.key === pick.lv; })[0], st = set.styles.filter(function (x) { return x.key === pick.st; })[0];
+      var oneLevel = pick.st !== set.styles[0].key;
       box.innerHTML = '<div class="rf-pick">' +
         '<fieldset><legend><i>1</i>Teaching framework</legend>' + seg("fw", set.frameworks, pick.fw) + "</fieldset>" +
-        '<fieldset><legend><i>2</i>Worksheet level</legend>' + seg("lv", set.levels, pick.lv, true) + "</fieldset>" +
+        '<fieldset' + (oneLevel ? ' class="rf-off"' : "") + '><legend><i>2</i>Worksheet level</legend>' + seg("lv", set.levels, pick.lv, true) + "</fieldset>" +
         '<fieldset><legend><i>3</i>Style</legend>' + seg("st", set.styles, pick.st) + (set.styles.length === 1 ? '<span class="rf-soon">more styles soon</span>' : "") + "</fieldset>" +
-        '<p class="rf-hint"><b>' + esc(fw.label) + ":</b> " + esc(fw.hint) + " <b>Level " + esc(lv.key) + ":</b> " + esc(lv.hint) + ".</p></div>" +
+        '<p class="rf-hint"><b>' + esc(fw.label) + ":</b> " + esc(fw.hint) + (oneLevel ? " <b>" + esc(st.label) + ":</b> this style comes in one level, so the level choice applies to Classic only." : " <b>Level " + esc(lv.key) + ":</b> " + esc(lv.hint) + ".") + "</p></div>" +
         '<div class="rf-all"><b>The whole unit in ' + esc(fw.label) + ':</b><a role="button" tabindex="0" data-soon>All ' + set.lessons.length + ' lesson plans</a><a role="button" tabindex="0" data-soon>All worksheets with answer keys</a></div>' +
         '<div class="rf-lessons">' + set.lessons.map(function (L) {
           var s = L.sets[pick.fw]; if (!s) return "";

@@ -123,3 +123,4 @@ body:has(.player-bar:not([hidden])) .rf-top { bottom: 86px; }
 :root[data-theme="dark"] .rf-steps button.now i { background: #2B1A14; border-color: #2B1A14; color: var(--star); }
 .rf-steps { background: var(--surface); }
 @media (max-width: 640px) { .rf-btns a:not(:first-child) { flex: 1 1 30%; padding-inline: .15rem; font-size: .72rem; } }
+.rf-pick fieldset.rf-off .rf-seg { opacity: .4; }
