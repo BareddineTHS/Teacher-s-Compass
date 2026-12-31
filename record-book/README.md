@@ -1,0 +1,20 @@
+# Record book maker
+
+A page of Teacher's Compass where a teacher picks a design, types their name, school, classes and
+student lists, and downloads a complete record book for the year as a PDF (A4 or A3).
+Everything stays in the visitor's browser (IndexedDB, database `tc-recordbook`); nothing is uploaded.
+
+- `index.html`, `app.css`, `app.js`: the tool (form, preview, saving, download). Same look and wording as `portfolio/`.
+- `engine.js`: drawing engine. A page is a list of shapes, words and pictures in millimetres. The same list is
+  shown on screen as SVG and written into the PDF as real lines and text with the fonts embedded, so a
+  120-page book is under 1 MB and sharp at any size. Pages that repeat are stored once. Words the fonts
+  cannot write (Arabic names) are drawn by the browser and stored as small pictures.
+- `themes.js`: the designs (Atlas, Zellige, Cahier, Studio, Garden, Ledger). To add one, push one more object to `RB.themes`:
+  colours, fonts, table and label style, and its own `cover`, `divider`, `header`, `back`.
+- `book.js`: the pages (information card, calendar, holidays, timetable, yearly plan, rules, meetings, visits,
+  class lists, attendance, marks, tests, daily lesson record, goals, reviews, notes). `RB.HOLIDAYS` holds the
+  ministry's school holidays per school year: add a year there when its calendar is published.
+- `fonts/`: open fonts (latin subsets as TTF, from Google Fonts through Fontsource) and Noto Naskh Arabic.
+- `img/`: the ministry logo, Arabic + French and Arabic + Amazigh.
+
+No build step. Open `index.html` from a web server (fonts are fetched).
