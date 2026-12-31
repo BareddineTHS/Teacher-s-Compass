@@ -53,7 +53,7 @@
   /* only the small line above the title makes room; the title keeps the full width under the compass */
   .banner-inner:has(.tc-ready) .eyebrow { padding-right: 96px; }
   .tc-mode { width: 28px; min-width: 0; right: -4%; bottom: -4%; }
-  .tc-polaris { left: 44%; top: -26%; }
+  .tc-polaris { width: 36px; height: 36px; left: -30%; top: 80%; }
 }
 @media (max-width: 350px) {
   .vy-dial.tc-ready { width: 62px; right: 8px; top: 8px; }
