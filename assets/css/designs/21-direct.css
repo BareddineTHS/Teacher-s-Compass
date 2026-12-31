@@ -158,3 +158,10 @@
   .dx [data-page="home"] .section-head .link-arrow { display: inline-flex; order: 5; margin: 0; }
 }
 .vy-office { border-left-width: 3px; padding: .6rem .9rem; }
+.dx #homeRecent .pic .ext { display: none; }
+.dx .vy-donate-card { width: min(350px, calc(100vw - 24px)); padding: 1rem .9rem .8rem; }
+.dx .vy-rib { padding: .7rem .6rem; }
+.dx .vy-rib-no { font-size: .92rem; white-space: nowrap; letter-spacing: -.01em; }
+.dx .dx-all { display: none; }
+@media (max-width: 640px) { .dx .dx-all { display: inline-flex; justify-self: start; margin-top: -.4rem; } }
+@media (max-width: 380px) { .dx .vy-rib-no { font-size: .84rem; } }

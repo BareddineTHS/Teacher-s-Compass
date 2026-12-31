@@ -58,6 +58,17 @@
     var rec = $("#homeRecent");
     if (rec) {
       var sec = rec.closest(".section"), hd = $(".section-head", sec); sec.classList.add("dx-keep");
+      /* short names in the rows: the heading already says "Annual plannings" */
+      var tidy = function () {
+        $$(".fcard", rec).forEach(function (c) {
+          var b = $(".lib-name b", c), m = $(".lib-name .muted", c); if (!b || c.getAttribute("data-dx")) return; c.setAttribute("data-dx", "1");
+          b.textContent = b.textContent.replace(/^Annual Planning\s*-\s*/i, "").replace(/\s*-\s*\d{4}\s*-\s*\d{4}\s*$/, "");
+          if (m) m.textContent = m.textContent.split("/")[0].trim();
+        });
+      };
+      tidy(); new MutationObserver(tidy).observe(rec, { childList: true, subtree: true });
+      var all = hd && $(".link-arrow", hd);
+      if (all) { all.textContent = "All annual plannings"; all.classList.add("dx-all"); rec.after(all); }
       if (hd && !$(".dx-head-note", hd)) { var nt = document.createElement("p"); nt.className = "dx-head-note"; nt.textContent = "One planning for each textbook, ready to print. Look at it here or download it."; hd.appendChild(nt); }
     }
     draw();
