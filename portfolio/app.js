@@ -285,17 +285,31 @@
     });
     return n.innerHTML;
   }
+  function typeKey(d, i) {
+    var pp = d.pages[i]; if (!pp) return null;
+    var ln = d.layouts[pp.l].name;
+    if (/^(Cover|Contents|Section opener \d+)$/.test(ln)) return ln;
+    return plain(pp.t.title).split('\u00b7')[0].replace(/\bsample\b/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function targetPage(od, nd, pg) {
+    var want = typeKey(od, pg.sp), i;
+    if (want != null) {
+      if (typeKey(nd, pg.sp) === want) return pg.sp;
+      for (i = 0; i < nd.pages.length; i++) if (typeKey(nd, i) === want) return i;
+    }
+    if (nd.pages[pg.sp]) return pg.sp;                       // no such page in the new design: the page at the same place
+    for (i = 0; i < nd.pages.length; i++) if (nd.layouts[nd.pages[i].l].name === pg.ln) return i;
+    return nd.pages.length - 1;
+  }
   function switchDesign(nd) {
     var od = D();
     state.pages.forEach(function (pg) {
-      var os = od.pages[pg.sp], ns = nd.pages[pg.sp];
-      if (!ns || nd.layouts[ns.l].name !== pg.ln) {
-        ns = nd.pages.filter(function (p) { return nd.layouts[p.l].name === pg.ln; })[0] || nd.pages[nd.pages.length - 1];
-      }
+      var os = od.pages[pg.sp], ni = targetPage(od, nd, pg), ns = nd.pages[ni];
       var lay = nd.layouts[ns.l];
+      pg.sp = ni;
       pg.ln = lay.name;
       var has = {}; lay.text.forEach(function (b) { has[b.id] = 1; });
-      var t = {};
+      var t = {}, keep = pg.x || {};
       // two-column designs keep their text in boxes 12 and 22, one-column designs in 12 only
       if (pg.t['22'] != null && !has['22']) { pg.t['12'] = (pg.t['12'] || '') + pg.t['22']; delete pg.t['22']; if (os) os = { t: Object.assign({}, os.t, { '12': (os.t['12'] || '') + (os.t['22'] || '') }), tb: os.tb }; }
       if (has['22'] && pg.t['22'] == null && pg.t['12'] != null) {
@@ -303,15 +317,30 @@
         if (ps.length > 1) { pg.t['12'] = ps.slice(0, half).join(''); pg.t['22'] = ps.slice(half).join(''); }
         if (os && os.t['12'] != null) { var q = splitParas(os.t['12']), hq = Math.ceil(q.length / 2); os = { t: Object.assign({}, os.t, { '12': q.slice(0, hq).join(''), '22': q.slice(hq).join('') }), tb: os.tb }; }
       }
+      // what the teacher wrote in a box this design does not have is put aside, and comes back with a design that has it
+      for (var id in pg.t) {
+        if (has[id] || pg.t[id] == null || (os && os.t[id] === pg.t[id])) continue;
+        var lines = splitParas(pg.t[id]).map(plain).filter(Boolean);
+        if (lines.length) keep[id] = lines;
+      }
       lay.text.forEach(function (b) {
         var mine = pg.t[b.id], was = os ? os.t[b.id] : null, now = ns.t[b.id];
-        if (mine == null || mine === was) t[b.id] = now != null ? now : (mine || '');
+        if (mine == null && keep[b.id]) {
+          var sh = shell(paras(now || '')[0]);
+          t[b.id] = keep[b.id].map(function (l) { return sh[0] + esc(l) + sh[1]; }).join('');
+          delete keep[b.id];
+        }
+        else if (mine == null || mine === was) t[b.id] = now != null ? now : (mine || '');
         else t[b.id] = restyle(mine, was, now);
       });
       pg.t = t;
-      pg.tb = ns.tb.map(function (tb, i) { return pg.tb[i] ? moveTable(pg.tb[i], os && os.tb[i], tb) : tb; });
+      if (Object.keys(keep).length) pg.x = keep; else delete pg.x;
+      var olds = pg.tb.concat(pg.xb || []);
+      pg.tb = ns.tb.map(function (tb, i) { return olds[i] ? moveTable(olds[i], os && os.tb[i], tb) : tb; });
+      if (olds.length > ns.tb.length) pg.xb = olds.slice(ns.tb.length); else delete pg.xb;
     });
     state.design = nd.key;
+    delete state.toc;
   }
 
   /* ------------------------------------------------------------------ photos */
@@ -446,8 +475,11 @@
     var b = el._b, inn = el.firstChild, k = 1;
     el.style.setProperty('--k', 1);
     if (!b) return true;
-    var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : inn.offsetHeight > el.clientHeight + 1; };
+    var big = !b.cols && parseFloat(getComputedStyle(el).fontSize) >= 22;
+    inn.style.overflowWrap = big ? 'normal' : '';
+    var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : (inn.offsetHeight > el.clientHeight + 1 || (big && inn.scrollWidth > el.clientWidth + 1)); };
     while (over() && k > 0.5) { k -= 0.03; el.style.setProperty('--k', k.toFixed(2)); }
+    if (big && over()) { inn.style.overflowWrap = ''; big = false; }
     return !over();
   }
   function fitSheet(sheet) {
@@ -515,7 +547,7 @@
   }
   function sectionLists() {
     var d = D(), kinds = docKinds(), secs = [], cur = null;
-    state.pages.forEach(function (pg) {
+    state.pages.forEach(function (pg, at) {
       if (/^Section opener/.test(pg.ln)) { cur = { pg: pg, items: [] }; secs.push(cur); return; }
       if (!cur || pg.ln === 'Contents' || pg.ln === 'Cover') return;
       var name = entryName(pageTitle(pg)), k = kindOfPage(pg, kinds), unit = null;
@@ -525,13 +557,14 @@
       }
       var key = unit ? name + '|' + unit : name, last = cur.items[cur.items.length - 1];
       if (last && last.key === key) last.n++;
-      else cur.items.push({ key: key, name: name, unit: unit, n: 1 });
+      else cur.items.push({ key: key, name: name, unit: unit, n: 1, at: at + 1, doc: !!k });
     });
     return secs.map(function (s) {
       // "Lesson plan" x 12 of Unit 4 -> "Lesson plans, Unit 4 (12)"
       var labels = s.items.map(function (it) {
-        if (it.unit) return it.name + 's, Unit ' + it.unit + ' (' + it.n + ')';
-        return it.n > 1 ? it.name + ' (' + it.n + ' pages)' : it.name;
+        var pp = ', p. ' + it.at + (it.n > 1 ? '\u2013' + (it.at + it.n - 1) : '');
+        if (it.unit) return it.name + 's, Unit ' + it.unit + pp;
+        return it.name + (it.doc && it.n > 1 && !/s$/.test(it.name) ? 's' : '') + pp;
       });
       return { pg: s.pg, labels: labels };
     });
@@ -722,11 +755,12 @@
         if (kd) { addDocs(kd, [{ file: f, label: labelOf(f.name) }], { first: pg }).then(function () { if (cb) cb(); }); return; }
       }
       storeImage(f, b ? b.kind : 'me').then(function (meta) {
+        if (b && b.kind === 'doc') unsample(pg);
         if (!b || b.kind === 'me') { state.me = meta; drawMe(); render(true); }
         else { pg.im[b.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: b.kind === 'doc' ? 50 : 0, z: 1, fit: b.kind === 'doc' ? 1 : 0 }   /* a new photo starts from its top: no head cut off */; rerenderPage(pg); }
         save();
         if (cb) cb();
-      }).catch(function () { say('This file is not a picture', b && b.kind === 'doc' ? 'Choose a PDF or a picture file (JPG or PNG). A Word or PowerPoint file: save it as PDF first.' : 'Choose a photo or a picture file (JPG or PNG).'); });
+      }).catch(function () { say('This file could not be opened', '"' + f.name + '": ' + (/\.(heic|heif)$/i.test(f.name) ? 'this browser cannot open HEIC photos from an iPhone. Send or save the photo as JPG first.' : b && b.kind === 'doc' ? 'choose a PDF or a picture file (JPG or PNG). Save Word and PowerPoint files as PDF first.' : 'choose a photo or a picture file (JPG or PNG).')); });
     };
     inp.click();
   }
@@ -736,11 +770,22 @@
   }
 
   /* ------------------------------------------------------------------ dialogs */
-  function modal(build) {
+  function modal(build, stay) {
     var m = $('#modal'), box = $('#modalBox');
+    m._stay = !!stay;
     box.textContent = '';
     build(box, function () { m.hidden = true; });
     m.hidden = false;
+  }
+  var toastT = 0;
+  function toast(text, label, fn) {
+    var t = $('#toast');
+    if (!t) { t = h('div', { id: 'toast', 'class': 'toast', role: 'status' }); document.body.appendChild(t); }
+    t.textContent = '';
+    t.appendChild(h('span', {}, [text]));
+    if (label) { var b = h('button', { type: 'button' }, [label]); b.onclick = function () { t.hidden = true; fn(); }; t.appendChild(b); }
+    t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 12000);
   }
   function say(title, text) {
     modal(function (box, close) {
@@ -797,6 +842,19 @@
 
   /* short list of what is still example text, shown beside the download buttons */
   var FIELD = { name: 'your name', school: 'your school', directorate: 'your directorate', academy: 'your academy', email: 'your email', phone: 'your phone number', city: 'your city' };
+  function bare(html) {
+    var t = document.createElement('div'); t.innerHTML = clean(html || '');
+    $$('[data-f]', t).forEach(function (x) { x.parentNode.removeChild(x); });
+    return t.textContent.replace(/\s+/g, '').toLowerCase();
+  }
+  function untouched(pg) {            // a page whose tables, or whose whole text, are still the design's example
+    var sp = pg && D().pages[pg.sp];
+    if (!sp || typeKey(D(), pg.sp) == null || /^(Cover|Contents|Section opener)/.test(pg.ln)) return false;
+    if (D().layouts[sp.l].pics.some(function (b) { return b.kind === 'doc'; })) return false;
+    if (pg.tb.length) return pg.tb.every(function (tb, i) { return sp.tb[i] != null && bare(tb) === bare(sp.tb[i]); });
+    var ids = Object.keys(sp.t).filter(function (id) { return id !== 'title' && bare(sp.t[id]).length > 12; });
+    return ids.length > 0 && ids.every(function (id) { return bare(pg.t[id]) === bare(sp.t[id]); });
+  }
   function unfilled() {
     var out = [], miss = {}, order = ['name', 'school', 'directorate', 'academy', 'email', 'phone', 'city'];
     $$('#pages [data-f]').forEach(function (sp) { var f = sp.getAttribute('data-f'); if (sp.getAttribute('data-d') === sp.textContent) miss[f] = 1; });
@@ -806,9 +864,9 @@
     $$('#pages .pg').forEach(function (pg, i) {
       var t = '';
       $$('.tx .in, .tbw td', pg).forEach(function (e) { t += ' ' + e.textContent; });
-      if (/20XX|name@email\.com|Replace this text|Write here|Title of the|Name of the platform/.test(t)) ex.push(i + 1);
+      if (/20XX|name@email\.com|Replace this text|Write here|Title of the|Name of the platform|Change the units to match/.test(t) || untouched(state.pages[i])) ex.push(i + 1);
     });
-    if (ex.length) out.push('Example text is still on page' + (ex.length > 1 ? 's ' : ' ') + ex.join(', ') + '.');
+    if (ex.length) out.push('The example content is still on page' + (ex.length > 1 ? 's ' : ' ') + ex.join(', ') + '. Change it to yours or delete the page.');
     var docs = $$('#pages .ph.none').filter(function (p) { return /document/.test(p.textContent); }).length;
     if (docs) out.push(docs + (docs === 1 ? ' document page is' : ' document pages are') + ' empty. Add the document or delete the page.');
     return out;
@@ -880,6 +938,7 @@
     return pdfLib;
   }
   /* the kinds of document page this design has: [{ i: sample page, name: 'Lesson plans', one: 'Lesson plan' }] */
+  function unsample(pg) { if (pg.t.title) pg.t.title = pg.t.title.replace(/(>|^)\s*Sample\s+(?=\S)/, '$1'); }
   function docKinds() {
     var d = D(), out = [];
     d.pages.forEach(function (p, i) {
@@ -957,7 +1016,7 @@
     var kinds = docKinds();
     kind = kinds.filter(function (k) { return k.i === kind.i; })[0] || kind;
     var d = D(), frame = docFrame(kind.l), cap = captionBox(kind.l);
-    var made = 0, failed = [], cancelled = false;
+    var made = 0, failed = [], locked = [], cancelled = false;
     // empty pages of this kind are filled first; new pages go after the last page of this kind
     var empties = state.pages.filter(function (pg) { return kindOfPage(pg, kinds) === kind && !(pg.im[frame.id] && pg.im[frame.id].k); });
     if (opt.first) { empties = empties.filter(function (p) { return p !== opt.first; }); empties.unshift(opt.first); }
@@ -982,28 +1041,34 @@
               var pg = empties.shift();
               if (!pg) {
                 pg = pageFromSample(d, kind.i);
-                pg.t.title = '<p>' + esc(kind.one) + '</p>';
                 state.pages.splice((last ? state.pages.indexOf(last) : state.pages.length - 1) + 1, 0, pg);
               }
-              last = pg;
+              last = pg; unsample(pg);
               pg.im[frame.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: 50, z: 1, fit: 1 };
               if (cap) pg.t[cap.id] = '<p>' + esc(src.label + (n > 1 ? ' · page ' + i + ' of ' + n : '')) + '</p>';
               made++;
               if (n > 1) line.textContent = 'File ' + (si + 1) + ' of ' + sources.length + ': ' + src.label + ' (page ' + i + ' of ' + n + ')';
-            }).catch(function () { failed.push(src.label); });
+            }).catch(function (e) { (e && e.name === 'PasswordException' ? locked : failed).push(src.file ? src.file.name : src.label); });
           });
         });
         chain.then(function () {
           render(true); saveNow();
           row.textContent = '';
           line.textContent = made + (made === 1 ? ' page was added' : ' pages were added') + (cancelled ? ' before you stopped.' : '.') +
-            (failed.length ? ' Could not be read: ' + failed.join(', ') + '.' : '');
+            (locked.length ? ' Locked with a password, so it could not be opened: ' + locked.join(', ') + '. Save a copy without the password first.' : '') +
+            (failed.length ? ' Could not be read: ' + failed.join(', ') + '. ' + why(failed) : '');
           var ok = h('button', { type: 'button', 'class': 'btn gold' }, ['OK']);
           ok.onclick = function () { close(); if (last) { var el = $('.pg[data-id="' + last.id + '"]'); if (el) el.scrollIntoView({ block: 'start' }); } done(made); };
           row.appendChild(ok);
         });
-      });
+      }, true);
     });
+  }
+  function why(names) {
+    var t = names.join(' ');
+    if (/\.(docx?|pptx?|odt|odp|rtf)\b/i.test(t)) return 'Save Word and PowerPoint files as PDF first, then add the PDF.';
+    if (/\.(heic|heif)\b/i.test(t)) return 'This browser cannot open HEIC photos from an iPhone. Send or save the photo as JPG first.';
+    return 'Use PDF files or pictures (JPG or PNG).';
   }
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function labelOf(name) { return name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim(); }
@@ -1018,7 +1083,7 @@
       function draw() {
         box.textContent = '';
         box.appendChild(h('h2', {}, ['Add documents']));
-        box.appendChild(h('p', { 'class': 'muted' }, ['Each sheet becomes one page of your portfolio, in your design. The page numbers follow by themselves.']));
+        box.appendChild(h('p', { 'class': 'muted' }, ['Each sheet becomes one page of your portfolio, in your design. The page numbers and the contents page follow by themselves.']));
         var ks = h('div', { 'class': 'chips sm' });
         kinds.forEach(function (k) {
           var b = h('button', { type: 'button', 'class': 'chip' + (k === kind ? ' on' : '') }, [k.name]);
@@ -1079,11 +1144,11 @@
             addDocs(kind, srcs, { turn: turn.checked });
           };
         }
-        box.appendChild(h('label', { 'class': 'check', 'for': 'docTurn' }, [turn, ' Turn wide sheets sideways so they fill the page']));
+        box.appendChild(h('label', { 'class': 'check', 'for': 'docTurn' }, [turn, ' Turn wide pages so they fill the page']));
         box.appendChild(h('div', { 'class': 'row' }, [no, go]));
       }
       draw();
-    });
+    }, true);
   }
   /* library: book, framework, then units to tick */
   function libraryPicker(box, LIB, pickSet, onCount) {
@@ -1152,11 +1217,13 @@
     FIELDS.forEach(function (f) { if (s.info && typeof s.info[f[0]] === 'string') out.info[f[0]] = s.info[f[0]].slice(0, 300); });
     var img = function (m) { return m && typeof m.k === 'string' && /^\w+$/.test(m.k) ? { k: m.k, w: +m.w || 1, h: +m.h || 1 } : null; };
     out.me = img(s.me);
-    s.pages.slice(0, 400).forEach(function (p) {
+    s.pages.forEach(function (p) {
       if (!p || typeof p !== 'object') return;
       var np = { id: uid(), sp: +p.sp || 0, ln: String(p.ln || ''), t: {}, tb: [], im: {} };
       for (var k in p.t || {}) if (/^\w+$/.test(k)) np.t[k] = clean(p.t[k]);
       (p.tb || []).forEach(function (t) { np.tb.push(clean(t)); });
+      if (p.x && typeof p.x === 'object') { for (var xk in p.x) if (/^\w+$/.test(xk) && Array.isArray(p.x[xk])) { np.x = np.x || {}; np.x[xk] = p.x[xk].slice(0, 200).map(function (l) { return String(l).slice(0, 4000); }); } }
+      if (Array.isArray(p.xb)) np.xb = p.xb.map(function (t) { return clean(t); });
       for (var i in p.im || {}) {
         if (!/^\w+$/.test(i) || !p.im[i]) continue;
         var m = p.im[i], o = img(m) || {};
@@ -1293,7 +1360,13 @@
       if (p === 'up' && i > 0) { state.pages.splice(i, 1); state.pages.splice(i - 1, 0, pg); render(true); save(); }
       else if (p === 'down' && i < state.pages.length - 1) { state.pages.splice(i, 1); state.pages.splice(i + 1, 0, pg); render(true); save(); }
       else if (p === 'dup') { var c = JSON.parse(JSON.stringify(pg)); c.id = uid(); state.pages.splice(i + 1, 0, c); render(true); save(); }
-      else if (p === 'del') ask('Delete this page?', 'Page ' + (i + 1) + ' (' + pageTitle(pg) + ') and what you wrote on it are removed.', 'Delete the page', function () { state.pages.splice(i, 1); render(true); save(); });
+      else if (p === 'del') {
+        state.pages.splice(i, 1); render(true); save();
+        toast('Page ' + (i + 1) + ' (' + pageTitle(pg) + ') was deleted.', 'Undo', function () {
+          state.pages.splice(Math.min(i, state.pages.length), 0, pg); render(true); save();
+          var el = $('.pg[data-id="' + pg.id + '"]'); if (el) el.scrollIntoView({ block: 'center' });
+        });
+      }
       else if (p === 'add') addDialog(pg);
       else if (p === 'docs') docsDialog(kindOfPage(pg, docKinds()));
       else if (p === 'zoom') { var sec = a.closest('.pg'); zoom(sec, !sec.classList.contains('zoomed')); }
@@ -1406,9 +1479,9 @@
     if (state) ask('Replace your portfolio with the saved one?', 'The portfolio that is on this device now is replaced by the one in the file. If you want to keep it, cancel and save it to a file first.', 'Replace it', function () { restore(f); });
     else restore(f);
   });
-  $('#modal').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  $('#modal').addEventListener('click', function (e) { if (e.target === this && !this._stay) this.hidden = true; });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { $('#modal').hidden = true; drawer(false); setSel(null); }
+    if (e.key === 'Escape') { if (!$('#modal')._stay) $('#modal').hidden = true; drawer(false); setSel(null); }
   });
   window.addEventListener('resize', scale);
   window.addEventListener('beforeprint', function () { fitAll(); });

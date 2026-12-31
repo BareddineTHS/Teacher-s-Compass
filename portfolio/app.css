@@ -230,3 +230,12 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .pg.zoomed .pg-bar .zoom { display: inline-block; background: var(--wine); color: var(--cream); border-color: var(--wine); }
 @media (max-width: 700px) { .pg-bar .zoom { display: inline-block; } }
 @media print { .pg.zoomed { width: 210mm; } .pg.zoomed .sheet-wrap { width: 210mm; height: 296.8mm; overflow: hidden; } }
+
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 80; background: #2B1A14; color: #fff; border-radius: 6px; padding: 10px 12px 10px 16px; display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 24px); box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: .92rem; }
+.toast[hidden] { display: none; }
+.toast button { background: #E0A300; color: #2B1A14; border: 0; border-radius: 4px; font-weight: 700; padding: 8px 14px; flex: none; }
+.check input[type=checkbox] { width: 20px; height: 20px; flex: none; accent-color: var(--wine); }
+.flist button { min-width: 38px; min-height: 38px; font-size: 1.1rem; }
+.modal-box .row { position: sticky; bottom: -20px; background: var(--surface); padding: 10px 0 12px; margin-bottom: -12px; }
+@media print { .toast { display: none !important; } }
+.flist li span { max-width: calc(100% - 140px); }
