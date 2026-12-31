@@ -45,7 +45,7 @@ window.SITE = {
   donate: {
     rib: "127270211116848329000097",
     bank: "Banque Populaire",
-    holder: "",
+    holder: "OUSFOURI BADREDDINE",
     iban: "MA64 1272 7021 1116 8483 2900 0097",
     swift: "BCPOMAMC",
     link: "",
