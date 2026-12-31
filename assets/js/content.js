@@ -37,14 +37,22 @@ window.SITE = {
   },
 
   /* ---- Donations ----
-     link: the address of your payment page (it opens in a new tab, the visitor pays there straight away).
-     Empty = no donate button anywhere on the site. */
+     rib: your 24-digit RIB, shown in the donate card with a Copy button. bank: the bank's name.
+     holder: the account holder's name as the bank writes it (empty = not shown).
+     iban + swift: for transfers from abroad, shown in small print (empty = not shown).
+     link: optional address of an online payment page; when filled, the card also gets a button that opens it.
+     With rib and link both empty there is no donate button anywhere on the site. */
   donate: {
+    rib: "127270211116848329000097",
+    bank: "Banque Populaire",
+    holder: "",
+    iban: "MA64 1272 7021 1116 8483 2900 0097",
+    swift: "BCPOMAMC",
     link: "",
     button: "Support the site",
     title: "Did this save you an evening?",
-    text: "Everything here is free and stays free. If a lesson plan or a worksheet made your week lighter, you can give a little back. Even 10 dirhams helps keep the library growing.",
-    action: "Give what you like"
+    text: "Everything here is free and stays free. If a lesson plan or a worksheet made your week lighter, you can give a little back by bank transfer. Even 10 dirhams helps keep the library growing.",
+    action: "Give online"
   },
 
   /* ---- Forms (contact form + forum uploads) ----

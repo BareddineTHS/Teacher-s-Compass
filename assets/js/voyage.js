@@ -85,11 +85,12 @@
     tidyUnit(body); setTimeout(function () { tidyUnit(body); }, 0);
   }, true);
 
-  /* Donate: a small button that follows the page and opens a short invitation with one link to the payment page.
-     It only exists when SITE.donate.link is filled in (content.js). */
+  /* Donate: a small button that follows the page and opens a short invitation with the RIB (and a Copy button)
+     and, if one is set, a link to an online payment page. Everything comes from SITE.donate in content.js;
+     with no RIB and no link there is no button. */
   function donate() {
-    var d = (window.SITE && window.SITE.donate) || {}, link = d.link || window.TC_DONATE_PREVIEW;
-    if (!link || document.getElementById("vyDonate")) return;
+    var d = (window.SITE && window.SITE.donate) || {}, rib = String(d.rib || "").replace(/\D/g, ""), link = /^https:\/\//.test(d.link || "") ? d.link : "";
+    if ((!rib && !link) || document.getElementById("vyDonate")) return;
     var gone; try { gone = sessionStorage.getItem("tc-donate-hide"); } catch (e) {}
     if (gone) return;
     var heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg>';
@@ -97,15 +98,30 @@
     box.innerHTML = '<div class="vy-donate-card" id="vyDonateCard" role="dialog" aria-labelledby="vyDonateTitle" hidden>' +
       '<button type="button" class="vy-donate-x" aria-label="Close">&times;</button>' +
       '<p class="vy-donate-title" id="vyDonateTitle"></p><p class="vy-donate-text"></p>' +
-      '<a class="vy-donate-go" target="_blank" rel="noopener">' + heart + '<span></span></a>' +
+      '<div class="vy-rib" hidden><p class="vy-rib-bank"></p><p class="vy-rib-no" translate="no"></p><p class="vy-rib-holder" hidden></p>' +
+      '<button type="button" class="vy-donate-go vy-rib-copy">Copy the RIB</button>' +
+      '<p class="vy-rib-how">Paste it in your bank app as a new beneficiary, then send any amount.</p></div>' +
+      '<a class="vy-donate-go vy-donate-link" target="_blank" rel="noopener" hidden>' + heart + '<span></span></a>' +
       '<button type="button" class="vy-donate-later">Not now</button></div>' +
       '<button type="button" class="vy-donate-btn" aria-expanded="false" aria-controls="vyDonateCard">' + heart + '<span></span></button>';
-    var card = box.firstChild, btn = box.lastChild, go = card.querySelector(".vy-donate-go");
+    var card = box.firstChild, btn = box.lastChild, go = card.querySelector(".vy-donate-link");
     card.querySelector(".vy-donate-title").textContent = d.title || "Support the site";
     card.querySelector(".vy-donate-text").textContent = d.text || "";
-    go.querySelector("span").textContent = d.action || "Give what you like";
     btn.querySelector("span").textContent = d.button || "Support the site";
-    if (/^https:\/\//.test(link)) go.href = link; else go.href = "#";
+    if (link) { go.href = link; go.hidden = false; go.querySelector("span").textContent = d.action || "Give online"; }
+    if (rib) {
+      var r = card.querySelector(".vy-rib"), copy = r.querySelector(".vy-rib-copy"); r.hidden = false;
+      r.querySelector(".vy-rib-bank").textContent = "RIB" + (d.bank ? " \u00b7 " + d.bank : "");
+      /* 24 digits shown as bank (3) city (3) account (16) key (2) so they are easy to check */
+      r.querySelector(".vy-rib-no").textContent = rib.length === 24 ? [rib.slice(0, 3), rib.slice(3, 6), rib.slice(6, 22), rib.slice(22)].join(" ") : rib;
+      if (d.holder) { var h = r.querySelector(".vy-rib-holder"); h.hidden = false; h.textContent = "Account holder: " + d.holder; }
+      if (d.iban) { var ab = document.createElement("p"); ab.className = "vy-rib-how vy-rib-abroad"; ab.setAttribute("translate", "no"); ab.textContent = "From abroad: IBAN " + d.iban + (d.swift ? " \u00b7 SWIFT " + d.swift : ""); r.appendChild(ab); }
+      copy.addEventListener("click", function () {
+        function done(ok) { copy.textContent = ok ? "Copied. Thank you!" : "Select the number and copy it"; copy.classList.toggle("ok", ok); setTimeout(function () { copy.textContent = "Copy the RIB"; copy.classList.remove("ok"); }, 2600); }
+        function old() { try { var t = document.createElement("textarea"); t.value = rib; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.select(); var ok = document.execCommand("copy"); t.remove(); done(ok); } catch (e) { done(false); } }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(rib).then(function () { done(true); }, old); else old();
+      });
+    }
     function open(on) { card.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false"); box.classList.toggle("open", on); }
     btn.addEventListener("click", function () { open(card.hidden); });
     card.querySelector(".vy-donate-x").addEventListener("click", function () { open(false); });

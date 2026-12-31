@@ -179,3 +179,11 @@ body:has(.viewer:not([hidden])) .vy-donate, body:has(.search-dialog:not([hidden]
 .vy-toast { bottom: 76px; }
 @media (max-width: 560px) { .vy-donate-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vy-donate-btn { padding: .7rem; } .vy-donate-btn svg { width: 22px; height: 22px; } }
 @media print { .vy-donate { display: none; } }
+.vy-rib { display: grid; gap: .45rem; padding: .8rem; border: 1px dashed var(--star); border-radius: 6px; background: color-mix(in srgb, var(--saffron-soft) 55%, var(--surface)); }
+.vy-rib[hidden], .vy-donate-link[hidden], .vy-rib-holder[hidden] { display: none; }
+.vy-rib p { margin: 0; }
+.vy-rib-bank { font: 700 .68rem var(--font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.vy-rib-no { font: 500 1rem/1.45 var(--font-mono, monospace); color: var(--ink); user-select: all; overflow-wrap: anywhere; }
+.vy-rib-holder, .vy-rib-how { font-size: .82rem; line-height: 1.4; color: var(--muted); }
+.vy-rib-copy { border: 0; cursor: pointer; font: 700 .95rem var(--font-body); margin-top: .15rem; }
+.vy-rib-copy.ok { background: #3F5E3A; color: #F8EBD2; }
