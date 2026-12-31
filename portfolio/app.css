@@ -239,3 +239,6 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .modal-box .row { position: sticky; bottom: -20px; background: var(--surface); padding: 10px 0 12px; margin-bottom: -12px; }
 @media print { .toast { display: none !important; } }
 .flist li span { max-width: calc(100% - 140px); }
+.chips-l { align-self: center; font-size: .9rem; color: var(--muted); margin-right: 4px; }
+.tools .n { display: none; }
+@media (max-width: 760px) { .tools .w { display: none; } .tools .n { display: inline; } }

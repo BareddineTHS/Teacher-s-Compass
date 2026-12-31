@@ -18,8 +18,9 @@
   </a>
   <nav class="tools" id="tools" hidden>
     <button type="button" class="btn ghost" data-act="designs">Designs</button>
-    <button type="button" class="btn ghost" data-act="info">Your information</button>
-    <button type="button" class="btn gold" data-act="pdf">Download PDF</button>
+    <button type="button" class="btn ghost" data-act="info"><span class="w">Your information</span><span class="n">My info</span></button>
+    <button type="button" class="btn ghost" data-act="docs" title="Add lesson plans, worksheets, tests and certificates, many at once"><span class="w">Add documents</span><span class="n">+ Docs</span></button>
+    <button type="button" class="btn gold" data-act="pdf"><span class="w">Download PDF</span><span class="n">PDF</span></button>
     <button type="button" class="btn ghost more" data-act="more" aria-haspopup="true" aria-label="More">⋯</button>
   </nav>
   <div class="menu pdf" id="pdfMenu" hidden>
@@ -31,7 +32,6 @@
     <span class="menu-w" id="pdfWarn" hidden></span>
   </div>
   <div class="menu" id="menu" hidden>
-    <button type="button" data-act="docs">Add lesson plans and other documents</button>
     <span class="menu-h">Move to another phone or computer</span>
     <button type="button" data-act="backup">Save my work to a file</button>
     <button type="button" data-act="restore">Continue from a saved file</button>
@@ -53,8 +53,8 @@
     <button type="button" class="link" data-act="restore" title="A portfolio you saved to a file from this page, on this or another device">Started on another device? Continue from a saved file</button>
   </div>
   <div class="chips" id="chips">
-    <button type="button" class="chip" data-lv="" aria-pressed="true">All designs</button>
-    <button type="button" class="chip" data-lv="hs" aria-pressed="false">High school</button>
+    <span class="chips-l">I teach in</span>
+    <button type="button" class="chip" data-lv="hs" aria-pressed="true">High school</button>
     <button type="button" class="chip" data-lv="ms" aria-pressed="false">Middle school</button>
   </div>
   <div class="cards" id="cards"></div>
@@ -63,7 +63,7 @@
 <!-- fill it in -->
 <main class="editor" id="editor" hidden>
   <div class="tip" id="tip">
-    <p><b>How it works.</b> Tap any text on a page and type. Tap a photo frame to add a photo. <b>Your information</b> fills your name, school and photo on every page at once. Your work is saved on this device by itself.</p>
+    <p><b>How it works.</b> Tap any text on a page and type. Tap a photo frame to add a photo. <b>Your information</b> fills your name, school and photo on every page at once. <b>Add documents</b> brings in your lesson plans, worksheets, tests and certificates, many at once. Your work is saved on this device by itself.</p>
     <button type="button" class="x" data-act="tip-close" aria-label="Close">×</button>
   </div>
   <div id="pages"></div>

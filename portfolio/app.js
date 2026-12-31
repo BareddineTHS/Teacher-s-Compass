@@ -153,7 +153,32 @@
       .replace(/One certificate per page\.\s*/g, 'A certificate from my training.')
       .replace(/\s*[^.<>]*\bduplicate this page\b[^.<>]*\./gi, '');
   }
+  function inkCells(root) {
+    var rows = $$('tr', root), fixed = false;
+    var get = function (td, k) { var m = new RegExp('(?:^|;)\\s*' + k + ':([^;]+)').exec(td.getAttribute('style') || ''); return m ? m[1] : null; };
+    rows.forEach(function (tr, r) {
+      var tds = $$('td', tr);
+      tds.forEach(function (td, c) {
+        if (get(td, 'color')) return;
+        var donor = null, bg = get(td, 'background');
+        var ok = function (x) { return x && x !== td && get(x, 'color') && get(x, 'background') === bg; };
+        tds.forEach(function (x, j) { if (!donor && j > 0 && ok(x)) donor = x; });
+        if (!donor) rows.forEach(function (row, rr) { var x = $$('td', row)[c]; if (!donor && rr > 0 && ok(x)) donor = x; });
+        if (!donor) rows.forEach(function (row, rr) { if (rr > 0) $$('td', row).forEach(function (x, j) { if (!donor && j > 0 && ok(x)) donor = x; }); });
+        if (!donor) return;
+        var st = td.getAttribute('style') || '';
+        ['font-family', 'font-weight', 'font-size'].forEach(function (k) { var v = get(donor, k); if (v) st = st.replace(new RegExp('(^|;)\\s*' + k + ':[^;]+'), '$1' + k + ':' + v); });
+        td.setAttribute('style', st + ';color:' + get(donor, 'color'));
+        fixed = true;
+      });
+    });
+    return fixed;
+  }
+  function inked(html) { var t = document.createElement('template'); t.innerHTML = html; return inkCells(t.content) ? t.innerHTML : html; }
   window.PF_DESIGN = function (d) {
+    d.pages.forEach(function (p) { p.tb = p.tb.map(inked); });
+    // boxes whose artwork takes a corner: the text must end above it
+    if (d.name === 'Shapes') d.layouts.forEach(function (l) { if (l.name === 'Welcome') l.text.forEach(function (b) { if (b.id === '13') b.fitH = 0.8; }); });
     d.pages.forEach(function (p) { for (var k in p.t) p.t[k] = neutral(p.t[k]); });
     designs[d.key] = d;
   };
@@ -301,37 +326,108 @@
     for (i = 0; i < nd.pages.length; i++) if (nd.layouts[nd.pages[i].l].name === pg.ln) return i;
     return nd.pages.length - 1;
   }
+  function dom(html) { var t = document.createElement('div'); t.innerHTML = html || ''; return t; }
+  function canon(html) {             // the text without what "Your information" filled in
+    if (html == null) return null;
+    var t = dom(html);
+    $$('[data-f]', t).forEach(function (x) { x.removeAttribute('data-d'); x.textContent = '\u00a7' + x.getAttribute('data-f'); });
+    return t.innerHTML;
+  }
+  function sig(html) {               // what a box is for: its information fields, or else its example words
+    var t = dom(html), f = $$('[data-f]', t).map(function (x) { return x.getAttribute('data-f'); }).sort();
+    return f.length ? 'f:' + f.join(',') : 't:' + t.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function reflow(mine, now) {       // the teacher's lines in the new design's paragraph styles
+    var lines = paras(mine).map(plain).filter(Boolean), nps = paras(now || '');
+    if (!lines.length) return now || '';
+    return lines.map(function (l, i) { var sh = shell(nps[Math.min(i, nps.length - 1)] || ''); return sh[0] + esc(l) + sh[1]; }).join('');
+  }
+  function pairsOf(root) {           // "LABEL value" lists, written as one or as two paragraphs per entry
+    var ps = Array.prototype.slice.call(root.children), out = [];
+    for (var i = 0; i < ps.length; i++) {
+      var pp = ps[i], first = pp.firstChild;
+      if (pp.tagName !== 'P' || !first || first.nodeType !== 1 || first.tagName !== 'SPAN' || !/uppercase/.test(first.getAttribute('style') || '')) return null;
+      var rest = Array.prototype.slice.call(pp.childNodes, 1), has = rest.some(function (x) { return x.textContent.trim(); });
+      if (has) out.push({ label: first.textContent.trim().toLowerCase(), inline: true, p: pp });
+      else { if (!ps[i + 1]) return null; out.push({ label: first.textContent.trim().toLowerCase(), inline: false, p: ps[i + 1] }); i++; }
+    }
+    return out.length >= 3 ? out : null;
+  }
+  function pairValue(e) {
+    if (!e.inline) return e.p.innerHTML;
+    var t = document.createElement('div');
+    Array.prototype.slice.call(e.p.childNodes, 1).forEach(function (x) { t.appendChild(x.cloneNode(true)); });
+    return t.innerHTML;
+  }
+  function relabel(mine, was, now) { // same list of labelled details, laid out differently in the new design
+    var m = dom(mine), w = dom(was), q = dom(now), pm = pairsOf(m), pw = pairsOf(w), pq = pairsOf(q);
+    if (!pm || !pw || !pq) return null;
+    var byLabel = {}; pm.forEach(function (e) { byLabel[e.label] = e; });
+    var hit = 0;
+    pq.forEach(function (e) {
+      var src = byLabel[e.label]; if (!src) return;
+      hit++;
+      var v = pairValue(src);
+      if (e.inline) { while (e.p.childNodes.length > 1) e.p.removeChild(e.p.lastChild); var t = dom(v); while (t.firstChild) e.p.appendChild(t.firstChild); }
+      else e.p.innerHTML = v;
+    });
+    return hit >= pq.length / 2 ? q.innerHTML : null;
+  }
   function switchDesign(nd) {
-    var od = D();
+    var od = D(), aside = 0, memo = state.toc || (state.toc = {});
     state.pages.forEach(function (pg) {
       var os = od.pages[pg.sp], ni = targetPage(od, nd, pg), ns = nd.pages[ni];
-      var lay = nd.layouts[ns.l];
+      var same = os && typeKey(od, pg.sp) === typeKey(nd, ni) && pg.ln !== 'Cover';
+      var lay = nd.layouts[ns.l], list = /^(Contents|Section opener)/.test(lay.name);
       pg.sp = ni;
       pg.ln = lay.name;
       var has = {}; lay.text.forEach(function (b) { has[b.id] = 1; });
-      var t = {}, keep = pg.x || {};
-      // two-column designs keep their text in boxes 12 and 22, one-column designs in 12 only
-      if (pg.t['22'] != null && !has['22']) { pg.t['12'] = (pg.t['12'] || '') + pg.t['22']; delete pg.t['22']; if (os) os = { t: Object.assign({}, os.t, { '12': (os.t['12'] || '') + (os.t['22'] || '') }), tb: os.tb }; }
-      if (has['22'] && pg.t['22'] == null && pg.t['12'] != null) {
-        var ps = splitParas(pg.t['12']), half = Math.ceil(ps.length / 2);
-        if (ps.length > 1) { pg.t['12'] = ps.slice(0, half).join(''); pg.t['22'] = ps.slice(half).join(''); }
-        if (os && os.t['12'] != null) { var q = splitParas(os.t['12']), hq = Math.ceil(q.length / 2); os = { t: Object.assign({}, os.t, { '12': q.slice(0, hq).join(''), '22': q.slice(hq).join('') }), tb: os.tb }; }
-      }
-      // what the teacher wrote in a box this design does not have is put aside, and comes back with a design that has it
-      for (var id in pg.t) {
-        if (has[id] || pg.t[id] == null || (os && os.t[id] === pg.t[id])) continue;
-        var lines = splitParas(pg.t[id]).map(plain).filter(Boolean);
-        if (lines.length) keep[id] = lines;
+      var t = {}, keep = pg.x || {}, id;
+      if (!same && os) {
+        // a cover, or a page the new design does not have: boxes are matched by what they hold, not by their number
+        var used = {}, t2 = {}, os2 = {};
+        lay.text.forEach(function (b) {
+          var want = sig(ns.t[b.id]);
+          for (var oid in os.t) if (!used[oid] && pg.t[oid] != null && sig(os.t[oid]) === want) { used[oid] = 1; t2[b.id] = pg.t[oid]; os2[b.id] = os.t[oid]; break; }
+        });
+        for (id in pg.t) {
+          if (used[id] || pg.t[id] == null || canon(os.t[id]) === canon(pg.t[id])) continue;
+          var ls = splitParas(pg.t[id]).map(plain).filter(Boolean);
+          if (ls.length) { keep[id] = { d: od.name, l: ls }; aside++; }
+        }
+        pg.t = t2; os = { t: os2, tb: os.tb };
+      } else {
+        // two-column designs keep their text in boxes 12 and 22, one-column designs in 12 only
+        if (pg.t['22'] != null && !has['22']) { pg.t['12'] = (pg.t['12'] || '') + pg.t['22']; delete pg.t['22']; if (os) os = { t: Object.assign({}, os.t, { '12': (os.t['12'] || '') + (os.t['22'] || '') }), tb: os.tb }; }
+        if (has['22'] && pg.t['22'] == null && pg.t['12'] != null) {
+          var ps = splitParas(pg.t['12']), half = Math.ceil(ps.length / 2);
+          if (ps.length > 1) { pg.t['12'] = ps.slice(0, half).join(''); pg.t['22'] = ps.slice(half).join(''); }
+          if (os && os.t['12'] != null) { var q = splitParas(os.t['12']), hq = Math.ceil(q.length / 2); os = { t: Object.assign({}, os.t, { '12': q.slice(0, hq).join(''), '22': q.slice(hq).join('') }), tb: os.tb }; }
+        }
+        // what the teacher wrote in a box this design does not have is put aside, and comes back with a design that has it
+        for (id in pg.t) {
+          if (has[id] || pg.t[id] == null || (os && canon(os.t[id]) === canon(pg.t[id]))) continue;
+          var lines = splitParas(pg.t[id]).map(plain).filter(Boolean);
+          if (lines.length) { keep[id] = { d: od.name, l: lines }; aside++; }
+        }
       }
       lay.text.forEach(function (b) {
-        var mine = pg.t[b.id], was = os ? os.t[b.id] : null, now = ns.t[b.id];
-        if (mine == null && keep[b.id]) {
+        var mine = pg.t[b.id], was = os ? os.t[b.id] : null, now = ns.t[b.id], k = keep[b.id];
+        if (mine == null && k && (Array.isArray(k) || k.d === nd.name)) {
           var sh = shell(paras(now || '')[0]);
-          t[b.id] = keep[b.id].map(function (l) { return sh[0] + esc(l) + sh[1]; }).join('');
+          t[b.id] = (Array.isArray(k) ? k : k.l).map(function (l) { return sh[0] + esc(l) + sh[1]; }).join('');
           delete keep[b.id];
         }
-        else if (mine == null || mine === was) t[b.id] = now != null ? now : (mine || '');
-        else t[b.id] = restyle(mine, was, now);
+        else if (list && mine != null) {
+          // contents and section lists: what the maker wrote is written again; what the teacher typed is kept
+          var cid = 'c' + pg.id + b.id, oid2 = 'o' + pg.id, mp = paras(mine), wp = paras(was || '');
+          if (memo[cid] != null && norm(mp.length > 1 ? plain(mp[mp.length - 1]) : '') === norm(memo[cid]) && plain(mp[0] || '') === plain(wp[0] || '')) { t[b.id] = now != null ? now : mine; delete memo[cid]; }
+          else if (memo[oid2] != null && norm(plain(mine)) === norm(memo[oid2])) { t[b.id] = now != null ? now : mine; delete memo[oid2]; }
+          else if (canon(mine) === canon(was)) t[b.id] = now != null ? now : mine;
+          else t[b.id] = reflow(mine, now);
+        }
+        else if (mine == null || canon(mine) === canon(was)) t[b.id] = now != null ? now : (mine || '');
+        else t[b.id] = (paras(was || '').length !== paras(now || '').length && relabel(mine, was, now)) || restyle(mine, was, now);
       });
       pg.t = t;
       if (Object.keys(keep).length) pg.x = keep; else delete pg.x;
@@ -340,7 +436,7 @@
       if (olds.length > ns.tb.length) pg.xb = olds.slice(ns.tb.length); else delete pg.xb;
     });
     state.design = nd.key;
-    delete state.toc;
+    return aside;
   }
 
   /* ------------------------------------------------------------------ photos */
@@ -477,7 +573,7 @@
     if (!b) return true;
     var big = !b.cols && parseFloat(getComputedStyle(el).fontSize) >= 22;
     inn.style.overflowWrap = big ? 'normal' : '';
-    var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : (inn.offsetHeight > el.clientHeight + 1 || (big && inn.scrollWidth > el.clientWidth + 1)); };
+    var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : (inn.offsetHeight > el.clientHeight * (b.fitH || 1) + 1 || (big && inn.scrollWidth > el.clientWidth + 1)); };
     while (over() && k > 0.5) { k -= 0.03; el.style.setProperty('--k', k.toFixed(2)); }
     if (big && over()) { inn.style.overflowWrap = ''; big = false; }
     return !over();
@@ -498,6 +594,7 @@
     pg.tb.forEach(function (tb, i) {
       var w = h('div', { 'class': 'tbw', 'data-i': i });
       w.innerHTML = clean(tb);
+      inkCells(w);
       $$('td', w).forEach(function (td) { td.setAttribute('contenteditable', 'true'); });
       sheet.appendChild(w);
     });
@@ -586,8 +683,9 @@
           var sh = shell(paras(old)[0]);
           s.pg.t[listBox.id] = s.labels.map(function (l) { return sh[0] + esc(l) + sh[1]; }).join('');
           changed = true;
+          memo[id] = plain(s.pg.t[listBox.id]);
         }
-        memo[id] = plain(s.pg.t[listBox.id]);
+        else if (norm(plain(old)) === norm(want)) memo[id] = plain(old);
       }
     });
     state.pages.forEach(function (pg) {
@@ -601,9 +699,10 @@
           var sh = shell(ps[ps.length - 1] || ps[0]);
           pg.t[b.id] = ps[0] + sh[0] + esc(want) + sh[1];
           changed = true;
+          var np = paras(pg.t[b.id]);
+          memo[id] = np.length > 1 ? plain(np[np.length - 1]) : '';
         }
-        var np = paras(pg.t[b.id]);
-        memo[id] = np.length > 1 ? plain(np[np.length - 1]) : '';
+        else if (norm(old) === norm(want)) memo[id] = old;
       });
     });
     return changed;
@@ -894,11 +993,17 @@
     var d = D(), seen = {};
     modal(function (box, close) {
       box.appendChild(h('h2', {}, ['Add a page']));
-      box.appendChild(h('p', { 'class': 'muted' }, ['Choose the kind of page. It is added below the page you were on.']));
+      box.appendChild(h('p', { 'class': 'muted' }, ['Choose the kind of page. It is added below the page you were on, with example text you can change, title included.']));
       var list = h('div', { 'class': 'types' });
       d.pages.forEach(function (p, i) {
-        var nm = d.layouts[p.l].name;
-        if (seen[nm] || nm === 'Cover') return;
+        var ln = d.layouts[p.l].name;
+        if (ln === 'Cover' || ln === 'Contents') return;
+        var nm = plain(p.t.title).split('\u00b7')[0].replace(/^Sample\s+/i, '').trim();
+        if (/^Section opener/.test(ln)) nm = 'Section title page: ' + nm;
+        else { nm = nm.replace(/^(My|Our)\s+/i, ''); nm = nm.charAt(0).toUpperCase() + nm.slice(1); }
+        if (p.tb.length) nm += ' (table)';
+        else if (d.layouts[p.l].pics.some(function (x) { return x.kind === 'doc'; })) nm += ' (a document or scan)';
+        if (seen[nm]) return;
         seen[nm] = 1;
         var b = h('button', { type: 'button' }, [nm]);
         b.onclick = function () {
@@ -1222,7 +1327,7 @@
       var np = { id: uid(), sp: +p.sp || 0, ln: String(p.ln || ''), t: {}, tb: [], im: {} };
       for (var k in p.t || {}) if (/^\w+$/.test(k)) np.t[k] = clean(p.t[k]);
       (p.tb || []).forEach(function (t) { np.tb.push(clean(t)); });
-      if (p.x && typeof p.x === 'object') { for (var xk in p.x) if (/^\w+$/.test(xk) && Array.isArray(p.x[xk])) { np.x = np.x || {}; np.x[xk] = p.x[xk].slice(0, 200).map(function (l) { return String(l).slice(0, 4000); }); } }
+      if (p.x && typeof p.x === 'object') { for (var xk in p.x) { var xv = p.x[xk], xl = Array.isArray(xv) ? xv : (xv && Array.isArray(xv.l) ? xv.l : null); if (!/^\w+$/.test(xk) || !xl) continue; np.x = np.x || {}; xl = xl.slice(0, 200).map(function (l) { return String(l).slice(0, 4000); }); np.x[xk] = Array.isArray(xv) ? xl : { d: String(xv.d || '').slice(0, 40), l: xl }; } }
       if (Array.isArray(p.xb)) np.xb = p.xb.map(function (t) { return clean(t); });
       for (var i in p.im || {}) {
         if (!/^\w+$/.test(i) || !p.im[i]) continue;
@@ -1285,6 +1390,7 @@
     $('#drawer').hidden = !open; $('#shade').hidden = !open;
     if (!open) fitSoon();
   }
+  var galLv = '';
   var NOPH = /^(Letter|Shapes|Journal|Horizon|Stars)$/;       // designs made for teachers who add no photos
   function showGallery() {
     $('#gallery').hidden = false; $('#editor').hidden = true; $('#tools').hidden = true; $('#ctx').hidden = true;
@@ -1296,12 +1402,13 @@
     var box = $('#cards');
     box.textContent = '';
     $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-lv') === lv)); });
-    INDEX.filter(function (d) { return !lv || d.level === lv; }).sort(function (a, b) { return (NOPH.test(a.name) ? 1 : 0) - (NOPH.test(b.name) ? 1 : 0); }).forEach(function (d) {
+    lv = lv || galLv || (state && D() ? D().level : 'hs'); galLv = lv;
+    INDEX.filter(function (d) { return d.level === lv; }).sort(function (a, b) { return (NOPH.test(a.name) ? 1 : 0) - (NOPH.test(b.name) ? 1 : 0); }).forEach(function (d) {
       var img = h('img', { src: asset(d.key + '/thumb.jpg'), alt: 'Cover of the design ' + d.name, loading: 'lazy' });
       var go = h('button', { type: 'button', 'class': 'btn gold' }, [state ? (state.design === d.key ? 'Continue with this design' : 'Change to this design') : 'Fill it in online']);
       var use = function () { choose(d.key); };
       img.onclick = use; go.onclick = use;
-      var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [(d.level === 'hs' ? 'High school' : 'Middle school') + (NOPH.test(d.name) ? ' \u00b7 no photos needed' : '')])])];
+      var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [NOPH.test(d.name) ? 'No photos needed' : 'With your photos'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
       var lite = window.PF_FILES && !window.PF_FILES[d.key + '/' + d.pptx];   // preview file packed without the PowerPoints
@@ -1314,16 +1421,20 @@
     });
   }
   function choose(key) {
+    var tt = $('#toast'); if (tt) tt.hidden = true;
     loadDesign(key).then(function (d) {
       if (!state) state = newState(d);
       else if (state.design !== key) {
-        switchDesign(d);
+        var from = D().name, aside = switchDesign(d);
         var hid = 0;
         state.pages.forEach(function (pg) {
           var ids = {}; d.layouts[layoutOf(pg, d)].pics.forEach(function (b) { ids[b.id] = 1; });
           for (var i in pg.im) if (pg.im[i] && pg.im[i].k && !ids[i]) hid++;
         });
-        if (hid) setTimeout(function () { toast(hid + (hid === 1 ? ' photo has' : ' photos have') + ' no place in this design. Nothing is deleted: they come back when you choose a design with photos.'); }, 600);
+        var note = [];
+        if (hid) note.push(hid + (hid === 1 ? ' photo has' : ' photos have') + ' no place in this design. Nothing is deleted: they come back when you choose a design with photos.');
+        if (aside) note.push(aside + (aside === 1 ? ' text you typed has' : ' texts you typed have') + ' no place in this design. Nothing is deleted: ' + (aside === 1 ? 'it comes' : 'they come') + ' back when you return to ' + from + '.');
+        if (note.length) setTimeout(function () { toast(note.join(' ')); }, 600);
       }
       openEditor(); save();
     }).catch(function () { say('This design did not load', 'Check your internet connection and try again.'); });
