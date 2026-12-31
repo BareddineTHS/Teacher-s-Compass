@@ -98,7 +98,7 @@
         '<div class="rf-btns"><a role="button" tabindex="0" data-zoom="' + esc(src(img)) + '">View</a><a role="button" tabindex="0" data-soon>PDF</a><a role="button" tabindex="0" data-soon>PowerPoint</a></div></div>';
     }
     function draw() {
-      var fw = set.frameworks.filter(function (x) { return x.key === pick.fw; })[0], lv = set.levels.filter(function (x) { return x.key === pick.lv; })[0];
+      var fw = set.frameworks.filter(function (x) { return x.key === pick.fw; })[0], lv = set.levels.filter(function (x) { return x.key === pick.lv; })[0], st = set.styles.filter(function (x) { return x.key === pick.st; })[0];
       box.innerHTML = '<div class="rf-pick">' +
         '<fieldset><legend><i>1</i>Teaching framework</legend>' + seg("fw", set.frameworks, pick.fw) + "</fieldset>" +
         '<fieldset><legend><i>2</i>Worksheet level</legend>' + seg("lv", set.levels, pick.lv, true) + "</fieldset>" +
@@ -107,8 +107,10 @@
         '<div class="rf-all"><b>The whole unit in ' + esc(fw.label) + ':</b><a role="button" tabindex="0" data-soon>All ' + set.lessons.length + ' lesson plans</a><a role="button" tabindex="0" data-soon>All worksheets with answer keys</a></div>' +
         '<div class="rf-lessons">' + set.lessons.map(function (L) {
           var s = L.sets[pick.fw]; if (!s) return "";
+          var alt = pick.st !== set.styles[0].key && L.styleWs && L.styleWs[pick.st];
           return '<article class="rf-lesson"><header><small>Lesson ' + (L.no < 10 ? "0" : "") + L.no + "</small><h4>" + esc(L.title) + '</h4><span class="rf-code">' + esc(s.code) + "</span></header>" +
-            '<div class="rf-pair">' + doc("Lesson plan", s.code + " framework", s.plan) + doc("Worksheet", "Level " + lv.key + " · " + lv.label, s.ws[pick.lv]) + "</div>" +
+            '<div class="rf-pair">' + doc("Lesson plan", s.code + " framework", s.plan) + (alt ? doc("Worksheet", st.label + " style", alt) : doc("Worksheet", "Level " + lv.key + " · " + lv.label, s.ws[pick.lv])) + "</div>" +
+            (pick.st !== set.styles[0].key && !alt ? '<p class="rf-note">' + esc(st.label) + " style is coming for this lesson. Showing " + esc(set.styles[0].label) + ".</p>" : "") +
             '<a class="rf-key" role="button" tabindex="0" data-soon>Answer key and teacher notes</a></article>';
         }).join("") + "</div>";
       box.appendChild(old);

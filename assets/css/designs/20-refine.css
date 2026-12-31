@@ -116,3 +116,10 @@ body:has(.player-bar:not([hidden])) .rf-top { bottom: 86px; }
 .unit:has(.rf-unit) { overflow: clip; }
 @media (min-width: 901px) { .rf-pick { top: 112px; } }
 @media (max-width: 640px) { .rf-btns { flex-wrap: wrap; } .rf-btns a:first-child { flex-basis: 100%; } .rf-doc p { font-size: .82rem; } }
+.rf-note { margin: 0; font-size: .8rem; color: var(--muted); font-style: italic; }
+.rf-pick { grid-template-columns: auto auto 1fr; }
+@media (max-width: 900px) { .rf-pick { grid-template-columns: 1fr; } .rf-seg { flex-wrap: wrap; } }
+:root[data-theme="dark"] .rf-steps button.now { color: #2B1A14; }
+:root[data-theme="dark"] .rf-steps button.now i { background: #2B1A14; border-color: #2B1A14; color: var(--star); }
+.rf-steps { background: var(--surface); }
+@media (max-width: 640px) { .rf-btns a:not(:first-child) { flex: 1 1 30%; padding-inline: .15rem; font-size: .72rem; } }
