@@ -1,0 +1,22 @@
+/* Teacher tools row, menu entry and pointers (assets/js/tools.js) */
+a.tl-band { text-decoration: none; margin-top: .9rem; }
+.tl-fan img { aspect-ratio: 3 / 4; width: 62px; object-position: top; }
+.tl-point { display: inline-block; margin-top: .9rem; padding: .45rem .9rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-band, #F8EBD2) 45%, transparent); color: var(--on-band, #F8EBD2); font-weight: 700; font-size: .92rem; text-decoration: none; }
+.tl-point:hover { background: color-mix(in srgb, var(--on-band, #F8EBD2) 14%, transparent); }
+@media (max-width: 640px) { .tl-fan img { width: 44px; } }
+
+/* "More" in the menu: a small drop-down on computers, plain links on phones */
+.tl-more { display: contents; }
+.tl-more-btn { display: none; }
+.tl-more-list { display: contents; }
+@media (min-width: 1101px) {
+  .tl-more { display: block; position: relative; }
+  .tl-more-btn { display: inline-flex; align-items: center; gap: .3rem; padding: .55rem .5rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tl-more-btn::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+  .tl-more-btn.has-current { border-bottom-color: var(--saffron, #B48A3C); }
+  .tl-more-list { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 210px; padding: .4rem; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--on-band, #F8EBD2) 30%, transparent); background: var(--band-neutral, #3D2A22); box-shadow: 0 14px 30px rgba(0, 0, 0, .35); z-index: 60; }
+  .tl-more.open .tl-more-list { display: grid; }
+  .nav .tl-more-list a { display: block; padding: .6rem .8rem; border-radius: 6px; white-space: nowrap; }
+  .nav .tl-more-list a:hover { background: color-mix(in srgb, var(--on-band, #F8EBD2) 14%, transparent); }
+}
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) { .tl-more.open .tl-more-list { animation: mv-drop 180ms ease-out; } }
