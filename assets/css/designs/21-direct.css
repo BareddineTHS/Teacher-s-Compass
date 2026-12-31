@@ -165,3 +165,12 @@
 .dx .dx-all { display: none; }
 @media (max-width: 640px) { .dx .dx-all { display: inline-flex; justify-self: start; margin-top: -.4rem; } }
 @media (max-width: 380px) { .dx .vy-rib-no { font-size: .84rem; } }
+/* narrow phones (360 px and less): keep logo, search and Menu on one line */
+@media (max-width: 380px) {
+  .dx .header-row { gap: .35rem; flex-wrap: nowrap; }
+  .dx .brand { min-width: 0; gap: .4rem; }
+  .dx .brand-mark { width: 30px; height: 30px; flex: none; }
+  .dx .brand-name { font-size: 1.02rem; white-space: nowrap; }
+  .dx .menu-btn { padding-inline: .6rem; flex: none; }
+  .dx .search-btn { padding: .45rem .5rem; flex: none; }
+}
