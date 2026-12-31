@@ -158,6 +158,13 @@ window.SITE = {
     { title: "Listening 4: A phone call to a hotel", type: "Audio", book: "Visa to the World", level: "Common Core", unit: "Unit 5", src: "", thumb: "", sample: true }
   ],
 
+  /* ---- Oral exam lessons (Applicants page) ----
+     id = the file in the Teaching Well Drive; it must also be in assets/js/applicants-data.js */
+  oralGuides: [
+    { id: "14jdMl28eZykXZWQXDt5VNdSWvKtp4Xh7", title: "Middle School", note: "Spotlight 1, 2 and 3" },
+    { id: "1mb5VIpqCn2azoHmawnrzL36i37Pje8vO", title: "High School", note: "Common Core, 1st Bac and 2nd Bac" }
+  ],
+
   /* ---- Teaching Applicants (from the "Teaching Well" Drive) ----
      Each item: title, category (one of categories), desc, link.
      Put the year in the title of an exam, e.g. "Written exam 2025", so it can be searched. */

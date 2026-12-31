@@ -762,6 +762,15 @@
     render();
   }
   libraryPage("applicants");
+  /* Oral exam lessons: the guides for candidates, shown above the folders */
+  (function () {
+    var items = ((window.DRIVES || {}).applicants || {}).items || [];
+    var cards = (S.oralGuides || []).map(function (g) {
+      var n = items.filter(function (x) { return x[0] === g.id; })[0];
+      return n ? fileCard(n, g.title, esc(g.note)) : "";
+    }).join("");
+    if (cards) { $("#oralGuidesList").innerHTML = '<ul class="fcards">' + cards + "</ul>"; $("#oralGuides").hidden = false; }
+  })();
   libraryPage("crmef");
   libraryPage("communication");
   libraryPage("improvement");
