@@ -8,6 +8,8 @@
   var smooth = function () { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; };
 
   function ready() {
+    var hd = $(".site-header"), setTop = function () { if (hd) document.documentElement.style.setProperty("--rf-top", hd.offsetHeight + "px"); };
+    setTop(); window.addEventListener("resize", setTop);
     home(); steps(); toTop();
     var units = $("#bookUnits");
     if (units) units.addEventListener("toggle", function (e) { var d = e.target; if (d.classList && d.classList.contains("unit") && d.open) setTimeout(function () { chooser(d); }, 0); }, true);
@@ -85,6 +87,7 @@
     if (!has(set.frameworks, pick.fw)) pick.fw = set.frameworks[0].key;
     if (!has(set.levels, pick.lv)) pick.lv = (set.levels[1] || set.levels[0]).key;
     if (!has(set.styles, pick.st)) pick.st = set.styles[0].key;
+    var unfolded = false;   /* on phones the three choices fold into one line until "Change" is tapped */
     function seg(group, list, cur, small) {
       return '<div class="rf-seg">' + list.map(function (x) {
         return '<button type="button" data-g="' + group + '" data-k="' + esc(x.key) + '" aria-pressed="' + (x.key === cur) + '"' + (list.length === 1 ? " disabled" : "") + ">" +
@@ -101,7 +104,8 @@
       var fw = set.frameworks.filter(function (x) { return x.key === pick.fw; })[0], lv = set.levels.filter(function (x) { return x.key === pick.lv; })[0], st = set.styles.filter(function (x) { return x.key === pick.st; })[0];
       var oneLevel = pick.st !== set.styles[0].key;
       var lab = set.labels || ["Teaching framework", "Worksheet level", "Style"];   /* quizzes can name the three choices differently, e.g. mix, level, version */
-      box.innerHTML = '<div class="rf-pick">' +
+      box.innerHTML = '<div class="rf-pick' + (unfolded ? " open" : "") + '">' +
+        '<button type="button" class="rf-sum" data-fold><span>' + esc(fw.label) + " \u00b7 Level " + esc(lv.key) + " \u00b7 " + esc(st.label) + '</span><b>' + (unfolded ? "Done" : "Change") + "</b></button>" +
         '<fieldset><legend><i>1</i>' + esc(lab[0]) + '</legend>' + seg("fw", set.frameworks, pick.fw) + "</fieldset>" +
         '<fieldset' + (oneLevel ? ' class="rf-off"' : "") + '><legend><i>2</i>' + esc(lab[1]) + '</legend>' + seg("lv", set.levels, pick.lv, true) + "</fieldset>" +
         '<fieldset><legend><i>3</i>' + esc(lab[2]) + '</legend>' + seg("st", set.styles, pick.st) + (set.styles.length === 1 ? '<span class="rf-soon">more styles soon</span>' : "") + "</fieldset>" +
@@ -119,6 +123,7 @@
     }
     box.addEventListener("click", function (e) {
       var g = e.target.closest("[data-g]"), z = e.target.closest("[data-zoom]"), s = e.target.closest("[data-soon]");
+      if (e.target.closest("[data-fold]")) { unfolded = !unfolded; draw(); return; }
       if (g) { pick[g.getAttribute("data-g")] = g.getAttribute("data-k"); try { localStorage.setItem("tc-lesson-pick", JSON.stringify(pick)); } catch (err) {} var y = box.getBoundingClientRect().top; draw(); window.scrollBy(0, box.getBoundingClientRect().top - y); return; }
       if (z) { zoom(z.getAttribute("data-zoom")); return; }
       if (s) zoom("", "This is a preview: the files download here once the new lessons are on the site.");

@@ -8,7 +8,7 @@
   var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   document.documentElement.classList.add("dx");
 
-  function ready() { if (!window.TC) return; finder(); teachers(); }
+  function ready() { if (!window.TC) return; finder(); teachers(); arrows(); }
 
   function go(stage, book, unit) {
     window.TC.openBook(stage, book);
@@ -24,7 +24,7 @@
   }
 
   function toUnits(d) {
-    var hop = function () { var el = d || $("#bookUnits"); if (!el || el.hidden) return; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 130, behavior: "auto" }); };
+    var hop = function () { var el = d || $("#bookUnits"); if (!el || el.hidden) return; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (($(".site-header") || {}).offsetHeight || 56) - 70, behavior: "auto" }); };
     setTimeout(hop, 450); setTimeout(hop, 1100);
   }
 
@@ -71,11 +71,56 @@
     $("#teacherShelf").addEventListener("click", function (e) { if (e.target.closest(".book")) toUnits(); });
     var head = $(".head-teachers .wrap"), cta = head && $(".cta-row", head), note = head && $(".drive-note", head);
     if (cta) { var dr = document.createElement("div"); dr.className = "dx-drive"; dr.innerHTML = "<span>Prefer Google Drive? The same files are there:</span>"; dr.appendChild(cta); if (note) dr.appendChild(note); panel.appendChild(dr); }
+    /* say which book the units belong to, and add the place for its tests and quizzes */
+    var units = $("#bookUnits");
+    function dress() {
+      var h = $("h2.section-title", units), b = $('#teacherShelf .book[aria-pressed="true"]'), name = b && b.getAttribute("data-book");
+      if (!h || !name || h.getAttribute("data-dx") === name) return;
+      h.setAttribute("data-dx", name);
+      var no = $(".step-no", h); h.textContent = " " + name + ": choose a unit"; if (no) h.insertBefore(no, h.firstChild);
+      quizzes(name, $(".unit-list", units));
+    }
+    new MutationObserver(dress).observe(units, { childList: true }); dress();
     $("#bookUnits").addEventListener("toggle", function (e) {
       var d = e.target; if (!d.classList || !d.classList.contains("unit") || !d.open) return;
       var b = $('#teacherShelf .book[aria-pressed="true"]'), st = $('#stageSwitch [aria-selected="true"]');
       if (b) put("tc-last", { stage: st ? st.getAttribute("data-stage") : "", book: b.getAttribute("data-book"), unit: $(".unit-no", d).textContent.replace(/\D/g, ""), title: $(".unit-title", d).textContent });
     }, true);
+  }
+
+  /* ---------- Home: arrows for the row of plannings on a computer ---------- */
+  function arrows() {
+    var rec = $("#homeRecent"); if (!rec) return;
+    var nav = document.createElement("div"); nav.className = "dx-arrows";
+    nav.innerHTML = '<button type="button" data-d="-1" aria-label="Earlier">\u2190</button><button type="button" data-d="1" aria-label="More">\u2192</button>';
+    var head = rec.closest(".section").querySelector(".section-head") || rec; head.appendChild(nav);
+    nav.addEventListener("click", function (e) { var b = e.target.closest("button"), row = $(".fcards", rec); if (b && row) row.scrollBy({ left: +b.getAttribute("data-d") * row.clientWidth * 0.8, behavior: "smooth" }); });
+  }
+
+  /* ---------- Tests and quizzes: the same one-line chooser (mix, level, version) ----------
+     window.TC_QUIZ_SETS = [{ book, note, mixes[], levels[], versions[], quizzes[{ title, covers }] }]. Example data only for now. */
+  function quizzes(book, list) {
+    var set = (window.TC_QUIZ_SETS || []).filter(function (q) { return q.book === book; })[0]; if (!set || !list || $(".dx-quiz", list)) return;
+    var esc = window.TC.esc, pick = { mix: set.mixes[0], lv: set.levels[1] || set.levels[0], ver: set.versions[0] }, open = false;
+    var d = document.createElement("details"); d.className = "unit dx-quiz";
+    d.innerHTML = '<summary><span class="unit-no">Tests</span><span class="unit-title">Quizzes and global tests</span><span class="muted unit-count">' + set.quizzes.length + ' papers</span></summary><div class="unit-body rf-unit"></div>';
+    list.appendChild(d);
+    var body = d.lastChild;
+    function seg(g, arr, cur) { return '<div class="rf-seg">' + arr.map(function (x) { return '<button type="button" data-g="' + g + '" data-k="' + esc(x) + '" aria-pressed="' + (x === cur) + '">' + esc(x) + "</button>"; }).join("") + "</div>"; }
+    function tile(kind, sub) { return '<div class="rf-doc"><div class="dx-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p>' + esc(kind) + "<span>" + esc(sub) + '</span></p><div class="rf-btns"><a role="button" tabindex="0">View</a><a role="button" tabindex="0">PDF</a><a role="button" tabindex="0">PowerPoint</a></div></div>'; }
+    function draw() {
+      body.innerHTML = '<div class="rf-pick' + (open ? " open" : "") + '"><button type="button" class="rf-sum" data-fold><span>' + esc(pick.mix) + " \u00b7 Level " + esc(pick.lv) + " \u00b7 Version " + esc(pick.ver) + "</span><b>" + (open ? "Done" : "Change") + "</b></button>" +
+        "<fieldset><legend><i>1</i>Skill mix</legend>" + seg("mix", set.mixes, pick.mix) + "</fieldset><fieldset><legend><i>2</i>Level</legend>" + seg("lv", set.levels, pick.lv) + "</fieldset><fieldset><legend><i>3</i>Version</legend>" + seg("ver", set.versions, pick.ver) + "</fieldset>" +
+        '<p class="rf-hint">' + esc(set.note) + '</p></div><div class="rf-lessons">' + set.quizzes.map(function (q) {
+          return '<article class="rf-lesson"><header><small>' + esc(q.covers) + "</small><h4>" + esc(q.title) + '</h4><span class="rf-code">' + esc(pick.ver) + '</span></header><div class="rf-pair">' +
+            tile("Quiz paper", pick.mix + " \u00b7 Level " + pick.lv) + tile("Answer key", "With remedial work") + "</div></article>";
+        }).join("") + "</div>";
+    }
+    body.addEventListener("click", function (e) {
+      var g = e.target.closest("[data-g]");
+      if (e.target.closest("[data-fold]")) { open = !open; draw(); } else if (g) { pick[g.getAttribute("data-g")] = g.getAttribute("data-k"); draw(); }
+    });
+    draw();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready); else ready();

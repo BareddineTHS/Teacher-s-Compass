@@ -124,3 +124,10 @@ body:has(.player-bar:not([hidden])) .rf-top { bottom: 86px; }
 .rf-steps { background: var(--surface); }
 @media (max-width: 640px) { .rf-btns a:not(:first-child) { flex: 1 1 30%; padding-inline: .15rem; font-size: .72rem; } }
 .rf-pick fieldset.rf-off .rf-seg { opacity: .4; }
+.rf-sum { display: none; }
+@media (max-width: 900px) {
+  .rf-sum { display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; min-height: 44px; padding: .2rem 0; border: 0; background: none; color: var(--on-band); font: 700 .98rem var(--font-body); text-align: left; cursor: pointer; }
+  .rf-sum b { padding: .35rem .8rem; border-radius: 999px; background: var(--star); color: #2B1A14; font-size: .82rem; white-space: nowrap; }
+  .rf-pick:not(.open) fieldset, .rf-pick:not(.open) .rf-hint { display: none; }
+  .rf-pick { padding-block: .6rem; }
+}
