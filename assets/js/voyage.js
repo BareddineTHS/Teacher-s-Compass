@@ -19,9 +19,21 @@
     if (!b) return;
     var dark = root.getAttribute("data-theme") !== "dark";
     b.classList.remove("vy-spin"); void b.offsetWidth; b.classList.add("vy-spin");
-    root.classList.add("vy-fade");
-    setTimeout(function () { apply(dark ? "dark" : "light"); }, 260);
-    setTimeout(function () { root.classList.remove("vy-fade"); }, 1100);
+    var mode = dark ? "dark" : "light";
+    var r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !calm) {
+      /* The new mode spreads out from the compass in a growing circle. */
+      root.style.setProperty("--vy-x", x + "px"); root.style.setProperty("--vy-y", y + "px");
+      root.style.setProperty("--vy-r", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
+      root.classList.add("vy-reveal");
+      var t = document.startViewTransition(function () { apply(mode); });
+      t.finished.then(function () { root.classList.remove("vy-reveal"); }, function () { root.classList.remove("vy-reveal"); });
+    } else {
+      /* Older browsers: every colour glides to its new value. */
+      root.classList.add("vy-fade"); apply(mode);
+      setTimeout(function () { root.classList.remove("vy-fade"); }, 900);
+    }
     try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch (err) {}
     toast(dark ? "Night mode. Tap the compass again for day." : "Day mode. Tap the compass again for night.");
   });
