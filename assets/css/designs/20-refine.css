@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Teacher's Compass, "Refine" round (31 Dec 2026): clearer separation between
+   sections, easier reading, shorter phone pages and the lesson chooser
+   (framework, level, style). Loaded after 19-voyage.css. Remove this file and
+   refine.js to go back to the Voyage look as it was.
+   ========================================================================== */
+
+/* ---------- Reading: slightly darker small print, calmer line lengths ---------- */
+:root { --muted: #5C463B; }
+:root[data-theme="dark"] { --muted: #CDB99C; }
+.lede, .guide > p, .path p, .realm span { max-width: 62ch; }
+.fcard .lib-name b { font-size: .95rem; }
+.fcard .lib-name .muted { font-size: .82rem; line-height: 1.4; }
+
+/* ---------- Section separation: each home section is its own band ---------- */
+[data-page="home"] > .wrap.section { position: relative; padding-block: clamp(2.4rem, 5vw, 3.6rem); gap: 1.5rem; }
+[data-page="home"] > .wrap.section:nth-of-type(even) { background: color-mix(in srgb, var(--saffron-soft) 48%, var(--paper)); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--saffron-soft) 48%, var(--paper)); clip-path: inset(0 -100vmax); }
+[data-page="home"] > .wrap.section + .wrap.section::before { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--star) 20%, var(--star) 80%, transparent); opacity: .55; }
+.section-title { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+.rf-kicker { margin: 0 0 -1rem; font: 700 .7rem var(--font-mono, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--saffron); }
+
+/* ---------- Home: three steps right under the banner ---------- */
+.rf-how { background: var(--surface); border-bottom: 1px solid var(--line); }
+.rf-how ol { list-style: none; margin: 0 auto; padding: 1.1rem 1rem; max-width: 1120px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.rf-how li { display: grid; grid-template-columns: auto 1fr; gap: .1rem .8rem; align-items: center; padding-inline: .4rem; }
+.rf-how li + li { border-left: 1px solid var(--line); padding-left: 1.2rem; }
+.rf-how i { grid-row: span 2; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%; background: var(--teal); color: var(--on-band); font: 700 1rem var(--font-display); font-style: normal; box-shadow: 0 0 0 3px color-mix(in srgb, var(--star) 55%, transparent); }
+.rf-how b { font: 700 1rem var(--font-display); color: var(--ink); }
+.rf-how span { font-size: .88rem; color: var(--muted); line-height: 1.35; }
+@media (max-width: 720px) { .rf-how ol { grid-template-columns: 1fr; gap: .7rem; padding-block: .9rem; } .rf-how li + li { border-left: 0; padding-left: .4rem; } }
+
+/* ---------- Teachers: one clear progress rail (school, textbook, unit) ---------- */
+.rf-steps { position: sticky; top: var(--rf-top, 56px); z-index: 5; display: flex; gap: .4rem; align-items: center; padding: .5rem .6rem; margin: 0 0 .4rem; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 18px -14px rgba(43,26,20,.5); width: fit-content; max-width: 100%; overflow-x: auto; }
+.rf-steps button { display: flex; align-items: center; gap: .5rem; padding: .35rem .8rem .35rem .4rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 700 .88rem var(--font-body); cursor: pointer; white-space: nowrap; }
+.rf-steps button i { width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid currentColor; font: 700 .8rem var(--font-body); font-style: normal; }
+.rf-steps button.done { color: var(--green); }
+.rf-steps button.done i { background: var(--green); border-color: var(--green); color: #fff; }
+.rf-steps button.now { background: var(--teal); color: var(--on-band); }
+.rf-steps button.now i { background: var(--star); border-color: var(--star); color: #2B1A14; }
+.rf-steps button em { font-style: normal; font-weight: 400; opacity: .85; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+.rf-steps .rf-sep { flex: 0 0 18px; height: 1px; background: var(--line); }
+.realm-panel > .shelf-row, .realm-panel > .book-panel, .realm-panel > .units { scroll-margin-top: 130px; }
+.realm-panel > .units:not([hidden]) { padding: 1.2rem; border: 1px solid var(--line); border-top: 4px solid var(--star); border-radius: 8px; background: color-mix(in srgb, var(--saffron-soft) 30%, var(--surface)); }
+.pic-note { font-size: .92rem; border-left-color: var(--star); background: color-mix(in srgb, var(--saffron-soft) 45%, var(--surface)); }
+.browse-title { margin-top: 1.4rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.realm-panel > .filters { border-top: 0; padding-top: 0; margin-top: 0; }
+
+/* ---------- Applicants: oral exam lessons as a framed block; How-To without holes ---------- */
+.oral-guides { padding: 1.4rem; border: 1px solid var(--line); border-top: 4px solid var(--star); border-radius: 8px; background: var(--surface); grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.oral-guides .fcards { width: min(34rem, 100%); }
+@media (min-width: 801px) { .howto-layout .howto-grid { display: block; columns: 2; column-gap: 1rem; } .howto-grid .guide { break-inside: avoid; margin-bottom: 1rem; } }
+.comments-block { margin-top: 2.4rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+
+/* ---------- Phones: long card rows become swipe rows ---------- */
+@media (max-width: 640px) {
+  #homeRecent > .fcards, #homeShelf { display: flex; overflow-x: auto; gap: .7rem; padding: 4px 16px 12px; margin-inline: -16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  #homeRecent > .fcards::-webkit-scrollbar, #homeShelf::-webkit-scrollbar { display: none; }
+  #homeRecent > .fcards > .fcard { flex: 0 0 72%; scroll-snap-align: start; }
+  #homeShelf > .book { flex: 0 0 132px; scroll-snap-align: start; }
+  .rf-swipe { margin: -.9rem 0 0; font-size: .8rem; color: var(--muted); }
+  .rf-steps button em { display: none; }
+}
+@media (min-width: 641px) { .rf-swipe { display: none; } }
+
+/* ---------- Back to top ---------- */
+.rf-top { position: fixed; left: 16px; bottom: 16px; z-index: 30; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--star); background: var(--surface); color: var(--teal); cursor: pointer; box-shadow: 0 10px 22px -12px rgba(43,26,20,.6); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.rf-top.on { opacity: 1; transform: none; pointer-events: auto; }
+.rf-top svg { width: 18px; height: 18px; }
+body:has(.player-bar:not([hidden])) .rf-top { bottom: 86px; }
+
+/* ==========================================================================
+   Lesson chooser: one unit, one choice of framework, level and style, and each
+   lesson shows only its plan and its worksheet for that choice.
+   ========================================================================== */
+.unit-body.rf-unit { display: block; padding: 0; }
+.rf-pick { position: sticky; top: var(--rf-top2, 56px); z-index: 4; display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: .8rem 1.4rem; align-items: start; padding: .9rem 1.1rem; background: var(--band-teachers); color: var(--on-band); border-bottom: 3px solid var(--star); }
+.rf-pick fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.rf-pick legend { padding: 0; margin-bottom: .35rem; font: 700 .68rem var(--font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--star); }
+.rf-pick legend i { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: .35rem; border-radius: 50%; background: var(--star); color: #2B1A14; font: 700 .72rem var(--font-body); font-style: normal; letter-spacing: 0; }
+.rf-seg { display: inline-flex; border: 1px solid color-mix(in srgb, var(--star) 60%, transparent); border-radius: 8px; overflow: hidden; }
+.rf-seg button { padding: .5rem .85rem; min-height: 40px; border: 0; background: rgba(0,0,0,.18); color: var(--on-band); font: 700 .9rem var(--font-body); cursor: pointer; }
+.rf-seg button + button { border-left: 1px solid color-mix(in srgb, var(--star) 40%, transparent); }
+.rf-seg button small { font-weight: 400; opacity: .8; margin-left: .25rem; }
+.rf-seg button[aria-pressed="true"] { background: var(--star); color: #2B1A14; }
+.rf-seg button:disabled { cursor: default; }
+.rf-pick .rf-hint { grid-column: 1 / -1; margin: 0; font-size: .86rem; color: var(--on-band-muted); }
+.rf-soon { font-size: .78rem; color: var(--on-band-muted); margin-left: .5rem; }
+.rf-all { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; padding: .8rem 1.1rem; background: color-mix(in srgb, var(--saffron-soft) 55%, var(--surface)); border-bottom: 1px solid var(--line); font-size: .9rem; }
+.rf-all b { font-family: var(--font-display); }
+.rf-all a, .rf-btns a, .rf-key { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--teal); font: 700 .82rem var(--font-body); text-decoration: none; cursor: pointer; }
+.rf-all a:hover, .rf-btns a:hover, .rf-key:hover { background: var(--teal); border-color: var(--teal); color: var(--paper); }
+.rf-lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1rem; padding: 1.1rem; }
+.rf-lesson { display: grid; gap: .7rem; align-content: start; padding: .9rem; border: 1px solid var(--line); border-top: 3px solid var(--star); border-radius: 8px; background: var(--paper); }
+.rf-lesson header { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; align-items: start; }
+.rf-lesson header small { grid-column: 1 / -1; font: 700 .68rem var(--font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--saffron); }
+.rf-lesson h4 { margin: 0; font: 700 1.02rem/1.3 var(--font-display); }
+.rf-code { padding: .15rem .5rem; border-radius: 999px; background: var(--teal); color: var(--on-band); font: 700 .7rem var(--font-mono, monospace); letter-spacing: .06em; }
+.rf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.rf-doc { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.rf-doc button.rf-thumb { display: block; padding: 0; border: 0; background: #fff; cursor: zoom-in; aspect-ratio: 210 / 150; overflow: hidden; border-bottom: 1px solid var(--line); }
+.rf-doc img { width: 100%; display: block; }
+.rf-doc p { margin: 0; padding: .45rem .55rem .1rem; font: 700 .86rem var(--font-body); }
+.rf-doc p span { display: block; font-weight: 400; font-size: .76rem; color: var(--muted); }
+.rf-btns { display: flex; gap: .3rem; padding: .5rem; margin-top: auto; }
+.rf-btns a { flex: 1; padding-inline: .3rem; font-size: .76rem; }
+.rf-key { justify-self: start; font-size: .8rem; }
+.rf-old { margin: 0 1.1rem 1.1rem; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); }
+.rf-old > summary { padding: .8rem 1rem; cursor: pointer; font: 700 .95rem var(--font-body); color: var(--teal); }
+.rf-old > .unit-body { border-top: 1px dashed var(--line); }
+.rf-zoom { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(20,10,8,.78); cursor: zoom-out; }
+.rf-zoom img { max-width: min(760px, 100%); max-height: 100%; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.6); background: #fff; }
+.rf-zoom p { position: absolute; bottom: 14px; left: 0; right: 0; margin: 0; text-align: center; color: #F8EBD2; font-size: .85rem; }
+@media (max-width: 900px) { .rf-pick { grid-template-columns: 1fr; gap: .7rem; position: static; } .rf-seg { display: flex; } .rf-seg button { flex: 1; padding-inline: .4rem; } }
+@media (max-width: 640px) { .rf-lessons { padding: .7rem; } .rf-seg button small { display: block; margin: 0; font-size: .7rem; } }
+:root[data-theme="dark"] .rf-doc button.rf-thumb, :root[data-theme="dark"] .rf-zoom img { background: #fff; }
+.unit:has(.rf-unit) { overflow: clip; }
+@media (min-width: 901px) { .rf-pick { top: 112px; } }
+@media (max-width: 640px) { .rf-btns { flex-wrap: wrap; } .rf-btns a:first-child { flex-basis: 100%; } .rf-doc p { font-size: .82rem; } }
