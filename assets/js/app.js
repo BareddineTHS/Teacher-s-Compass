@@ -799,65 +799,7 @@
       "<p>The video appears here once its YouTube ID is added.</p></div></div>";
   }
 
-  /* ---------- Forum ---------- */
-  $("#forumList").innerHTML = (S.forumPosts || []).map(function (p) {
-    return '<article class="post"><div class="meta"><span class="type">' + esc(p.type) + "</span><span>" + esc(p.level) + "</span>" + sampleBadge(p) + "</div>" +
-      "<h3>" + esc(p.title) + "</h3>" +
-      '<div class="meta"><span>' + esc(p.from || "Anonymous") + "</span><span>" + esc(p.date) + '</span><span class="approved">Approved</span></div>' +
-      '<div>' + openButton(p.link) + "</div></article>";
-  }).join("") || '<p class="empty">No posts yet. Be the first to share.</p>';
-  (S.levels || []).forEach(function (l) { $("#ffLevel").insertAdjacentHTML("beforeend", "<option>" + esc(l) + "</option>"); });
-  $("#ffLevel").insertAdjacentHTML("beforeend", "<option>Not level-specific</option>");
-  var forumSections = [
-    ["Teachers", S.types || []],
-    ["Teaching Applicants", (S.applicants || {}).categories || []],
-    ["CRMEF Trainees", (S.crmef || {}).categories || []],
-    ["English Communication", (S.communication || {}).categories || []],
-    ["English Improvement", (S.improvement || {}).categories || []]
-  ];
-  $("#ffSection").innerHTML = forumSections.map(function (s) { return "<option>" + esc(s[0]) + "</option>"; }).join("");
-  function fillTypes() {
-    var sec = forumSections.filter(function (s) { return s[0] === $("#ffSection").value; })[0] || forumSections[0];
-    $("#ffType").innerHTML = sec[1].concat(["Other"]).map(function (t) { return "<option>" + esc(t) + "</option>"; }).join("");
-    $("#ffOtherWrap").hidden = true;
-  }
-  fillTypes();
-  $("#ffSection").addEventListener("change", fillTypes);
-  $("#ffType").addEventListener("change", function () { $("#ffOtherWrap").hidden = this.value !== "Other"; });
-
-  /* ---------- Forum upload (drag and drop) ---------- */
-  var MAX_BYTES = 10 * 1024 * 1024;
-  var picked = [];
-  function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
-  function totalSize() { return picked.reduce(function (s, f) { return s + f.size; }, 0); }
-  function renderFiles() {
-    $("#fileList").innerHTML = picked.map(function (f, i) {
-      return '<li><span class="file-name">' + esc(f.name) + '</span><span class="muted">' + fmtSize(f.size) +
-        '</span><button type="button" class="file-remove" data-i="' + i + '" aria-label="Remove ' + esc(f.name) + '">&times;</button></li>';
-    }).join("");
-  }
-  function addFiles(list) {
-    Array.prototype.forEach.call(list, function (f) {
-      if (!picked.some(function (p) { return p.name === f.name && p.size === f.size; })) picked.push(f);
-    });
-    var msg = $("#forumMsg"); msg.className = "form-msg"; msg.textContent = "";
-    if (totalSize() > MAX_BYTES) { msg.textContent = "Files are over 10 MB in total. Remove one, or share a Google Drive link instead."; }
-    renderFiles();
-  }
-  var dz = $("#dropzone");
-  ["dragenter", "dragover"].forEach(function (ev) {
-    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("is-over"); });
-  });
-  ["dragleave", "drop"].forEach(function (ev) {
-    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove("is-over"); });
-  });
-  dz.addEventListener("drop", function (e) { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
-  $("#ffFiles").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
-  $("#fileList").addEventListener("click", function (e) {
-    var b = e.target.closest(".file-remove"); if (!b) return;
-    picked.splice(+b.getAttribute("data-i"), 1); renderFiles();
-  });
-
+  /* The Forum page (approved posts and the upload form) lives in share.js */
 
   /* ---------- Forms (sent by FormSubmit to the email in content.js) ---------- */
   var FORMS = isSet(S.formsEmail) ? "https://formsubmit.co/" + String(S.formsEmail).trim() : "";
@@ -900,77 +842,6 @@
         msg.className = "form-msg"; msg.textContent = "It could not be sent. Check your connection and try again, or use WhatsApp or email on the right.";
       });
   });
-  /* Forum: a normal upload sent through a hidden frame, so files travel as real attachments */
-  var sink = document.createElement("iframe");
-  sink.name = "formSink"; sink.hidden = true; sink.title = "Upload";
-  document.body.appendChild(sink);
-  $("#forumForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var form = this, msg = $("#forumMsg"); msg.className = "form-msg";
-    if (!$("#ffTitle").value.trim()) { msg.textContent = "Please add a title."; $("#ffTitle").focus(); return; }
-    if (!picked.length && !$("#ffLink").value.trim()) { msg.textContent = "Please add at least one file, or a Google Drive link."; return; }
-    if (totalSize() > MAX_BYTES) { msg.textContent = "Files are over 10 MB in total. Remove one, or share a Google Drive link instead."; return; }
-    if (isSet(S.forumScript)) { toDrive(form, msg); return; }
-    if (!FORMS) { notConnected(msg); return; }
-    var out = document.createElement("form");
-    out.method = "POST"; out.action = FORMS; out.enctype = "multipart/form-data"; out.target = "formSink"; out.hidden = true;
-    var fields = { _subject: "Teacher's Compass: forum upload (" + $("#ffSection").value + ") - " + $("#ffTitle").value.trim(), _template: "table", _captcha: "false",
-      _next: location.href.split("#")[0] + "#forum" };
-    new FormData(form).forEach(function (v, k) { if (typeof v === "string" && v) fields[k] = v; });
-    if (fields._honey) return;
-    if (fields.email) fields._replyto = fields.email;
-    Object.keys(fields).forEach(function (k) {
-      var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = fields[k]; out.appendChild(i);
-    });
-    if (picked.length) {
-      try {
-        var dt = new DataTransfer(); picked.forEach(function (f) { dt.items.add(f); });
-        var fi = document.createElement("input"); fi.type = "file"; fi.name = "attachment"; fi.multiple = true; fi.files = dt.files; out.appendChild(fi);
-      } catch (err) { msg.textContent = "This browser cannot send files from here. Please share a Google Drive link instead."; return; }
-    }
-    document.body.appendChild(out);
-    busy(form, true); msg.textContent = picked.length ? "Uploading..." : "Sending...";
-    /* Once the files have left the browser the post is safe, so there is no need to wait for the mail service */
-    var finished = false, received = function () {
-      if (finished) return; finished = true;
-      busy(form, false);
-      msg.className = "form-msg ok"; msg.textContent = "Received. Your post will appear here after review.";
-      form.reset(); picked = []; renderFiles(); fillTypes();
-    };
-    sink.onload = function () { sink.onload = null; out.remove(); received(); };
-    setTimeout(received, Math.min(15000, 2500 + totalSize() / 1000));
-    out.submit();
-  });
-
-  /* Forum uploads to Google Drive: files are read in the browser and sent to the Apps Script web app */
-  function readFile(f) {
-    return new Promise(function (ok, fail) {
-      var r = new FileReader();
-      r.onload = function () { ok({ name: f.name, type: f.type, data: String(r.result).split(",")[1] || "" }); };
-      r.onerror = fail; r.readAsDataURL(f);
-    });
-  }
-  function toDrive(form, msg) {
-    var fields = {};
-    new FormData(form).forEach(function (v, k) { if (typeof v === "string" && v) fields[k] = v; });
-    busy(form, true); msg.textContent = picked.length ? "Uploading..." : "Sending...";
-    Promise.all(picked.map(readFile))
-      .then(function (files) {
-        return fetch(S.forumScript, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fields: fields, files: files }) });
-      })
-      .then(function (r) { return r.json(); })
-      .then(function (r) {
-        if (!r.ok) throw new Error(r.error || "");
-        busy(form, false);
-        msg.className = "form-msg ok"; msg.textContent = "Received. Your post will appear here after review.";
-        form.reset(); picked = []; renderFiles(); fillTypes();
-      })
-      .catch(function () {
-        busy(form, false);
-        msg.className = "form-msg"; msg.textContent = "It could not be uploaded. Check your connection and try again, or share a Google Drive link instead.";
-      });
-  }
-
 
   /* ---------- Search everything: one box for every library on the site (opens with the Search button or "/") ---------- */
   var gLibs = [
