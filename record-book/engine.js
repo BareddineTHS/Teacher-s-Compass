@@ -224,7 +224,7 @@
     if (!str) return 0;
     var z = o.size * PT, ls = (o.ls || 0) * z, f = fonts[o.font], w = RBE.width(str, o.font, z, ls);
     if (o.maxW && w > o.maxW) {
-      var k = Math.max(o.minK || 0.6, o.maxW / w);
+      var k = Math.max(o.minK || 0.6, Math.min(1, 7 / o.size), o.maxW / w);      // never under 7 pt: cut the text instead
       z *= k; ls *= k; w = RBE.width(str, o.font, z, ls);
       while (w > o.maxW && str.length > 2) { str = str.slice(0, -2).replace(/\s+$/, '') + '…'; w = RBE.width(str, o.font, z, ls); }
     }
@@ -309,7 +309,7 @@
     }).join(' ');
   }
 
-  /* pages: [{w,h,ops}] in order (the same page object may come many times). opt: {scale, title} */
+  /* pages: [{w,h,ops}] in order (the same page object may come many times), or {base: page, over: page} to add a page number. opt: {scale, title} */
   RBE.pdf = function (pages, opt) {
     opt = opt || {};
     var scale = opt.scale || 1, K = 72 / 25.4 * scale;
@@ -387,10 +387,11 @@
     var catalog = alloc(), pagesId = alloc(), resId = alloc();
     var seen = new Map(), kids = [], mb = '[0 0 ' + r3(210 * K) + ' ' + r3(297 * K) + ']';
     pages.forEach(function (pg) {
-      var cid = seen.get(pg);
-      if (!cid) { cid = alloc(); seen.set(pg, cid); putStream(cid, '', latin(content(pg))); }
+      var base = pg.base || pg, cid = seen.get(base), over = '';
+      if (!cid) { cid = alloc(); seen.set(base, cid); putStream(cid, '', latin(content(base))); }
+      if (pg.over) { var oid = alloc(); putStream(oid, '', latin(content(pg.over)), false); over = ' ' + oid + ' 0 R'; }   // a few words of its own on a shared page
       var id = alloc();
-      put(id, '/Type /Page /Parent ' + pagesId + ' 0 R /MediaBox ' + mb + ' /Resources ' + resId + ' 0 R /Contents ' + cid + ' 0 R');
+      put(id, '/Type /Page /Parent ' + pagesId + ' 0 R /MediaBox ' + mb + ' /Resources ' + resId + ' 0 R /Contents ' + (over ? '[' + cid + ' 0 R' + over + ']' : cid + ' 0 R'));
       kids.push(id + ' 0 R');
     });
 

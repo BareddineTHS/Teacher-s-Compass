@@ -114,9 +114,15 @@
     row(X.name, st.name, 70, st.gapName || 7);
     g.text(X.role, st.x, y, Object.assign({ anchor: a, upper: true, ls: 0.22 }, st.role)); y += st.gapRole || 11;
     row(X.school, st.school, 70, st.gapSchool || 6);
-    var small = [X.dir, X.acad].filter(Boolean).join('  ·  ');
-    if (small && st.small) g.text(small, st.x, y, Object.assign({ anchor: a, maxW: w }, st.small));
+    if (st.small) smallLines(g, X, st.x, y, w, Object.assign({ anchor: a }, st.small));
     return y;
+  }
+  /* directorate and academy: on one line when they fit, else one under the other */
+  function smallLines(g, X, x, y, w, o) {
+    var parts = [X.dir, X.acad].filter(Boolean), one = parts.join('  ·  ');
+    if (!one) return;
+    if (parts.length < 2 || RBE.width(one, o.font, o.size * 0.3528, 0) <= w) { g.text(one, x, y, Object.assign({ maxW: w }, o)); return; }
+    parts.forEach(function (t, i) { g.text(t, x, y + i * o.size * 0.3528 * 1.38, Object.assign({ maxW: w }, o)); });
   }
   RB.fillLine = fillLine;
 
@@ -124,7 +130,7 @@
 
   /* ============================================================ 1 · ATLAS */
   (function () {
-    var c = { ink: '#1c2433', pri: '#16284a', acc: '#b8923a', soft: '#f4eee1', rule: '#8e99b0', mute: '#5b6478', onPri: '#f6efe0', grid: '#b9c1d1' };
+    var c = { ink: '#1c2433', pri: '#16284a', acc: '#b8923a', accT: '#86661c', soft: '#f4eee1', rule: '#8e99b0', mute: '#5b6478', onPri: '#f6efe0', grid: '#b9c1d1' };
     function bg(g) {
       g.rect(0, 0, 210, 297, { fill: c.pri });
       g.rect(8, 8, 194, 281, { stroke: c.acc, sw: 0.4 });
@@ -137,7 +143,7 @@
       header: function (g, X, title, sub) {
         art.needle(g, 19, 17.5, 5, c.pri, c.acc);
         g.text(title, 28, 20.6, { font: 'pf7', size: 19, fill: c.pri, maxW: 110 });
-        g.text('Record book  ·  ' + X.year, 196, 15.5, { font: 'jo6', size: 6.4, fill: c.acc, anchor: 'end', upper: true, ls: 0.2 });
+        g.text('Record book  ·  ' + X.year, 196, 15.5, { font: 'jo6', size: 7, fill: c.accT, anchor: 'end', upper: true, ls: 0.2 });
         if (sub) g.text(sub, 196, 21, { font: 'pfi', size: 10, fill: c.mute, anchor: 'end', maxW: 70 });
         g.line(14, 25.5, 196, 25.5, { stroke: c.acc, sw: 0.3 });
         g.line(14, 25.5, 44, 25.5, { stroke: c.pri, sw: 1.1 });
@@ -157,7 +163,7 @@
       divider: function (g, X, n, title, sub, items) {
         art.rose(g, 158, 226, 78, c.acc, { op: 0.45 });
         g.rect(0, 0, 7, 297, { fill: c.pri });
-        g.text('Part ' + n, 24, 72, { font: 'jo6', size: 10, fill: c.acc, upper: true, ls: 0.35 });
+        g.text('Part ' + n, 24, 72, { font: 'jo6', size: 10, fill: c.accT, upper: true, ls: 0.35 });
         g.text(title, 23, 94, { font: 'pf7', size: 40, fill: c.pri, maxW: 165 });
         g.text(sub, 24, 106, { font: 'pfi', size: 14, fill: c.mute });
         g.line(24, 114, 54, 114, { stroke: c.pri, sw: 1.1 });
@@ -257,8 +263,7 @@
         });
         g.text(X.levelLine, 105, 232, { font: 'lo7', size: 9.5, fill: c.pri, anchor: 'middle', upper: true, ls: 0.3 });
         art.fleuron(g, 105, 241, 80, c.pri);
-        var small = [X.dir, X.acad].filter(Boolean).join('  ·  ');
-        if (small) g.text(small, 105, 254, { font: 'loi', size: 10, fill: c.mute, anchor: 'middle', maxW: 170 });
+        smallLines(g, X, 105, 254, 150, { font: 'loi', size: 10, fill: c.mute, anchor: 'middle' });
       },
       divider: function (g, X, n, title, sub, items) {
         g.rect(9, 9, 192, 279, { stroke: c.pri, sw: 0.9 }); g.rect(11.2, 11.2, 187.6, 274.6, { stroke: c.pri, sw: 0.25 });
@@ -293,7 +298,7 @@
         if (sub) {
           var sw = RBE.width(sub.toUpperCase(), 'in6', 6.6 * 0.3528, 0.12 * 6.6 * 0.3528);
           g.rect(14 + w + 9, 10, sw + 7, 11.5, { fill: c.acc });
-          g.text(sub, 14 + w + 12.5, 17.2, { font: 'in6', size: 6.6, fill: c.ink, upper: true, ls: 0.12 });
+          g.text(sub, 14 + w + 12.5, 17.2, { font: 'in6', size: 7, fill: c.ink, upper: true, ls: 0.12 });
         }
         g.text(X.yearShort, 196, 18.1, { font: 'sg7', size: 13, fill: c.ink, anchor: 'end' });
         g.line(14, 21.5, 196, 21.5, { stroke: c.pri, sw: 0.8 });
@@ -367,8 +372,7 @@
         g.text('دفتر النصوص', 105, 154, { font: 'jo4', size: 14, fill: c.sage, anchor: 'middle' });
         g.rect(50, 170, 110, 44, { fill: c.soft, r: 7 });
         idBlock(g, X, { x: 105, y: 186, anchor: 'middle', w: 100, name: { font: 'fr6', size: 15.5, fill: c.pri }, gapName: 6.5, role: { font: 'jo6', size: 7, fill: c.acc }, gapRole: 9.5, school: { font: 'jo6', size: 10, fill: c.ink } });
-        var small = [X.dir, X.acad].filter(Boolean).join('  ·  ');
-        if (small) g.text(small, 105, 226, { font: 'jo4', size: 8.5, fill: c.mute, anchor: 'middle', maxW: 130 });
+        smallLines(g, X, 105, 226, 92, { font: 'jo4', size: 8.5, fill: c.mute, anchor: 'middle' });
         g.text(X.levelLine, 105, 266, { font: 'jo6', size: 7.5, fill: c.sage, anchor: 'middle', upper: true, ls: 0.3 });
       },
       divider: function (g, X, n, title, sub, items) {

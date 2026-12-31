@@ -2,7 +2,10 @@
 
 A page of Teacher's Compass where a teacher picks a design, types their name, school, classes and
 student lists, and downloads a complete record book for the year as a PDF (A4 or A3).
-Everything stays in the visitor's browser (IndexedDB, database `tc-recordbook`); nothing is uploaded.
+Everything stays in the visitor's browser; nothing is uploaded. The work is kept in two places on the device, and
+BOTH hold the student names: IndexedDB (database `tc-recordbook`) and a quick copy in localStorage (key
+`tc-recordbook-lite`, everything except the photo). Each carries the time it was saved; on opening, the newer wins.
+"Start again from empty" clears both.
 
 - `index.html`, `app.css`, `app.js`: the tool (form, preview, saving, download). Same look and wording as `portfolio/`.
 - `engine.js`: drawing engine. A page is a list of shapes, words and pictures in millimetres. The same list is

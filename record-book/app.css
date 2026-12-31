@@ -31,7 +31,7 @@ h1, h2, h3 { font-family: var(--display); margin: 0; }
 .btn.line:hover { background: var(--wine); color: var(--cream); }
 .btn.big { font-size: 1.05rem; padding: 12px 22px; }
 .btn.wide { width: 100%; }
-.btn.more { padding: 8px 12px; font-size: 1.2rem; line-height: 1; }
+.btn.more { white-space: nowrap; }
 .btn[disabled] { opacity: .6; cursor: progress; }
 .link { background: none; border: 0; color: var(--wine); text-decoration: underline; padding: 6px; }
 .x { background: none; border: 0; font-size: 1.6rem; line-height: 1; padding: 4px 10px; color: inherit; }
@@ -150,3 +150,11 @@ details.step > .body { padding: 2px 2px 18px; animation: rise .22s ease-out; }
 .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 60; background: var(--brown); color: var(--cream); padding: 10px 16px; border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.3); display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 24px); animation: rise .2s ease-out; }
 .toast button { background: none; border: 0; color: var(--gold); font-weight: 700; text-decoration: underline; padding: 4px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* daily record: what a full year needs */
+.suggest { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: rgba(184, 146, 58, .12); font-size: .84rem; line-height: 1.45; }
+.suggest:empty { display: none; }
+.suggest .link { font-weight: 700; }
+.hint.tight { margin-top: 4px; }
+.keep { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
+.link.danger { color: #a3271c; }

@@ -38,12 +38,13 @@
 
   function defaults() {
     return {
-      v: 1, started: false, theme: 'atlas', year: '2026/2027', logo: 'fr', photo: '', slots: 'b', duplex: false, size: 'a4', quote: '', rulesText: '',
+      v: 1, savedAt: 0, started: false, theme: 'atlas', year: '2026/2027', logo: 'fr', photo: '', slots: 'b', duplex: false, size: 'a4', quote: '', rulesText: '',
       t: { title: '', name: '', subject: 'English', level: 'hs', school: '', dir: '', acad: '', city: '', ppr: '', recruit: '', grade: '', phone: '', email: '' },
       classes: [], tt: {}, nextId: 1,
-      p: { quote: true, info: true, calendar: true, holidays: true, timetable: true, plan: true, rules: true, meetings: true, visits: true, lists: true, attendance: true, grades: true, tests: 3, testPlan: true, reports: 4, daily: 60, perPage: 2, dailyStyle: 'auto', visas: true, reflect: true, notes: 4, dividers: true, back: true, attSheets: 1, blankClasses: 4 }
+      p: { quote: true, info: true, calendar: true, holidays: true, timetable: true, plan: true, rules: true, meetings: true, visits: true, lists: true, attendance: true, grades: true, tests: 3, testPlan: true, reports: 4, daily: 180, layout: 'b4', visas: true, planSets: 1, pageNums: false, reflect: true, notes: 4, dividers: true, back: true, attSheets: 1, blankClasses: 4 }
     };
   }
+  var LAYOUTS = ['b2', 'b3', 'b4', 't5', 't7'], MAXDAILY = 450, WEEKS = 34;
   /* keep only what the maker knows, with the right kind of value; nothing is shortened */
   function tidy(raw) {
     var d = defaults(), k;
@@ -53,7 +54,13 @@
     d.started = !!raw.started; d.duplex = !!raw.duplex;
     if (raw.t && typeof raw.t === 'object') for (k in d.t) if (typeof raw.t[k] === 'string') d.t[k] = raw.t[k];
     if (raw.p && typeof raw.p === 'object') for (k in d.p) if (typeof raw.p[k] === typeof d.p[k] && (typeof d.p[k] !== 'number' || isFinite(raw.p[k]))) d.p[k] = raw.p[k];
-    d.p.daily = Math.max(0, Math.min(300, Math.round(d.p.daily))); d.p.perPage = [2, 3, 4].indexOf(d.p.perPage) < 0 ? 2 : d.p.perPage;
+    if (raw.p && typeof raw.p === 'object' && typeof raw.p.layout !== 'string' && raw.p.perPage) {     // work saved before the layouts were one list
+      d.p.layout = raw.p.dailyStyle === 'register' ? (raw.p.perPage > 2 ? 't7' : 't5') : 'b' + raw.p.perPage;
+      if (typeof raw.p.daily !== 'number') d.p.daily = 60;
+    }
+    if (LAYOUTS.indexOf(d.p.layout) < 0) d.p.layout = 'b4';
+    d.p.daily = Math.max(0, Math.min(MAXDAILY, Math.round(d.p.daily)));
+    d.savedAt = +raw.savedAt || 0;
     if (Array.isArray(raw.classes)) raw.classes.forEach(function (c) {
       if (!c || typeof c !== 'object') return;
       d.classes.push({ id: typeof c.id === 'string' ? c.id : 'c' + (d.nextId++), name: String(c.name || ''), level: String(c.level || ''), book: String(c.book || ''), students: String(c.students || '') });
@@ -69,6 +76,7 @@
 
   function saveNow() {
     clearTimeout(saveT); saveT = null;
+    S.savedAt = Date.now();
     var copy = JSON.parse(JSON.stringify(S));
     lastSave = DB.set('state', copy).then(function () {
       $('saved').className = ''; $('saved').textContent = '✓ Saved on this device';
@@ -76,10 +84,14 @@
     }, function () {
       $('saved').className = 'bad'; $('saved').textContent = 'Not saved: this device refused. Use “Save my work to a file”.';
     });
-    try { var lite = JSON.parse(JSON.stringify(S)); lite.photo = ''; localStorage.setItem('tc-recordbook-lite', JSON.stringify(lite)); } catch (e) { /* private mode */ }
+    quickCopy();
     return lastSave;
   }
+  function quickCopy() {
+    try { var lite = JSON.parse(JSON.stringify(S)); lite.photo = ''; localStorage.setItem('tc-recordbook-lite', JSON.stringify(lite)); } catch (e) { /* private mode, or full */ }
+  }
   function changed(structure) {
+    S.savedAt = Date.now(); quickCopy();
     clearTimeout(saveT); saveT = setTimeout(saveNow, 700);
     clearTimeout(renderT); renderT = setTimeout(renderPreview, 220);
     if (structure) renderPanel();
@@ -148,7 +160,8 @@
     return '<div class="cls" data-cls="' + c.id + '"><div class="cls-head"><b>Class ' + (i + 1) + '</b><button type="button" class="link" data-del="' + c.id + '">Remove</button></div>' +
       '<div class="row2">' + field('Name of the class', 'classes.' + i + '.name', { ph: 'TC-1, 1BAC-2, 3APIC-4 …' }) + field('Level and stream', 'classes.' + i + '.level', { ph: 'Common Core, Sciences' }) + '</div>' +
       field('Textbook', 'classes.' + i + '.book', { ph: 'Choose or type', list: 'books' }) +
-      field('Students <span data-count="' + c.id + '"></span>', 'classes.' + i + '.students', { area: true, rows: 6, ph: 'One student per line.\nYou can paste a whole column from Excel or from your Massar list.' }) + '</div>';
+      field('Students <span data-count="' + c.id + '"></span>', 'classes.' + i + '.students', { area: true, rows: 6, ph: 'One student per line.\nYou can paste the whole list from Excel or from Massar.' }) +
+      '<p class="hint tight">Row numbers, Massar codes, dates and the heading line are left out by themselves. Check the count above.</p></div>';
   }
   function ttGrid() {
     if (!S.classes.length) return '<p class="hint">Add your classes in step 3 first. Then tap the hours here to place each class. Or leave the timetable empty and fill it in by hand after printing.</p>';
@@ -191,28 +204,41 @@
     html += step('tt', 4, 'Timetable', field('Hours', 'slots', { options: [['b', '8:30 to 12:30 and 2:30 to 6:30'], ['a', '8:00 to 12:00 and 2:00 to 6:00'], ['c', 'Leave the hours empty']] }) + '<div id="ttBox">' + ttGrid() + '</div>');
     html += step('pages', 5, 'Pages in my record book',
       '<p class="grp">Daily lesson record</p>' +
-      stepper('Pages', 'p.daily', 0, 300, 10, '') +
-      field('Lessons on each page', 'p.perPage', { options: [[2, '2 lessons, more room to write'], [3, '3 lessons'], [4, '4 lessons, compact']].map(function (o) { return [String(o[0]), o[1]]; }) }) +
-      field('Layout of the lessons', 'p.dailyStyle', { options: [['auto', 'Boxes, in the style of the design'], ['register', 'One table, a row for each lesson']] }) +
+      field('Lessons on each page', 'p.layout', { options: layoutOptions() }) +
+      stepper('Pages', 'p.daily', 0, MAXDAILY, 10, ' ') +
+      '<div class="suggest" id="dailyTip"></div>' +
       tick('Boxes for the headteacher\'s and the inspector\'s visas', 'p.visas') +
       '<p class="grp">The teacher</p>' +
-      tick('Information card', 'p.info') + tick('School calendar', 'p.calendar') + tick('Holidays', 'p.holidays') + tick('Timetable and classes', 'p.timetable') + tick('Yearly plan, two semesters', 'p.plan') + tick('Classroom rules', 'p.rules') + tick('Meetings and leave', 'p.meetings') + tick('Inspector\'s visits and headteacher\'s visas', 'p.visits') +
+      tick('Information card', 'p.info') + tick('School calendar', 'p.calendar') + tick('Holidays', 'p.holidays') + tick('Timetable and classes', 'p.timetable') + tick('Yearly plan, two semesters for each level', 'p.plan', 'The levels come from your classes in step 3.') + (S.classes.some(function (c) { return (c.level || c.book || '').trim(); }) ? '' : stepper('Levels I teach', 'p.planSets', 1, 6, 1, 'One yearly plan for each')) + tick('Classroom rules', 'p.rules') + tick('Meetings and leave', 'p.meetings') + tick('Inspector\'s visits and headteacher\'s visas', 'p.visits') +
       '<p class="grp">My classes</p>' +
       tick('Class lists', 'p.lists') + tick('Attendance registers', 'p.attendance') + stepper('Attendance sheets', 'p.attSheets', 1, 4, 1, 'For each class, each semester. One sheet holds 30 lessons.') + tick('Marks sheets', 'p.grades') + stepper('Tests each semester', 'p.tests', 2, 4, 1, '') +
       '<p class="grp">Assessment</p>' +
       tick('Tests plan', 'p.testPlan') + stepper('Test report pages', 'p.reports', 0, 30, 1, 'Results and remedial work, one for each test and class') +
       '<p class="grp">Extras</p>' +
-      tick('Opening page with a quotation', 'p.quote') + tick('A title page before each part', 'p.dividers') + tick('My goals and semester reviews', 'p.reflect') + stepper('Notes pages', 'p.notes', 0, 40, 2, '') + tick('Back cover', 'p.back') +
+      tick('Opening page with a quotation', 'p.quote') + tick('A title page before each part', 'p.dividers') + tick('My goals and semester reviews', 'p.reflect') + stepper('Notes pages', 'p.notes', 0, 40, 2, '') + tick('Back cover', 'p.back') + tick('Page numbers', 'p.pageNums', 'Small, at the foot of the page. They appear in the PDF.') +
       '<p class="grp">My own words</p>' +
       field('Quotation on the opening page', 'quote', { area: true, rows: 3, ph: RB.DEFAULT_QUOTE }) +
       field('Classroom rules, one per line', 'rulesText', { area: true, rows: 6, ph: RB.DEFAULT_RULES.join('\n') }) +
       '<p class="hint">Leave these empty to keep the ones shown on the pages. Arabic works too.</p>');
     html += step('get', 6, 'Download',
       '<p class="hint" id="getSum"></p><p style="margin:12px 0 0"><button type="button" class="btn gold big wide" data-act="pdf">Download my record book</button></p>' +
-      '<p class="hint">You choose A4 or A3 next. The PDF is made on your device: it is small, and sharp at any size.</p>');
+      '<p class="hint">You choose A4 or A3 next. The PDF is made on your device: it is small, and sharp at any size.</p>' +
+      '<p class="grp">Keep or move my work</p><p class="hint">Your work is saved on this device by itself. To carry on from another phone or computer, save it to a file and open that file there.</p>' +
+      '<div class="keep"><button type="button" class="btn line" data-act="backup">Save my work to a file</button><button type="button" class="btn line" data-act="restore">Continue from a saved file</button><button type="button" class="link danger" data-act="reset">Start again from empty</button></div>');
     p.innerHTML = html;
     p.scrollTop = scroll;
     sums();
+  }
+  /* hours taught each week: from the timetable when it is filled, else the usual full timetable of the cycle */
+  function hoursWeek() {
+    var n = Object.keys(view().tt).length;
+    return n ? { h: n, mine: true } : { h: S.t.level === 'ms' ? 24 : 21, mine: false };
+  }
+  function layoutOptions() {
+    var h = hoursWeek().h * WEEKS;
+    return [['b2', '2 lessons, most room'], ['b3', '3 lessons'], ['b4', '4 lessons, compact'], ['t5', '5 lessons, one table'], ['t7', '7 lessons, one table']].map(function (o) {
+      return [o[0], o[1] + ' · ' + Math.ceil(h / +o[0][1]) + ' pages a year'];
+    });
   }
   function totalStudents() { return S.classes.reduce(function (n, c) { return n + RB.students(c).length; }, 0); }
   function sums() {
@@ -224,8 +250,17 @@
     set('tt', Object.keys(view().tt).length ? Object.keys(view().tt).length + ' hours' : '');
     var b = $('themeBlurb'); if (b) b.textContent = theme().blurb;
     S.classes.forEach(function (c) { var e = document.querySelector('[data-count="' + c.id + '"]'), n = RB.students(c).length; if (e) e.textContent = n ? '· ' + n : ''; });
-    var sm = document.querySelector('[data-small="p.daily"]');
-    if (sm) { var per = S.p.dailyStyle === 'register' ? S.p.perPage * 2 + 1 : S.p.perPage; sm.textContent = S.p.daily ? 'Room for ' + (S.p.daily * per) + ' lessons' : 'No daily pages'; }
+    var sm = document.querySelector('[data-small="p.daily"]'), hw = hoursWeek(), les = RB.lessons(S.p), per = RB.perPage(S.p);
+    if (sm) sm.textContent = S.p.daily ? 'Room for ' + les + ' lessons: about ' + Math.max(1, Math.round(les / hw.h)) + ' weeks at ' + hw.h + ' hours a week' + (hw.mine ? '' : ' (a full timetable)') : 'No daily pages';
+    var tip = $('dailyTip');
+    if (tip) {
+      var need = Math.min(MAXDAILY, Math.ceil(hw.h * WEEKS / per)), light = Math.ceil(hw.h * WEEKS / 5);
+      var t = (hw.mine ? 'Your timetable has ' + hw.h + ' hours a week. ' : 'A full timetable is about ' + hw.h + ' hours a week. ') + 'A school year of about ' + WEEKS + ' teaching weeks is ' + (hw.h * WEEKS) + ' lessons: <b>' + need + ' pages</b> with this layout.';
+      if (S.p.daily !== need) t += ' <button type="button" class="link" data-fit="' + need + '">Use ' + need + ' pages</button>';
+      if (per < 5) t += '<br>To print less: “5 lessons, one table” needs ' + light + ' pages for the same year.';
+      tip.innerHTML = t;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('select[data-k="p.layout"] option'), function (o, i) { o.textContent = layoutOptions()[i][1]; });
   }
 
   function setKey(key, val) {
@@ -237,7 +272,12 @@
   }
   $('panel').addEventListener('input', function (e) {
     var k = e.target.dataset.k; if (!k) return;
+    var lessonsBefore = k === 'p.layout' ? RB.lessons(S.p) : 0;
     setKey(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+    if (k === 'p.layout') {                               // the same number of lessons, on more or fewer pages
+      S.p.daily = Math.min(MAXDAILY, Math.ceil(lessonsBefore / RB.perPage(S.p)));
+      var out = document.querySelector('[data-out="p.daily"]'); if (out) out.textContent = S.p.daily;
+    }
     S.started = true;
     if (/^classes\.\d+\.name$/.test(k)) { var box = $('ttBox'); if (box) box.innerHTML = ttGrid(); }
     if (k === 'slots') $('ttBox').innerHTML = ttGrid();
@@ -254,6 +294,7 @@
     e.stopPropagation();
     if (t.dataset.act !== 'pdf') closeMenus();
     if (t.dataset.theme) { pickTheme(t.dataset.theme, false); return; }
+    if (t.dataset.fit) { S.p.daily = +t.dataset.fit; document.querySelector('[data-out="p.daily"]').textContent = S.p.daily; S.started = true; changed(false); return; }
     if (t.dataset.step) {
       var k = t.dataset.step, cur = k.split('.').reduce(function (a, q) { return a[q]; }, S), d = +t.dataset.d, v = Math.max(+t.dataset.min, Math.min(+t.dataset.max, cur + d));
       setKey(k, v); document.querySelector('[data-out="' + k + '"]').textContent = v; S.started = true; changed(false); return;
@@ -455,8 +496,10 @@
     RBE.addImage('logo-fr', 'img/ministry-fr.jpg'), RBE.addImage('logo-am', 'img/ministry-am.jpg'),
     DB.get('state').catch(function () { return null; })
   ]).then(function (r) {
-    var st = r[3];
-    if (!st) { try { st = JSON.parse(localStorage.getItem('tc-recordbook-lite')); } catch (e) { st = null; } }
+    var st = r[3], lite = null;
+    try { lite = JSON.parse(localStorage.getItem('tc-recordbook-lite')); } catch (e) { lite = null; }
+    /* the quick copy is written at once, the database a moment later: after a fast reload the quick copy can be the newer one */
+    if (lite && (!st || (+lite.savedAt || 0) > (+st.savedAt || 0))) { if (st && st.photo) lite.photo = st.photo; st = lite; saveT = setTimeout(saveNow, 50); }
     if (st) S = tidy(st);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     return afterLoad();

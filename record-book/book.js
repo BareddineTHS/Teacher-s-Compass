@@ -46,8 +46,46 @@
   };
   var ARABIC = /[\u0590-\u08ff\ufb1d-\ufefc]/;
 
+  /* the names of a class, from whatever was pasted: a column from Excel, a Massar list with its numbers, codes and dates.
+     Kept: the words of the name. Dropped: heading lines, row numbers, Massar codes, dates, boy/girl columns. */
+  var NUM = '0-9\u0660-\u0669\u06f0-\u06f9';
+  var RE_NUM = new RegExp('^[' + NUM + ']+$'), RE_LEAD = new RegExp('^[' + NUM + ']+[.)\\-–—:،,/]+');
+  var RE_DATE = new RegExp('^[' + NUM + ']{1,4}[/.\\-][' + NUM + ']{1,2}[/.\\-][' + NUM + ']{1,4}$'), RE_CODE = /^[A-Za-z]{1,2}\d{7,11}$/;
+  var RE_PUNCT = /^[\-–—.:،,;|/\\()°*#]+$/;
+  var HEAD_STRONG = /^(nom|noms|prenom|prenoms|name|names|n|no|num|numero|nr|code|massar|eleve|eleves|student|students|الاسم|الإسم|النسب|رقم|الرقم|التلميذ|التلاميذ|ر\.ت|رت)$/;
+  var HEAD_WEAK = /^(et|and|de|du|of|the|full|first|last|family|complet|date|naissance|birth|sexe|genre|gender|list|liste|ordre|order|الكامل|و|الترتيبي|الشخصي|العائلي|مسار|تاريخ|الازدياد|الجنس|النوع|لائحة)$/;
+  var RE_SEX = /^(m|f|g|h|garcon|fille|male|female|boy|girl|ذكر|أنثى|انثى)$/;
+  function plainWord(w) { return w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[°º.:]+$/, ''); }
   RB.students = function (cls) {
-    return String(cls.students || '').split(/\r?\n/).map(function (l) { return l.replace(/\t+/g, ' ').replace(/^\s*\d+\s*[.)\-–:]\s*/, '').trim(); }).filter(Boolean);
+    var out = [];
+    String(cls.students || '').split(/\r?\n/).forEach(function (line) {
+      var cells = line.split(/\t|;|\|/), words = [], strong = 0, head = 0, n = 0;
+      cells.forEach(function (cell) {
+        cell.replace(/\u00a0/g, ' ').trim().split(/\s+/).forEach(function (w) {
+          if (!RE_DATE.test(w)) w = w.replace(RE_LEAD, '');
+          if (!w || RE_NUM.test(w) || RE_DATE.test(w) || RE_CODE.test(w) || RE_PUNCT.test(w)) return;
+          if (cells.length > 1 && RE_SEX.test(plainWord(w)) && cell.trim() === w) return;
+          var pw = plainWord(w.replace(/^[\-–(]+|[)\-–]+$/g, ''));
+          n++; if (HEAD_STRONG.test(pw)) { strong++; head++; } else if (HEAD_WEAK.test(pw)) head++;
+          words.push(w);
+        });
+      });
+      if (!words.length || (strong && head === n)) return;
+      out.push(words.join(' ').replace(/^[\-–—.:،,]+\s*|\s*[\-–—:،,]+$/g, ''));
+    });
+    return out.filter(Boolean);
+  };
+  RB.perPage = function (p) { return +String(p.layout || 'b4').slice(1) || 4; };
+  RB.lessons = function (p) { return (p.daily || 0) * RB.perPage(p); };
+  /* the levels taught, one yearly plan each: from the classes, else as many empty sets as asked */
+  RB.levels = function (S) {
+    var seen = {}, out = [];
+    (S.classes || []).forEach(function (c) {
+      var lv = (c.level || '').trim(), bk = (c.book || '').trim(), k = (lv + '|' + bk).toLowerCase();
+      if ((lv || bk) && !seen[k]) { seen[k] = 1; out.push({ level: lv, book: bk }); }
+    });
+    if (!out.length) for (var i = 0; i < Math.max(1, S.p.planSets || 1); i++) out.push({ level: '', book: '' });
+    return out;
   };
 
   /* ------------------------------------------------------------ building blocks, in the look of the design */
@@ -59,15 +97,15 @@
     K.lab = function (text, x, y, o) {
       o = o || {}; var w;
       if (T.lab === 'pill' || T.lab === 'chip') {
-        if (o.plain) return g.text(text, x, y, { font: f.bb, size: o.size || 6.4, fill: T.lab === 'pill' ? c.acc : c.ink, upper: true, ls: 0.12 });
-        w = RBE.width(text.toUpperCase(), f.bb, 6.2 * PT, 0.12 * 6.2 * PT);
-        g.rect(x, y - 3.5, w + 4.4, 4.9, { fill: T.lab === 'pill' ? c.acc : c.acc, r: T.lab === 'pill' ? 2.45 : 0 });
-        g.text(text, x + 2.2, y, { font: f.bb, size: 6.2, fill: T.lab === 'pill' ? '#ffffff' : c.ink, upper: true, ls: 0.12 });
+        if (o.plain) return g.text(text, x, y, { font: f.bb, size: o.size || 7, fill: T.lab === 'pill' ? c.acc : c.ink, upper: true, ls: 0.1 });
+        w = RBE.width(text.toUpperCase(), f.bb, 7 * PT, 0.1 * 7 * PT);
+        g.rect(x, y - 3.7, w + 4.4, 5.2, { fill: T.lab === 'pill' ? c.acc : c.acc, r: T.lab === 'pill' ? 2.6 : 0 });
+        g.text(text, x + 2.2, y, { font: f.bb, size: 7, fill: T.lab === 'pill' ? '#ffffff' : c.ink, upper: true, ls: 0.1 });
         return w + 4.4;
       }
       if (T.lab === 'italic') return g.text(text + (o.colon === false ? '' : ' :'), x, y, { font: f.hi, size: o.size || 9, fill: c.pri });
-      if (T.lab === 'mono') return g.text(text, x, y, { font: f.h, size: o.size || 6.6, fill: c.ink, upper: true, ls: 0.06 });
-      return g.text(text, x, y, { font: f.bb, size: o.size || 6.6, fill: o.fill || c.pri, upper: true, ls: 0.14 });
+      if (T.lab === 'mono') return g.text(text, x, y, { font: f.h, size: o.size || 7, fill: c.ink, upper: true, ls: 0.04 });
+      return g.text(text, x, y, { font: f.bb, size: o.size || 7, fill: o.fill || c.pri, upper: true, ls: 0.12 });
     };
     /* section heading with a line; returns the y where content can start */
     K.sub = function (text, x, y, w) {
@@ -110,14 +148,14 @@
       var fw = flex ? (w - fixed) / flex : 0, xs = [x];
       cols.forEach(function (cl) { xs.push(xs[xs.length - 1] + (cl.w || fw)); });
       var n = typeof rows === 'number' ? rows : rows.length, rowH = o.rowH || 7, headH = o.noHead ? 0 : (o.headH || 7.5), H = headH + n * rowH;
-      var hs = o.headSize || 6.4, hcol = T.th === 'fill' ? c.onPri : T.th === 'soft' ? c.pri : c.ink;
+      var hs = o.headSize || 7, hcol = T.th === 'fill' ? c.onPri : T.th === 'soft' ? c.pri : c.ink;
       if (!o.noHead) {
         if (T.th === 'fill' || T.th === 'soft') {
           g.rect(x, y, w, headH + (T.r ? T.r : 0), { fill: T.th === 'fill' ? c.pri : c.soft, r: T.r });
           if (T.r) g.rect(x, y + headH, w, T.r, { fill: '#ffffff' });
         } else if (T.th === 'line') { g.line(x, y, x + w, y, { stroke: c.pri, sw: 0.7 }); g.line(x, y + headH, x + w, y + headH, { stroke: c.pri, sw: 0.4 }); }
         cols.forEach(function (cl, k) {
-          var cx = (xs[k] + xs[k + 1]) / 2, cw = xs[k + 1] - xs[k], st = { font: f.bb, size: hs, fill: hcol, upper: T.lab !== 'italic', ls: T.lab === 'italic' ? 0 : 0.08 };
+          var cx = (xs[k] + xs[k + 1]) / 2, cw = xs[k + 1] - xs[k], st = { font: f.bb, size: hs, fill: hcol, upper: T.lab !== 'italic', ls: T.lab === 'italic' ? 0 : 0.06 };
           if (T.lab === 'italic') { st.font = f.h; st.size = hs + 1.2; }
           if (!cl.l) return;
           if (cl.v) { g.text(cl.l, cx + st.size * PT * 0.36, y + headH - 1.6, Object.assign(st, { rot: -90, maxW: headH - 2.6 })); return; }
@@ -148,6 +186,16 @@
           var cw = xs[k + 1] - xs[k], size = o.size || 8, by = y + headH + ri * rowH + rowH / 2 + size * PT * 0.36;
           var st = { font: (k === 0 && o.bold) || cols[k].b ? f.bb : f.b, size: size, fill: cols[k].mute ? c.mute : c.ink, maxW: cw - 2.4 };
           v = String(v);
+          if (cols[k].wrap && v.indexOf(' ') > 0 && RBE.width(v, st.font, size * PT, 0) > st.maxW * 1.12) {
+            /* a very long name: two lines instead of tiny letters */
+            var ws = v.split(' '), best = 1, bd = 1e9, full = RBE.width(v, st.font, size * PT, 0);
+            for (var q = 1; q < ws.length; q++) { var d = Math.abs(RBE.width(ws.slice(0, q).join(' '), st.font, size * PT, 0) - full / 2); if (d < bd) { bd = d; best = q; } }
+            var z2 = Math.min(size, Math.max(6.2, rowH / 2 / PT * 0.9)), cy = y + headH + ri * rowH + rowH / 2, ar = ARABIC.test(v);
+            [ws.slice(0, best).join(' '), ws.slice(best).join(' ')].forEach(function (ln, li) {
+              g.text(ln, ar ? xs[k + 1] - 1.6 : xs[k] + 1.6, cy + (li ? 0.92 : -0.14) * z2 * PT, Object.assign({}, st, { size: z2, anchor: ar ? 'end' : 'start' }));
+            });
+            return;
+          }
           if (ARABIC.test(v)) g.text(v, xs[k + 1] - 1.6, by, Object.assign(st, { anchor: 'end', size: size + 1 }));
           else if (cols[k].a === 'l') g.text(v, xs[k] + 1.6, by, st);
           else g.text(v, (xs[k] + xs[k + 1]) / 2, by, Object.assign(st, { anchor: 'middle' }));
@@ -213,18 +261,18 @@
   }
   function pgCalendar(X) {
     return mk(X, 'School Calendar', X.year, function (K, g, y) {
-      var c = K.c, f = K.f, hol = holidaySet(X), y1 = X.y1, cw = 56, gapx = 7, ch = 60.5;
+      var c = K.c, f = K.f, hol = holidaySet(X), y1 = X.y1, cw = 56, gapx = 7, ch = 60.5, accT = X.T.key === 'studio' ? c.ink : (c.accT || c.acc);
       for (var m = 0; m < 12; m++) {
         var mon = (8 + m) % 12, yr = mon >= 8 ? y1 : y1 + 1, x = X0 + (m % 3) * (cw + gapx), yy = y + Math.floor(m / 3) * ch;
         var lw = g.text(MONTHS[mon], x, yy + 5, { font: f.h, size: 11.5, fill: c.pri, upper: X.T.lab === 'chip' || X.T.lab === 'mono' });
         g.text(String(yr), x + cw, yy + 5, { font: f.b, size: 7.5, fill: c.mute, anchor: 'end' });
         g.line(x, yy + 7.2, x + cw, yy + 7.2, { stroke: c.acc, sw: 0.5 });
-        'MTWTFSS'.split('').forEach(function (d, i) { g.text(d, x + (i + 0.5) * 8, yy + 13, { font: f.bb, size: 6.6, fill: i === 6 ? c.acc : c.mute, anchor: 'middle' }); });
+        'MTWTFSS'.split('').forEach(function (d, i) { g.text(d, x + (i + 0.5) * 8, yy + 13, { font: f.bb, size: 7, fill: i === 6 ? accT : c.mute, anchor: 'middle' }); });
         var first = (new Date(yr, mon, 1).getDay() + 6) % 7, nd = new Date(yr, mon + 1, 0).getDate();
         for (var d = 1; d <= nd; d++) {
           var k = first + d - 1, cx = x + (k % 7 + 0.5) * 8, cy = yy + 19.6 + Math.floor(k / 7) * 6.7, isH = hol[yr + '-' + (mon + 1) + '-' + d], sun = k % 7 === 6;
           if (isH) g.circle(cx, cy - 1.25, 3, X.T.bw ? { stroke: c.ink, sw: 0.3 } : { fill: X.T.key === 'studio' ? c.acc : c.soft, stroke: X.T.key === 'studio' ? null : c.acc, sw: 0.25 });
-          g.text(String(d), cx, cy, { font: isH || sun ? f.bb : f.b, size: 7.6, fill: sun && !X.T.bw ? c.acc : c.ink, anchor: 'middle' });
+          g.text(String(d), cx, cy, { font: isH || sun ? f.bb : f.b, size: 7.6, fill: sun && !X.T.bw ? accT : c.ink, anchor: 'middle' });
         }
       }
       var ly = y + 4 * ch + 3;
@@ -256,19 +304,19 @@
       }
       y = K.sub('Weekly timetable', X0, y + 2, W);
       y = K.table(X0, y + 1, W, cols, rows(0, 4), { rowH: 14, size: 9.5 });
-      g.text('Midday break', 105, y + 4.3, { font: K.f.bb, size: 6.4, fill: K.c.mute, anchor: 'middle', upper: true, ls: 0.3 });
+      g.text('Midday break', 105, y + 4.3, { font: K.f.bb, size: 7, fill: K.c.mute, anchor: 'middle', upper: true, ls: 0.3 });
       y = K.table(X0, y + 6.4, W, cols, rows(4, 8), { rowH: 14, size: 9.5, noHead: true });
       y = K.sub('My classes', X0, y + 12, W);
       var cl = S.classes.map(function (c, i) { var n = RB.students(c).length; return [i + 1, c.name, c.level, c.book, n || '', '', '']; });
       while (cl.length < 8) cl.push([cl.length + 1, '', '', '', '', '', '']);
-      y = K.table(X0, y + 1, W, [{ l: 'No.', w: 10 }, { l: 'Class', w: 30, b: 1 }, { l: 'Level and stream', a: 'l' }, { l: 'Textbook', w: 42, a: 'l' }, { l: 'Students', w: 18 }, { l: 'Room', w: 16 }, { l: 'Hours\na week', w: 16 }], cl, { rowH: 8.6, headH: 9, size: 8.6 });
+      y = K.table(X0, y + 1, W, [{ l: 'No.', w: 10 }, { l: 'Class', w: 30, b: 1 }, { l: 'Level and stream', a: 'l', wrap: 1 }, { l: 'Textbook', w: 42, a: 'l', wrap: 1 }, { l: 'Students', w: 18 }, { l: 'Room', w: 16 }, { l: 'Hours\na week', w: 16 }], cl, { rowH: 8.6, headH: 9, size: 8.6 });
       K.field('Total hours a week', X0, y + 9, 70); K.field('Coordinator of the subject', X0 + 80, y + 9, 102);
     });
   }
 
-  function pgPlan(X, sem) {
+  function pgPlan(X, sem, lv) {
     return mk(X, 'Yearly Plan', 'Semester ' + sem, function (K, g, y) {
-      K.field('Level', X0, y + 3, 56); K.field('Textbook', X0 + 62, y + 3, 120);
+      K.field('Level', X0, y + 3, 96, lv && lv.level); K.field('Textbook', X0 + 102, y + 3, 80, lv && lv.book);
       var n = 21, top = y + 9;
       K.table(X0, top, W, [{ l: 'Week', w: 13 }, { l: 'Dates', w: 26 }, { l: 'Unit and theme', a: 'l' }, { l: 'Lessons and skills', w: 58, a: 'l' }, { l: 'Assessment', w: 30 }], n, { rowH: (BOT - top - 7.5) / n });
     });
@@ -317,14 +365,13 @@
     for (var p = 0; p < count; p++) {
       (function (from) {
         pages.push(mk(X, title, sub, function (K, g, y) {
-          var third = (W - 8) / 3;
-          K.field('Class', X0, y + 3, third, cls.name); K.field('Level', X0 + third + 4, y + 3, third, cls.level); K.field('Students', X0 + 2 * third + 8, y + 3, third, names.length ? String(names.length) : '');
-          if (o.note) g.text(o.note, X0 + W, y + 9.6, { font: K.f.b, size: 6.8, fill: K.c.mute, anchor: 'end' });
+                    K.field('Class', X0, y + 3, 46, cls.name); K.field('Level', X0 + 50, y + 3, 92, cls.level); K.field('Students', X0 + 146, y + 3, 36, names.length ? String(names.length) : '');
+          if (o.note) g.text(o.note, X0 + W, y + 9.6, { font: K.f.b, size: 7.2, fill: K.c.mute, anchor: 'end' });
           var top = y + (o.note ? 11.5 : 8), headH = o.headH || 9, chunk = names.slice(from, from + per);
           var n = !names.length ? 40 : count > 1 ? per + 3 : Math.min(50, Math.max(chunk.length + 2, 30));
           var rowH = Math.min(6.6, (BOT - top - headH) / n), rows = [];
           for (var i = 0; i < n; i++) rows.push([from + i + 1, chunk[i] || ''].concat(extraCols.map(function () { return ''; })));
-          K.table(X0, top, W, [{ l: 'No.', w: 8, mute: 1 }, { l: 'Full name', w: o.nameW || 56, a: 'l' }].concat(extraCols), rows, { rowH: rowH, headH: headH, size: Math.min(8.4, rowH * 1.55), zebra: true, headSize: o.headSize });
+          K.table(X0, top, W, [{ l: 'No.', w: 8, mute: 1 }, { l: 'Full name', w: o.nameW || 56, a: 'l', wrap: 1 }].concat(extraCols), rows, { rowH: rowH, headH: headH, size: Math.min(8.4, rowH * 1.55), zebra: true, headSize: o.headSize });
         }));
       })(start);
       start += per;
@@ -394,22 +441,22 @@
     var hh = 9.5, tab = 20, cells = ['Date', 'Class', 'Time'], cw = (w - tab) / 3;
     if (T.th === 'box') g.rect(x, y, tab, hh, { stroke: c.ink, sw: 0.45 }); else g.rect(x, y, tab, hh, { fill: c.pri, r: T.r });
     if (T.r && T.th !== 'box') g.rect(x + tab - T.r, y, T.r, hh, { fill: c.pri }), g.rect(x, y + hh - T.r, T.r, T.r, { fill: c.pri });
-    g.text('Lesson', x + tab / 2, y + hh / 2 + 0.9, { font: f.bb, size: 6.6, fill: T.th === 'box' ? c.ink : c.onPri, anchor: 'middle', upper: true, ls: 0.14 });
+    g.text('Lesson', x + tab / 2, y + hh / 2 + 0.9, { font: f.bb, size: 7, fill: T.th === 'box' ? c.ink : c.onPri, anchor: 'middle', upper: true, ls: 0.08 });
     g.rect(x, y, w, h, { stroke: T.th === 'box' ? c.ink : c.pri, sw: T.th === 'box' ? 0.45 : 0.4, r: T.r });
     g.line(x + tab, y + hh, x + w, y + hh, { stroke: T.th === 'box' ? c.ink : c.pri, sw: 0.3 });
     cells.forEach(function (l, k) {
       var cx = x + tab + k * cw;
       if (k) g.line(cx, y, cx, y + hh, { stroke: T.th === 'box' ? c.ink : c.pri, sw: 0.25 });
-      K.lab(l, cx + 2, y + 3.9, { plain: true, size: 5.6 });
+      K.lab(l, cx + 2, y + 4.1, { plain: true });
     });
     body(x + 4, y + hh + 0.6, w - 8, h - hh - 4.6);
   }
   function pgDaily(X) {
-    var S = X.S, per = S.p.perPage || 2, style = S.p.dailyStyle === 'register' ? 'register' : X.T.entry;
+    var S = X.S, per = RB.perPage(S.p), style = String(S.p.layout || '')[0] === 't' ? 'register' : X.T.entry;
     return mk(X, 'Daily Lesson Record', '', function (K, g, y) {
       var visa = S.p.visas !== false ? 24 : 0, i;
       if (style === 'register') {
-        var n = per * 2 + 1, top = y + 1, avail = BOT - visa - top - (visa ? 4 : 0);
+        var n = per, top = y + 1, avail = BOT - visa - top - (visa ? 4 : 0);
         K.table(X0, top, W, [{ l: 'Date', w: 20 }, { l: 'Class', w: 20 }, { l: 'Hour', w: 15 }, { l: 'Unit and lesson', w: 36, a: 'l' }, { l: 'Objectives, content and activities', a: 'l' }, { l: 'Homework', w: 28, a: 'l' }], n, { rowH: (avail - 8.5) / n, headH: 8.5 });
       } else {
         var top2 = y + 0.5, gapE = style === 'cahier' ? 3 : 4.5, av = BOT - visa - top2 - (visa ? 4.5 : 0), eh = (av - gapE * (per - 1)) / per;
@@ -478,7 +525,10 @@
     if (p.calendar) a.push(['School calendar', function () { add('School calendar', pgCalendar(X)); }]);
     if (p.holidays) a.push(['Holidays', function () { add('Holidays', pgHolidays(X)); }]);
     if (p.timetable) a.push(['Timetable and classes', function () { add('Timetable and classes', pgTimetable(X)); }]);
-    if (p.plan) a.push(['Yearly plan', function () { add('Yearly plan, semester 1', pgPlan(X, 1)); add('Yearly plan, semester 2', pgPlan(X, 2)); }]);
+    if (p.plan) a.push(['Yearly plan', function () {
+      var lvs = RB.levels(S);
+      lvs.forEach(function (lv) { [1, 2].forEach(function (sem) { add('Yearly plan' + (lv.level || lv.book ? ' · ' + (lv.level || lv.book) : lvs.length > 1 ? ' ' + (lvs.indexOf(lv) + 1) : '') + ' · semester ' + sem, pgPlan(X, sem, lv)); }); });
+    }]);
     if (p.rules) a.push(['Classroom rules', function () { add('Classroom rules', pgRules(X)); }]);
     if (p.meetings) a.push(['Meetings and leave', function () { add('Meetings and leave', pgMeetings(X)); }]);
     if (p.visits) a.push(['Visits and visas', function () { add('Visits and visas', pgVisits(X)); }]);
@@ -517,7 +567,7 @@
       if (p.reports > 0) add('Test report', pgTestReport(X), p.reports);
     }
     if (p.daily > 0) {
-      div('Daily Lesson Record', 'Every lesson, every class', [(p.daily * (p.dailyStyle === 'register' ? (p.perPage || 2) * 2 + 1 : (p.perPage || 2))) + ' lessons to record']);
+      div('Daily Lesson Record', 'Every lesson, every class', [RB.lessons(p) + ' lessons to record']);
       add('Daily lesson record', pgDaily(X), p.daily);
     }
     if (p.reflect || p.notes > 0) {
@@ -535,8 +585,14 @@
         if (s.opener && pages.length % 2 === 1) { notes = notes || pgNotes(X); pages.push(notes); }
         if (s.back && pages.length % 2 === 0) { pages.push(blank); }
       }
-      for (var k = 0; k < s.n; k++) pages.push(s.page);
+      for (var k = 0; k < s.n; k++) pages.push(p.pageNums && i > 0 && !s.opener && !s.back ? { base: s.page, num: 1 } : s.page);
       if (S.duplex && i === 0) pages.push(blank);
+    });
+    if (p.pageNums) pages.forEach(function (pg, i) {
+      if (!pg.num) return;
+      var g = new RBE.G();
+      g.text(String(i + 1), 105, 291.2, { font: T.f.b, size: 7.5, fill: T.c.mute, anchor: 'middle' });
+      pg.over = g; pg.w = pg.base.w; pg.h = pg.base.h;
     });
     return { sheets: sheets, pages: pages, X: X };
   };
