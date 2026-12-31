@@ -10,6 +10,8 @@
   var PX_MM = 96 / 25.4;
   var INDEX = window.PF_INDEX || [];
   var BASE = 'designs/';
+  var FILES = window.PF_FILES || null;   // single-file copy: every design file is inside the page
+  function asset(path) { return FILES && FILES[path] ? FILES[path] : BASE + path; }
   var FIELDS = [
     ['name', 'Full name', 'text', 'name'],
     ['role', 'Subject and level', 'text', 'organization-title'],
@@ -267,7 +269,7 @@
     if (own.k) { view.k = own.k; view.w = own.w; view.h = own.h; view.src = urls[own.k]; return view.src ? view : null; }
     var smp = D().pages[pg.sp];
     if (!own.off && smp && smp.im[b.id] && D().layouts[smp.l].name === pg.ln) {
-      view.src = BASE + D().key + '/' + smp.im[b.id]; view.fit = 1; view.dflt = 1; return view;
+      view.src = asset(D().key + '/' + smp.im[b.id]); view.fit = 1; view.dflt = 1; return view;
     }
     return null;
   }
@@ -350,7 +352,7 @@
   function sheetEl(pg, n) {
     var d = D(), li = layoutOf(pg), lay = d.layouts[li];
     var sheet = h('div', { 'class': 'sheet' });
-    sheet.appendChild(h('img', { 'class': 'bg', src: BASE + d.key + '/bg-' + li + '.svg', alt: '', draggable: 'false' }));
+    sheet.appendChild(h('img', { 'class': 'bg', src: asset(d.key + '/bg-' + li + '.svg'), alt: '', draggable: 'false' }));
     lay.pics.forEach(function (b) { sheet.appendChild(picEl(pg, b)); });
     pg.tb.forEach(function (tb, i) {
       var w = h('div', { 'class': 'tbw', 'data-i': i });
@@ -709,14 +711,14 @@
     box.textContent = '';
     $$('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-lv') === lv)); });
     INDEX.filter(function (d) { return !lv || d.level === lv; }).forEach(function (d) {
-      var img = h('img', { src: BASE + d.key + '/thumb.jpg', alt: 'Cover of the design ' + d.name, loading: 'lazy' });
+      var img = h('img', { src: asset(d.key + '/thumb.jpg'), alt: 'Cover of the design ' + d.name, loading: 'lazy' });
       var go = h('button', { type: 'button', 'class': 'btn gold' }, [state ? (state.design === d.key ? 'Continue with this design' : 'Change to this design') : 'Fill it in online']);
       var use = function () { choose(d.key); };
       img.onclick = use; go.onclick = use;
       var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [d.level === 'hs' ? 'High school' : 'Middle school'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
-      if (d.pptx && !FRAMED) kids.push(h('a', { 'class': 'btn line', href: BASE + d.key + '/' + d.pptx, download: d.pptx }, ['Download the PowerPoint']));
+      if (d.pptx && !FRAMED && !FILES) kids.push(h('a', { 'class': 'btn line', href: BASE + d.key + '/' + d.pptx, download: d.pptx }, ['Download the PowerPoint']));
       box.appendChild(h('article', { 'class': 'card' }, kids));
     });
   }
