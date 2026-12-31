@@ -155,9 +155,8 @@
         logoCard(g, X, 20, 20, 84, true);
         g.text(X.levelLine, 22, 186, { font: 'jo6', size: 8.5, fill: c.acc, upper: true, ls: 0.3 });
         g.text('Record Book', 21, 206, { font: 'pf7', size: 46, fill: c.onPri });
-        g.text('دفتر النصوص', 22, 218, { font: 'jo4', size: 15, fill: c.acc });
-        g.line(22, 226, 52, 226, { stroke: c.acc, sw: 0.9 });
-        idBlock(g, X, { x: 22, y: 241, w: 120, name: { font: 'pfi', size: 18, fill: c.onPri }, role: { font: 'jo4', size: 7.5, fill: '#aab6d3' }, school: { font: 'jo6', size: 10.5, fill: c.onPri }, small: { font: 'jo4', size: 8.5, fill: '#aab6d3' } });
+        g.line(22, 217, 52, 217, { stroke: c.acc, sw: 0.9 });
+        idBlock(g, X, { x: 22, y: 236, w: 120, name: { font: 'pfi', size: 18, fill: c.onPri }, role: { font: 'jo4', size: 7.5, fill: '#aab6d3' }, school: { font: 'jo6', size: 10.5, fill: c.onPri }, small: { font: 'jo4', size: 8.5, fill: '#aab6d3' } });
         g.text(X.year, 188, 271, { font: 'pf7', size: 19, fill: c.acc, anchor: 'end' });
       },
       divider: function (g, X, n, title, sub, items) {
@@ -202,10 +201,9 @@
         logoCard(g, X, 59, 35, 92, 2);
         g.path(P.arch(42, 68, 126, 172), { fill: '#fbf5e9', stroke: c.pri, sw: 1.1 });
         g.path(P.arch(46, 72, 118, 168), { stroke: c.acc, sw: 0.35 });
-        art.khatam(g, 105, 104, 11, c.pri, c.gold);
-        g.text('Record', 105, 140, { font: 'ma4', size: 42, fill: c.pri, anchor: 'middle', upper: true, ls: 0.06 });
-        g.text('Book', 105, 158, { font: 'ma4', size: 42, fill: c.pri, anchor: 'middle', upper: true, ls: 0.06 });
-        g.text('دفتر النصوص', 105, 171, { font: 'jo4', size: 15, fill: c.acc, anchor: 'middle' });
+        art.khatam(g, 105, 106, 11, c.pri, c.gold);
+        g.text('Record', 105, 145, { font: 'ma4', size: 42, fill: c.pri, anchor: 'middle', upper: true, ls: 0.06 });
+        g.text('Book', 105, 163, { font: 'ma4', size: 42, fill: c.pri, anchor: 'middle', upper: true, ls: 0.06 });
         g.rect(84, 177, 42, 8.4, { fill: c.pri, r: 4.2 });
         g.text(X.year, 105, 182.9, { font: 'jo6', size: 9, fill: c.onPri, anchor: 'middle', ls: 0.1 });
         idBlock(g, X, { x: 105, y: 202, anchor: 'middle', w: 104, name: { font: 'ma4', size: 16, fill: c.ink }, role: { font: 'jo6', size: 7, fill: c.acc }, gapRole: 9, school: { font: 'jo6', size: 10, fill: c.pri }, small: { font: 'jo4', size: 8, fill: c.mute }, gapSchool: 5.5 });
@@ -253,9 +251,8 @@
         if (X.logo) { g.rect(53, 24, 104, 25.5, { fill: '#ffffff', stroke: c.pri, sw: 0.25 }); g.image(X.logo, 56, 26.5, 98, 20.5, { contain: true }); }
         g.rect(30, 86, 150, 120, { fill: '#ffffff', stroke: c.pri, sw: 0.9, r: 7 });
         g.rect(32.6, 88.6, 144.8, 114.8, { stroke: c.pri, sw: 0.25, r: 5 });
-        g.text('Record Book', 105, 114, { font: 'lo7', size: 34, fill: c.pri, anchor: 'middle' });
-        g.text('دفتر النصوص', 105, 126, { font: 'lo4', size: 14, fill: c.pri, anchor: 'middle' });
-        art.fleuron(g, 105, 134, 56, c.pri);
+        g.text('Record Book', 105, 117, { font: 'lo7', size: 34, fill: c.pri, anchor: 'middle' });
+        art.fleuron(g, 105, 131, 56, c.pri);
         [['Teacher', X.name], ['Subject', X.subject], ['School', X.school], ['School year', X.year]].forEach(function (r, i) {
           var y = 151 + i * 13.5, lw = g.text(r[0], 42, y, { font: 'loi', size: 11, fill: c.pri });
           g.line(44 + lw, y + 0.8, 168, y + 0.8, { stroke: c.rule, sw: 0.25, dash: [0.4, 1], cap: 1 });
@@ -316,7 +313,6 @@
         g.line(14, 192, 40, 192, { stroke: c.acc, sw: 1.4 });
         idBlock(g, X, { x: 14, y: 209, w: 180, name: { font: 'sg5', size: 19, fill: '#ffffff' }, role: { font: 'in6', size: 7.5, fill: c.acc }, gapRole: 16, school: { font: 'in6', size: 10.5, fill: '#ffffff' }, small: { font: 'in4', size: 8.5, fill: '#bdbdbd' } });
         g.text(X.levelLine, 14, 283, { font: 'in6', size: 7.5, fill: '#bdbdbd', upper: true, ls: 0.25 });
-        g.text('دفتر النصوص', 196, 283, { font: 'in4', size: 13, fill: '#ffffff', anchor: 'end' });
       },
       divider: function (g, X, n, title, sub, items) {
         g.text('0' + n, 10, 150, { font: 'sg7', size: 190, fill: c.pri });
@@ -367,9 +363,8 @@
         art.branch(g, 4, 293, 42, 232, 14, leaf, { n: 8, s: 1.4, berries: 1 });
         art.branch(g, 204, 6, 150, 92, 22, leaf, { n: 12, s: 1.35, berries: 1 });
         logoCard(g, X, 28, 28, 86, false);
-        g.text('Record Book', 105, 128, { font: 'fr6', size: 41, fill: c.pri, anchor: 'middle' });
-        g.text('School year ' + X.year, 105, 141, { font: 'fri', size: 15, fill: c.acc, anchor: 'middle' });
-        g.text('دفتر النصوص', 105, 154, { font: 'jo4', size: 14, fill: c.sage, anchor: 'middle' });
+        g.text('Record Book', 105, 134, { font: 'fr6', size: 41, fill: c.pri, anchor: 'middle' });
+        g.text('School year ' + X.year, 105, 148, { font: 'fri', size: 15, fill: c.acc, anchor: 'middle' });
         g.rect(50, 170, 110, 44, { fill: c.soft, r: 7 });
         idBlock(g, X, { x: 105, y: 186, anchor: 'middle', w: 100, name: { font: 'fr6', size: 15.5, fill: c.pri }, gapName: 6.5, role: { font: 'jo6', size: 7, fill: c.acc }, gapRole: 9.5, school: { font: 'jo6', size: 10, fill: c.ink } });
         smallLines(g, X, 105, 226, 92, { font: 'jo4', size: 8.5, fill: c.mute, anchor: 'middle' });
@@ -425,7 +420,6 @@
         });
         var seed = 7, x = 68;
         while (x < 142) { seed = (seed * 73 + 11) % 97; var w = 0.3 + (seed % 4) * 0.3; g.rect(x, 243, w, 13, { fill: c.ink }); x += w + 0.5 + (seed % 3) * 0.35; }
-        g.text('دفتر النصوص', 105, 268, { font: 'in4', size: 12, fill: c.ink, anchor: 'middle' });
       },
       divider: function (g, X, n, title, sub, items) {
         g.rect(10, 10, 190, 277, { stroke: c.ink, sw: 0.7 });
