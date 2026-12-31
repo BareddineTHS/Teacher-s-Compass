@@ -1,0 +1,98 @@
+/* The living compass (assets/js/compass.js). Loaded last. Remove this file and compass.js,
+   and put data-vy-theme back on the two compass buttons, to return to the simple switch. */
+
+/* ---------- colours of the rose: day, night, and the five accents ---------- */
+:root { --tc-c1: #FFFEF6; --tc-c2: #EADDBF; --tc-c3: #CFBF9B; --tc-c4: #A08C62; --tc-g1: #FFF0BF; --tc-g2: #E2BC5E; --tc-g3: #B98C2E; --tc-g4: #86601A; }
+:root[data-theme="dark"] { --tc-c1: #FFFFFF; --tc-c2: #DDE4F4; --tc-c3: #AEB8D2; --tc-c4: #76819E; }
+:root[data-accent="saffron"] { --star: #F0A04B; --saffron: #A8581A; --saffron-soft: #FBE9D6; --tc-g1: #FFE0B8; --tc-g2: #F0A04B; --tc-g3: #C97A26; --tc-g4: #8E4F10; }
+:root[data-accent="blue"] { --star: #8FC0F0; --saffron: #2B5C94; --saffron-soft: #E3EEF9; --tc-g1: #DDEDFC; --tc-g2: #8FC0F0; --tc-g3: #5B93CC; --tc-g4: #2F5F97; }
+:root[data-accent="green"] { --star: #8FD19E; --saffron: #2F6B3D; --saffron-soft: #E2F1E4; --tc-g1: #DAF3DE; --tc-g2: #8FD19E; --tc-g3: #58A56B; --tc-g4: #2F6B3D; }
+:root[data-accent="rose"] { --star: #F2A7BD; --saffron: #9C3A5A; --saffron-soft: #FAE6EC; --tc-g1: #FCDDE6; --tc-g2: #F2A7BD; --tc-g3: #CF7391; --tc-g4: #9C3A5A; }
+:root[data-theme="dark"][data-accent="saffron"] { --saffron: #F0A04B; --saffron-soft: #3B2613; --teal: #F3B777; }
+:root[data-theme="dark"][data-accent="blue"] { --saffron: #8FC0F0; --saffron-soft: #1A2A40; --teal: #A9CFF4; }
+:root[data-theme="dark"][data-accent="green"] { --saffron: #8FD19E; --saffron-soft: #1B3021; --teal: #A9DDB5; }
+:root[data-theme="dark"][data-accent="rose"] { --saffron: #F2A7BD; --saffron-soft: #3A1C27; --teal: #F5BCCD; }
+.tc-c1 { stop-color: var(--tc-c1); } .tc-c2 { stop-color: var(--tc-c2); } .tc-c3 { stop-color: var(--tc-c3); } .tc-c4 { stop-color: var(--tc-c4); }
+.tc-g1 { stop-color: var(--tc-g1); } .tc-g2 { stop-color: var(--tc-g2); } .tc-g3 { stop-color: var(--tc-g3); } .tc-g4 { stop-color: var(--tc-g4); }
+
+/* ---------- the home compass ---------- */
+.tc-compass { cursor: default; -webkit-user-select: none; user-select: none; }
+.tc-compass.tc-ready > .banner-logo, .tc-compass.tc-ready > .vy-ring:not(.tc-ring) { display: none; }
+.tc-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tc-face { opacity: 0; transition: opacity .7s ease; }
+:root[data-theme="dark"] .tc-face { opacity: 1; }
+.tc-ring { font-family: var(--font-display); }
+.tc-rose { transform-origin: 50% 50%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
+.tc-nglow { opacity: 0; transition: opacity .7s ease; }
+:root[data-theme="dark"] .tc-nglow { opacity: 1; }
+.tc-sheen { opacity: 0; transform-origin: 50% 50%; }
+.tc-btn { all: unset; position: absolute; inset: 0; border-radius: 50%; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.tc-grab .tc-btn { cursor: grabbing; }
+.tc-btn:focus-visible { outline: 2px solid var(--star); outline-offset: 6px; }
+.tc-mode { position: absolute; right: 4%; bottom: 4%; width: 21%; min-width: 30px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #2B1A14; color: var(--star); border: 1.5px solid var(--star); box-shadow: 0 4px 12px rgba(0,0,0,.4); pointer-events: none; transition: transform .25s ease, background-color .4s ease; }
+.tc-mode svg { grid-area: 1 / 1; width: 58%; height: 58%; transition: opacity .35s ease, transform .5s ease; }
+.tc-moon { opacity: 0; transform: rotate(-60deg) scale(.6); }
+:root[data-theme="dark"] .tc-mode { background: #101632; }
+:root[data-theme="dark"] .tc-sun { opacity: 0; transform: rotate(60deg) scale(.6); }
+:root[data-theme="dark"] .tc-moon { opacity: 1; transform: none; }
+.tc-compass:hover .tc-mode, .tc-btn:focus-visible ~ .tc-mode { transform: scale(1.12); }
+
+/* the North Star, night only */
+.tc-polaris { all: unset; position: absolute; left: 62%; top: -9%; width: 44px; height: 44px; display: none; place-items: center; cursor: pointer; color: #FFF4D2; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.tc-polaris svg { width: 15px; height: 15px; filter: drop-shadow(0 0 5px rgba(255,244,210,.9)); transition: transform .2s ease; }
+.tc-polaris:hover svg, .tc-polaris:focus-visible svg { transform: scale(1.5) rotate(45deg); }
+.tc-polaris:focus-visible { outline: 2px solid var(--star); outline-offset: -8px; }
+:root[data-theme="dark"] .tc-polaris { display: grid; }
+.tc-shoot { position: absolute; z-index: 2; right: 6%; top: 12%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #FFF4D2, rgba(255,244,210,0)); transform-origin: 0 50%; pointer-events: none; opacity: 0; }
+
+/* phones: a real, solid compass at the top right of the banner instead of a faint mark */
+@media (max-width: 700px) {
+  .vy-dial.tc-ready { right: 14px; top: 16px; width: 104px; opacity: 1; pointer-events: auto; }
+  .vy-dial.tc-ready::before { inset: -10%; }
+  .tc-ready .tc-ring text { display: none; }
+  .banner-inner:has(.tc-ready) .banner-text { padding-right: 112px; min-height: 108px; }
+  .tc-mode { width: 30px; right: -2%; bottom: -2%; }
+  .tc-polaris { left: 48%; top: -24%; }
+}
+@media (max-width: 350px) {
+  .vy-dial.tc-ready { width: 84px; right: 10px; }
+  .banner-inner:has(.tc-ready) .banner-text { padding-right: 90px; }
+}
+
+/* ---------- small compasses: header and footer ---------- */
+.vy-foot-compass[data-tc-toggle] { position: relative; }
+.site-header .brand-mark, .site-footer .brand-mark { transform-origin: 50% 50%; }
+
+/* ---------- the colours bar ---------- */
+.tc-colours { position: fixed; left: 50%; bottom: 132px; z-index: 301; transform: translate(-50%, 12px); opacity: 0; display: flex; align-items: center; gap: .55rem; max-width: calc(100vw - 20px); padding: .55rem .7rem .55rem 1rem; border-radius: 999px; background: #2B1A14; color: #F8EBD2; border: 1px solid var(--star); box-shadow: 0 12px 34px rgba(0,0,0,.45); transition: opacity .22s ease, transform .22s ease; }
+.tc-colours[hidden] { display: none; }
+.tc-colours.on { opacity: 1; transform: translate(-50%, 0); }
+.tc-colours b { font-size: .86rem; white-space: nowrap; margin-right: .2rem; }
+.tc-colours [role="radio"] { all: unset; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25), inset 0 6px 8px rgba(255,255,255,.35); transition: transform .15s ease; }
+.tc-colours [role="radio"]:hover { transform: scale(1.1); }
+.tc-colours [role="radio"][aria-checked="true"] { box-shadow: inset 0 0 0 2px rgba(0,0,0,.25), inset 0 6px 8px rgba(255,255,255,.35), 0 0 0 2px #2B1A14, 0 0 0 4px #F8EBD2; }
+.tc-colours button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.tc-colours-x { all: unset; width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 1.3rem; line-height: 1; color: #E0CDAE; }
+.tc-colours-x:hover { background: rgba(248,235,210,.12); }
+.tc-toast-small { display: block; font-weight: 400; font-size: .8rem; color: #E0CDAE; margin-top: .1rem; }
+.vy-toast:has(.tc-toast-small) { border-radius: 18px; }
+
+/* ---------- sparkles ---------- */
+.tc-burst { position: fixed; z-index: 302; width: 0; height: 0; pointer-events: none; }
+.tc-burst i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; background: var(--star); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; }
+.tc-burst i:nth-child(3n) { background: #FFF4D2; width: 7px; height: 7px; }
+.tc-burst i:nth-child(4n) { background: #C1272D; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tc-sheen.go { animation: tc-sheen 1.5s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes tc-sheen { 0% { opacity: 0; transform: rotate(-70deg); } 18% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: rotate(250deg); } }
+  .tc-burst i { animation: tc-burst .95s cubic-bezier(.15,.7,.3,1) both; }
+  @keyframes tc-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(1.1); } }
+  .tc-shoot { animation: tc-shoot 1.1s ease-out both; }
+  @keyframes tc-shoot { 0% { opacity: 0; transform: rotate(162deg) translateX(0) scaleX(.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(162deg) translateX(-62vw) scaleX(1.6); } }
+  .brand:hover .brand-mark, .brand:focus-visible .brand-mark { animation: tc-wig .7s ease both; }
+  @keyframes tc-wig { 0% { transform: rotate(0); } 30% { transform: rotate(16deg); } 60% { transform: rotate(-9deg); } 100% { transform: rotate(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-face, .tc-nglow, .tc-mode, .tc-mode svg, .tc-colours { transition: none; }
+}

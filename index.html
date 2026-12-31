@@ -21,7 +21,9 @@
 <link rel="stylesheet" href="assets/css/designs/22-plannings.css">
 <link rel="stylesheet" href="assets/css/designs/23-motion.css">
 <link rel="stylesheet" href="assets/css/designs/24-shelf.css">
+<link rel="stylesheet" href="assets/css/designs/23-compass.css">
 <script src="assets/js/voyage.js"></script>
+<script src="assets/js/compass.js"></script>
 </head>
 <body>
 <!--SITE-START-->
@@ -135,7 +137,7 @@
             <button class="btn btn-ghost" type="button" data-open-search>Search every file</button>
           </div>
         </div>
-        <button type="button" class="vy-dial" data-vy-theme aria-label="Switch between day mode and night mode">
+        <div class="vy-dial tc-compass" data-tc-compass>
           <svg class="vy-ring" aria-hidden="true" viewBox="-18 -18 276 276">
             <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
             <circle cx="120" cy="120" r="104" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="1.2 9.691" opacity=".8"/>
@@ -143,7 +145,7 @@
             <g fill="currentColor" font-size="13" font-weight="700" text-anchor="middle"><text x="120" y="2">N</text><text x="244" y="125">E</text><text x="120" y="249">S</text><text x="-4" y="125">W</text></g>
           </svg>
           <svg class="banner-logo" aria-hidden="true"><use href="#logo"/></svg>
-        </button>
+        </div>
       </div>
       <nav class="wrap vy-route" aria-label="Where do you want to go?">
         <svg class="vy-route-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 160 -6, 330 46, 500 20 S 840 -4, 1000 22" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
@@ -619,7 +621,7 @@
   </div>
   <div class="wrap vy-foot">
     <div class="footer-brand">
-      <button type="button" class="vy-foot-compass" data-vy-theme aria-label="Switch between day mode and night mode"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg></button>
+      <button type="button" class="vy-foot-compass" data-tc-toggle aria-pressed="false" aria-label="Switch between day mode and night mode"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg></button>
       <div>
         <p class="footer-name">Teacher's Compass</p>
         <p class="muted">Free English materials for Moroccan middle and high school classrooms.</p>
