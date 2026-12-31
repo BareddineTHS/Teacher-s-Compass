@@ -20,6 +20,13 @@
   }
   applyAccent(get(AKEY));
 
+  /* iPhone keeps the icon it sees at the moment the site is added to the Home Screen and never changes it.
+     So a phone that is in dark mode at that moment is offered the night icon. Every other case keeps the day icon. */
+  try {
+    var ti = document.getElementById("tcTouchIcon");
+    if (ti && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ti.href = ti.href.replace("apple-touch-icon.png", "apple-touch-icon-night.png");
+  } catch (e) {}
+
   /* ---------- small helpers: toast, sparkles, secrets ---------- */
   var toastTimer;
   function toast(text, small) {
