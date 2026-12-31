@@ -60,3 +60,24 @@
 .pl-help { margin: 1rem 0 0; padding-top: .8rem; border-top: 1px dashed var(--line); color: var(--muted); font-size: .92rem; }
 .pl-help a { color: var(--teal); font-weight: 700; }
 .vy-office-contact { width: min(1100px, calc(100% - 2rem)); margin: 0 auto 2.5rem; }
+
+/* home: one row for all plannings */
+.pl-one > .section-head, .pl-one .section-head { display: none; }
+.pl-band { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.4rem; padding: .9rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pl-band:hover { border-color: var(--teal); }
+.pl-fan { display: flex; padding-left: 26px; }
+.pl-fan img { width: 104px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 4px; background: #fff; margin-left: -26px; box-shadow: 0 3px 8px rgba(60, 30, 10, .18); }
+.pl-fan img:nth-child(1) { transform: rotate(-4deg); } .pl-fan img:nth-child(3) { transform: rotate(3deg); }
+.pl-band-t { display: grid; gap: .15rem; min-width: 0; }
+.pl-band-t b { font-family: var(--font-display, "Libre Baskerville", serif); font-size: 1.25rem; }
+.pl-band-t i { font-style: normal; color: var(--muted); }
+.pl-band em { font-style: normal; font-weight: 700; padding: .6rem 1.1rem; border-radius: 999px; background: var(--teal); color: #fff; white-space: nowrap; }
+.pl-back { display: inline-flex; align-items: center; min-height: 40px; margin: -.3rem 0 .3rem; padding: 0; border: 0; background: none; color: var(--teal); font: inherit; font-weight: 700; cursor: pointer; }
+.pl-dlg .pl-rows { margin-top: .2rem; }
+@media (max-width: 640px) {
+  .pl-band { grid-template-columns: auto 1fr; gap: .9rem; padding: .8rem; }
+  .pl-fan img { width: 64px; } .pl-fan img:nth-child(2) { display: none; }
+  .pl-band-t b { font-size: 1.05rem; } .pl-band-t i { font-size: .88rem; }
+  .pl-band em { grid-column: 1 / -1; text-align: center; }
+  .pl-dlg .pl-row:nth-child(n+5) { display: grid !important; }
+}

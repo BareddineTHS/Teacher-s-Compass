@@ -42,8 +42,7 @@ window.SITE = {
   whatsNew: [
     { date: "2026-12-31", text: "Annual plannings in eight designs for all 11 textbooks, as PDF and PowerPoint.", link: "#home" },
     { date: "2026-12-31", text: "A simpler home page: open your textbook and its units in one click.", link: "#home" },
-    { date: "2026-12-31", text: "Oral exam lessons for applicants: 77 pages for high school and 55 for middle school.", link: "#applicants" },
-    { date: "2026-12-31", text: "Night mode: tap the compass.", link: "" }
+    { date: "2026-12-31", text: "Oral exam lessons for applicants: 78 pages for high school and 55 for middle school.", link: "#applicants" }
   ],
 
   /* ---- Help with Microsoft Office ----

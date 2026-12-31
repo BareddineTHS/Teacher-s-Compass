@@ -21,13 +21,13 @@
   /* ---------- the picker ---------- */
   var dlg, lastFocus;
   function close() { if (!dlg) return; var d = dlg; dlg = null; d.classList.add("pl-out"); setTimeout(function () { d.remove(); }, 150); document.documentElement.classList.remove("pl-lock"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  function open(name) {
+  function open(name, fromList) {
     var set = P[name]; if (!set) return;
     close(); lastFocus = document.activeElement;
     var bk = books.filter(function (b) { return b.name === name; })[0] || {};
     dlg = document.createElement("div"); dlg.className = "pl-dlg"; dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "Annual planning, " + name);
     dlg.innerHTML = '<div class="pl-box"><button type="button" class="pl-x" aria-label="Close">×</button>' +
-      '<p class="pl-kicker">Annual planning 2026–27' + (bk.level ? " · " + esc(bk.level) : "") + "</p><h2>" + esc(name) + "</h2>" +
+      (fromList ? '<button type="button" class="pl-back" data-planning-list="1">‹ All textbooks</button>' : "") + '<p class="pl-kicker">Annual planning 2026–27' + (bk.level ? " · " + esc(bk.level) : "") + "</p><h2>" + esc(name) + "</h2>" +
       '<p class="pl-note">Eight designs with the same content. Pick the one you like. The PowerPoint file is the one you can edit.</p>' +
       '<div class="pl-grid">' + set.designs.map(function (d) {
         var nm = d.file;
@@ -44,22 +44,36 @@
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dlg && !$(".viewer:not([hidden])")) close(); });
   window.addEventListener("hashchange", close);
-  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-planning]"); if (b) { e.preventDefault(); open(b.getAttribute("data-planning")); } });
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-planning]"); if (b) { e.preventDefault(); open(b.getAttribute("data-planning"), !!b.getAttribute("data-from-list")); } });
 
-  /* ---------- home: one row per textbook ---------- */
-  function home() {
-    var rec = $("#homeRecent"); if (!rec || !books.length) return;
-    var sec = rec.closest(".section"), note = sec && $(".dx-head-note", sec), all = sec && $(".dx-all", sec);
-    rec.classList.add("pl-home");
-    rec.innerHTML = '<div class="pl-rows">' + books.map(function (b) {
-      return '<button type="button" class="pl-row" data-planning="' + esc(b.name) + '"><img src="' + pic(b.name, 1) + '" alt="" loading="lazy">' +
+  /* ---------- the list of textbooks (opens from the home row) ---------- */
+  function rows() {
+    return '<div class="pl-rows">' + books.map(function (b) {
+      return '<button type="button" class="pl-row" data-planning="' + esc(b.name) + '" data-from-list="1"><img src="' + pic(b.name, 1) + '" alt="" loading="lazy">' +
         "<span><b>" + esc(b.name) + '</b><i>' + esc(b.level || b.stage || "") + '</i></span><em>8 designs</em></button>';
     }).join("") + "</div>";
-    if (note) note.textContent = "One planning for each textbook, in eight designs. PDF to print, PowerPoint to edit.";
+  }
+  function openList() {
+    close(); lastFocus = document.activeElement;
+    dlg = document.createElement("div"); dlg.className = "pl-dlg"; dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "Annual plannings");
+    dlg.innerHTML = '<div class="pl-box"><button type="button" class="pl-x" aria-label="Close">×</button><p class="pl-kicker">Ready to print</p><h2>Annual plannings 2026–27</h2>' +
+      '<p class="pl-note">Choose your textbook. Each planning comes in eight designs, as PDF to print and PowerPoint to edit.</p>' + rows() + "</div>";
+    document.body.appendChild(dlg); document.documentElement.classList.add("pl-lock");
+    dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest(".pl-x")) close(); });
+    $(".pl-x", dlg).focus();
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-planning-list]")) { e.preventDefault(); openList(); } });
+
+  /* ---------- home: one row that opens the plannings ---------- */
+  function home() {
+    var rec = $("#homeRecent"); if (!rec || !books.length) return;
+    var sec = rec.closest(".section"), all = sec && $(".dx-all", sec);
+    if (sec) sec.classList.add("pl-one");
     if (all) all.remove();
-    var more = document.createElement("button"); more.type = "button"; more.className = "pl-more"; more.textContent = "Show all " + books.length + " textbooks";
-    more.addEventListener("click", function () { rec.classList.add("pl-all"); more.remove(); });
-    rec.after(more);
+    var b0 = books[0].name;
+    rec.classList.add("pl-home");
+    rec.innerHTML = '<button type="button" class="pl-band" data-planning-list="1"><span class="pl-fan"><img src="' + pic(b0, 5) + '" alt=""><img src="' + pic(b0, 6) + '" alt=""><img src="' + pic(b0, 1) + '" alt=""></span>' +
+      '<span class="pl-band-t"><b>Annual plannings 2026–27</b><i>' + books.length + ' textbooks, eight designs each. PDF to print, PowerPoint to edit.</i></span><em>Choose your textbook</em></button>';
   }
 
   /* ---------- book panel: the planning tile opens the picker ---------- */
