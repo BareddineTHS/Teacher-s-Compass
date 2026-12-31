@@ -48,18 +48,20 @@ The site updates within a minute or two.
 
 ## Forms (already connected)
 
-The contact form and the forum uploads are sent by **FormSubmit** (free, no account)
+The contact form is sent by **FormSubmit** (free, no account)
 to the email in `formsEmail` in `content.js`.
 
 - **One-time step:** the first message sent from the live site triggers an email from
   FormSubmit titled "Action Required: Activate FormSubmit". Click **Activate Form**.
   From then on every message arrives in your inbox.
 - Contact messages arrive as an email. Press Reply to answer the sender.
-- Forum uploads arrive as an email with the files attached (up to 10 MB in total).
-  Bigger files can be shared as a Google Drive link in the form.
 
-How forum approval works: if you approve an upload, put the file in your public Drive
-and add it to `forumPosts` in `content.js`. Only then does it appear on the site.
+## Teacher uploads
+
+The form on the Forum page sends files to a Google script (`forumScript` in `content.js`), which saves
+them in a **private** Drive folder and adds a row to a tracker sheet. Nothing is published by itself:
+a file appears on the site only when it is added to `forumPosts` in `content.js`, after the owner's yes.
+While `forumScript` is empty the form sends nothing and says so.
 
 ## The Drive libraries
 
