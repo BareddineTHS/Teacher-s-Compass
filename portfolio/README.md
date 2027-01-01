@@ -5,10 +5,11 @@ adds photos and downloads the result as a PDF (through the browser's print windo
 the PowerPoint template instead. Everything stays in the visitor's browser (IndexedDB); nothing is uploaded.
 
 - `index.html`, `app.css`, `app.js`: the tool. It knows nothing about any particular design.
-- `designs/<key>/`: one design pack (`data.js`, `bg-N.svg`, `thumb.jpg`, the `.pptx`), listed in `designs/index.js`.
+- `designs/<key>/`: one design pack (`data.js`, `bg-N.svg`, `thumb.jpg`), listed in `designs/index.js`.
 - `fonts/`: open fonts with the same widths as the Office fonts used in the templates
   (Arimo = Arial, Gelasio = Georgia, Selawik = Segoe UI, Carlito = Calibri, Caladea = Cambria, Cousine = Courier New).
 - `tools/export_design.py`: makes a design pack from a PowerPoint template.
+- `tools/fix_art.py`: already run on every pack (1 Jan 2027). Takes the school year out of the cover pictures of Gallery, Horizon, Journal, Letter and Stars and makes it a text box, lets the Journey cover follow "Subject and level", and tidies the Letter openers and the Stars philosophy page. Run it again after exporting one of these designs from its PowerPoint.
 
 ## Add or replace a design
 
@@ -19,3 +20,12 @@ all text in text placeholders, all photo spots in picture placeholders, and the 
 placeholder numbers as the other designs, so that a teacher can change design without losing their text.
 The machine that runs the exporter needs LibreOffice, poppler and the fonts above installed
 (with Segoe UI aliased to Selawik and Georgia to Gelasio), so that the decoration is drawn with the same fonts as the page.
+
+## The PowerPoint files
+
+They belong in the GitHub release with the tag `portfolio-powerpoints`, not in the website: 20 files of
+11 to 22 MB would fill a third of GitHub Pages' 1 GB. `pptxUrl` in `app.js` makes the links.
+File names there: every space, bracket or dash becomes one hyphen, for example
+`Portfolio template - Edition (High school).pptx` is `Portfolio-template-Edition-High-school.pptx`.
+To replace a file, upload the new one to the same release under the same name. The link stays the same.
+Never add `.pptx` files to this folder.
