@@ -196,7 +196,7 @@
       for (i = 1; i < n; i++) g.line(x, y + headH + i * rowH, x + w, y + headH + i * rowH, { stroke: c.grid, sw: 0.2 });
       for (j = 1; j < cols.length; j++) {
         g.line(xs[j], y + headH, xs[j], y + H, { stroke: c.grid, sw: 0.2 });
-        if (!o.noHead && T.th === 'line' && (cols[j].open || cols[j - 1].open)) g.line(xs[j], y, xs[j], y + headH, { stroke: c.grid, sw: 0.2 });   // date boxes need their sides
+        if (!o.noHead && T.th === 'line' && cols.some(function (cl) { return cl.open; })) g.line(xs[j], y, xs[j], y + headH, { stroke: c.grid, sw: 0.2 });   // a table with date boxes: every column line runs through the heading
         if (!o.noHead && T.th !== 'line') g.line(xs[j], y, xs[j], y + headH, (T.th === 'fill' && !cols[j].open && !cols[j - 1].open) ? { stroke: '#ffffff', sw: 0.2, op: 0.55 } : { stroke: c.grid, sw: 0.2 });   // the same line as in the rows, from the top edge to the heading's foot
       }
       if (T.th === 'line') { g.line(x, y + H, x + w, y + H, { stroke: c.pri, sw: 0.4 }); if (o.noHead) g.line(x, y, x + w, y, { stroke: c.pri, sw: 0.4 }); }
