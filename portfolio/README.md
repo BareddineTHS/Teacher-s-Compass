@@ -19,3 +19,12 @@ all text in text placeholders, all photo spots in picture placeholders, and the 
 placeholder numbers as the other designs, so that a teacher can change design without losing their text.
 The machine that runs the exporter needs LibreOffice, poppler and the fonts above installed
 (with Segoe UI aliased to Selawik and Georgia to Gelasio), so that the decoration is drawn with the same fonts as the page.
+
+## The PowerPoint files
+
+They belong in the GitHub release with the tag `portfolio-powerpoints`, not in the website: 20 files of
+11 to 22 MB would fill a third of GitHub Pages' 1 GB. `pptxUrl` in `app.js` makes the links.
+File names there: every space, bracket or dash becomes one hyphen, for example
+`Portfolio template - Edition (High school).pptx` is `Portfolio-template-Edition-High-school.pptx`.
+To replace a file, upload the new one to the same release under the same name. The link stays the same.
+Before this version goes live: check all 20 links, then leave the `.pptx` files out of what is merged.

@@ -1454,9 +1454,15 @@
         var pb = h('button', { type: 'button', 'class': 'btn line' }, ['Download the PowerPoint']);
         pb.onclick = function () { say('Not in this preview', lite && !FRAMED ? 'To keep this preview file small, the PowerPoint files are not packed inside it. On the website itself this button downloads the PowerPoint file.' : 'The preview inside Claude cannot save files. On the website itself this button downloads the PowerPoint file.'); };
         kids.push(pb);
-      } else if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: asset(d.key + '/' + d.pptx), download: d.pptx }, ['Download the PowerPoint']));
+      } else if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: pptxUrl(d.pptx), rel: 'noopener' }, ['Download the PowerPoint']));
       box.appendChild(h('article', { 'class': 'card' }, kids));
     });
+  }
+  /* The PowerPoint files are not part of the website (they would fill GitHub Pages' 1 GB): they are in the
+     GitHub release "portfolio-powerpoints". Names there have hyphens instead of spaces and brackets. */
+  function pptxUrl(name) {
+    return 'https://github.com/bareddineths/teacher-s-compass/releases/download/portfolio-powerpoints/' +
+      name.replace(/[^A-Za-z0-9_.]+/g, '-').replace(/-\./g, '.');
   }
   function choose(key) {
     var tt = $('#toast'); if (tt) tt.hidden = true;
