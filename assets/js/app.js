@@ -908,6 +908,7 @@
     { q: /\bportfolios?\b/, html: '<a class="g-go" href="portfolio/index.html"><b>Portfolio maker</b><span>fill in your details, download your portfolio</span></a>' },
     { q: /\b(?:national|bac|baccalaureate) exams?\b|\bexam papers?\b|\bnational\b/, html: '<a class="g-go" href="exam/index.html"><b>2nd Bac national exam</b><span>past papers and answer keys</span></a>' }
   ];
+  G_GO.push({ q: /\bmy week\b|\bthis week\b/, html: '<a class="g-go" href="#home" data-my-week="1"><b>My week</b><span>where each of your classes is this week in the annual planning</span></a>' });
   var G_STOP = /^(?:a|an|and|the|of|for|in|on|to|with|about|my|me|i|need|want|find)$/;
   var gIndex = null, gPg = 1, gPgKey = "";
   var gMan = { lv: null, sk: null, kd: null }, gSeen = { lv: "", sk: "", kd: "" };   /* a chip picked by hand wins over the typed word, until the typed word changes */
@@ -922,6 +923,7 @@
       var it = l.snap.items, names = it.map(function (n, i) { return i && n[3] === "d" ? n[1].replace(/^\d+\s*[-.]\s*/, "") : n[1]; });
       it.forEach(function (n, i) {
         if (!i || n[3] === "d" || n[2] === -1) return;
+        if (window.TC_PLANNINGS && /^annual planning\b/i.test(n[1])) return;      /* replaced by the eight new designs: the shortcut line leads there */
         var p = [], j = n[2];
         while (j > 0) { p.unshift(names[j]); j = it[j][2]; }
         var path = p.join(" / "), hay = gNorm(path + " / " + n[1]), top = gNorm(p[0] || "");
@@ -938,6 +940,8 @@
           if (src && p.some(function (s) { return /^Unit \d/i.test(s); }) && !lessons[r.key])
             lessons[r.key] = { t: src.replace(/^Lesson 0*\d+ - /i, "").replace(/ - (Worksheet|Lesson Plan|Answer Key|Key|PPT)\b.*$/i, ""), sk: r.sk };
         }
+        var lf = p.filter(function (x) { return /^Lesson 0*\d+ - /i.test(x); })[0];
+        if (/^u \d+ l \d+/.test(r.nm) && lf) r.nm += " " + gNorm(lf);   /* "U10 L07 - Worksheet": its folder carries the lesson's name */
         gIndex.push(r);
       });
     });
@@ -985,6 +989,16 @@
     if (t.re && !t.alts) return false;
     return t.alts.some(function (a) { return r.hay.indexOf(a) !== -1 || (r.thay && r.thay.indexOf(a) !== -1); });
   }
+  /* how many other words the file's name carries besides the topic: "The Passive Voice" 0, "Modals - Present, Past and Passive" 3 */
+  var G_PLAIN = /^(?:lesson|unit|u|l|\d+|the|a|an|and|of|in|to|worksheet|plan|key|answer|warm|up|warmup|exit|ticket|ppt|audio|grammar|vocabulary|reading|writing|listening|speaking|functions?|review|voice|tense|type)$/;
+  function gExtra(r, terms) {
+    var nm = " " + r.nm + " ";
+    terms.forEach(function (t) {
+      if (t.re) nm = nm.replace(t.re, " ");
+      (t.alts || []).slice().sort(function (a, b) { return b.length - a.length; }).some(function (a) { var i = nm.indexOf(a); if (i === -1) return false; nm = nm.slice(0, i) + " " + nm.slice(i + a.length); return true; });
+    });
+    return nm.split(/\s+/).filter(function (w) { return w && !G_PLAIN.test(w); }).length;
+  }
   function gKindOk(r, id) {
     var g = G_KD.filter(function (x) { return x.id === id; })[0]; if (!g) return true;
     return g.ext ? g.ext.test(r.n[3]) : g.has.some(function (k) { return r.kinds.indexOf(k) !== -1; });
@@ -1025,13 +1039,15 @@
     });
     var picked = [lv && G_LV, sk && G_SK].map(function (L, i) { return L ? L.filter(function (g) { return g.id === (i ? sk : lv); })[0].label : ""; })
       .concat(kd.map(function (k) { return G_KD.filter(function (g) { return g.id === k; })[0].label; })).filter(Boolean);
+    var seen = {};
+    hits = hits.filter(function (r) { var k = r.nm + "|" + r.n[4] + "|" + r.n[3] + "|" + r.book; if (seen[k]) return false; seen[k] = 1; return true; });
     var loose = false;
-    if (!hits.length && o.terms.length && picked.length && byWords.length) { hits = byWords; loose = true; }   /* nothing with the filters: show what the words alone find, and say so */
+    if (!hits.length && o.terms.length && picked.length && byWords.length && !o.go.length) { hits = byWords; loose = true; }   /* nothing with the filters: show what the words alone find, and say so */
     /* Best first: the words together as a phrase, words found in the file name; whole-unit compilations and matches through the lesson's topic come after */
     var score = function (r) {
       return (o.rest && r.hay.indexOf(o.rest) !== -1 ? 100 : 0) + (o.rest && r.nm.indexOf(o.rest) !== -1 ? 20 : 0) +
         o.terms.filter(function (t) { return (t.alts || []).some(function (a) { return r.nm.indexOf(a) !== -1; }) || (t.re && t.re.test(r.nm)); }).length * 4 -
-        (/compilation/.test(r.hay) ? 5 : 0) - (r.topic ? 2 : 0);
+        (/compilation/.test(r.hay) ? 5 : 0) - (r.topic ? 2 : 0) + (o.terms.length ? 6 - Math.min(6, gExtra(r, o.terms)) : 0);
     };
     hits.forEach(function (r) { r.s = score(r); });
     hits.sort(function (a, b) { return b.s - a.s; });
@@ -1045,7 +1061,7 @@
     box.innerHTML = go + (shown.length
       ? (loose ? '<p class="g-loose">Nothing is filed under <b>' + esc(picked.join(" · ")) + "</b> for these words. Here is what the words alone find.</p>" : "") +
         '<p class="muted search-count">' + count + "</p>" + fileList(shown.map(function (r) { return { n: r.n, note: gNote(r) }; })) + pager(hits.length, gPg, 20)
-      : '<p class="empty">Nothing matches yet. Try fewer or different words' + (picked.length ? ', or <button type="button" class="g-clear" data-clear="1">search without ' + esc(picked.join(" · ")) + "</button>" : "") + ".</p>");
+      : o.go.length ? "" : '<p class="empty">Nothing matches yet. Try fewer or different words' + (picked.length ? ', or <button type="button" class="g-clear" data-clear="1">search without ' + esc(picked.join(" · ")) + "</button>" : "") + ".</p>");
   }
   var gLast = null;
   $("#gResults").addEventListener("click", function (e) {

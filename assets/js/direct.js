@@ -25,6 +25,8 @@
     }, 120);
   }
 
+  window.TC_goUnit = go;
+
   function toUnits(d) {
     var hop = function () { var el = d || $("#bookUnits"); if (!el || el.hidden) return; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (($(".site-header") || {}).offsetHeight || 56) - 70, behavior: "auto" }); };
     setTimeout(hop, 450); setTimeout(hop, 1100);

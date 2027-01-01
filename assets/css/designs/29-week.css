@@ -1,0 +1,43 @@
+/* Teacher's Compass: My week (code: assets/js/week.js). A window over the page, in the family of the plannings picker and My shelf. */
+.wk-box { width: min(760px, 100%); text-align: left; }
+.wk-lead { margin: .2rem 0 1rem; color: var(--muted); }
+.wk-lead b { color: var(--ink); }
+.wk-group { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.wk-group > span { flex: 0 0 8.5rem; font: 700 .72rem var(--font-mono, monospace); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.wk-rows { display: grid; gap: .7rem; }
+.wk-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: .4rem 1.1rem; align-items: start; padding: .85rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--bk); border-radius: 10px; background: var(--paper); }
+.wk-class b { display: block; font-family: var(--font-display, inherit); font-size: 1.05rem; line-height: 1.2; }
+.wk-class span { font-size: var(--step--1); color: var(--muted); }
+.wk-now h3 { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+.wk-now p { margin: .2rem 0 0; font-size: var(--step--1); color: var(--muted); }
+.wk-test { color: var(--ink); background: color-mix(in srgb, var(--gold, #B8893A) 24%, transparent); padding: .05rem .4rem; border-radius: 4px; }
+.wk-now details { margin-top: .45rem; font-size: var(--step--1); }
+.wk-now summary { cursor: pointer; color: var(--teal); font-weight: 700; }
+.wk-now dl { margin: .45rem 0 0; display: grid; gap: .3rem; }
+.wk-now dl div { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: .6rem; }
+.wk-now dt { font-weight: 700; }
+.wk-now dd { margin: 0; }
+.wk-back button, .wk-link { font: inherit; background: none; border: 0; padding: 0; color: var(--teal); text-decoration: underline; cursor: pointer; }
+.wk-open, .wk-main { font: 700 .92rem var(--font-body); padding: .6rem 1rem; border-radius: 999px; border: 0; background: var(--teal); color: var(--surface); cursor: pointer; white-space: nowrap; }
+.wk-main[disabled] { opacity: .45; cursor: default; }
+.wk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1rem 0 0; }
+.wk-acts button:not(.wk-main):not(.wk-link) { font: 700 .88rem var(--font-body); padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.wk-acts button[disabled] { opacity: .4; cursor: default; }
+.wk-acts .wk-link { margin-left: auto; font-size: var(--step--1); }
+@media (max-width: 640px) {
+  .wk-row { grid-template-columns: minmax(0, 1fr); }
+  .wk-class { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
+  .wk-group > span { flex-basis: 100%; }
+  .wk-go { margin-top: .3rem; }
+  .wk-acts .wk-link { margin-left: 0; flex-basis: 100%; text-align: left; }
+  .wk-now dl div { grid-template-columns: 5.2rem minmax(0, 1fr); }
+}
+@media print {
+  html.wk-print body > *:not(.wk-dlg) { display: none !important; }
+  html.wk-print .wk-dlg { position: static; background: none; padding: 0; display: block; }
+  html.wk-print .wk-box { box-shadow: none; border: 0; width: 100%; max-height: none; overflow: visible; }
+  html.wk-print .pl-x, html.wk-print .wk-acts, html.wk-print .wk-back, html.wk-print .wk-go, html.wk-print .pl-help { display: none; }
+  html.wk-print .wk-now details > summary { display: none; }
+  html.wk-print .wk-row { break-inside: avoid; }
+}
+@media (max-width: 640px) { .wk-box h2 { font-size: 1.45rem; } }

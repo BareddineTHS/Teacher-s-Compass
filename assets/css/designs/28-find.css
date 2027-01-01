@@ -20,6 +20,10 @@
 }
 @media (min-width: 1000px) {
   .search-box { width: min(1010px, 100%); }
-  .search-scopes { flex-wrap: nowrap; }
   .search-scopes .chip { white-space: nowrap; }
+}
+.search-box { grid-template-columns: minmax(0, 1fr); }
+.search-results { min-width: 0; }
+@media (max-width: 640px) {
+  .filter-label { position: sticky; left: 0; z-index: 1; align-self: stretch; display: flex; align-items: center; padding-right: .5rem; background: var(--paper); }
 }
