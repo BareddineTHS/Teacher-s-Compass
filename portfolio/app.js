@@ -459,7 +459,7 @@
   }
   function storeImage(file, kind) {
     return readImage(file).then(function (r) {
-      var max = kind === 'doc' ? 2600 : 2000, w = r.im.naturalWidth, hh = r.im.naturalHeight;
+      var max = kind === 'doc' ? 2600 : 3200, w = r.im.naturalWidth, hh = r.im.naturalHeight;
       var k = Math.min(1, max / Math.max(w, hh));
       var c = document.createElement('canvas');
       c.width = Math.round(w * k); c.height = Math.round(hh * k);
@@ -468,7 +468,7 @@
       if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
       g.drawImage(r.im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(r.u);
-      return new Promise(function (res) { c.toBlob(function (b) { res({ b: b, w: c.width, h: c.height }); }, png ? 'image/png' : 'image/jpeg', 0.9); });
+      return new Promise(function (res) { c.toBlob(function (b) { res({ b: b, w: c.width, h: c.height }); }, png ? 'image/png' : 'image/jpeg', 0.92); });
     }).then(function (o) {
       var key = uid();
       urls[key] = URL.createObjectURL(o.b);
@@ -572,10 +572,16 @@
     el.style.setProperty('--k', 1);
     if (!b) return true;
     var big = !b.cols && parseFloat(getComputedStyle(el).fontSize) >= 22;
+    var mails = $$('[data-f="email"]', inn);
+    mails.forEach(function (m) { m.style.fontSize = ''; });
     inn.style.overflowWrap = big ? 'normal' : '';
     var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : (inn.offsetHeight > el.clientHeight * (b.fitH || 1) + 1 || (big && inn.scrollWidth > el.clientWidth + 1)); };
     while (over() && k > 0.5) { k -= 0.03; el.style.setProperty('--k', k.toFixed(2)); }
     if (big && over()) { inn.style.overflowWrap = ''; big = false; }
+    mails.forEach(function (m) {                 // an e-mail address stays in one piece: a long one is set a little smaller instead of being broken
+      var room = (m.closest('p') || inn).clientWidth, w = m.offsetWidth;
+      if (room > 0 && w > room) m.style.fontSize = Math.max(0.55, Math.floor(room / w * 100) / 100) + 'em';
+    });
     return !over();
   }
   function fitSheet(sheet) {
@@ -589,7 +595,12 @@
   function sheetEl(pg, n) {
     var d = D(), li = layoutOf(pg), lay = d.layouts[li];
     var sheet = h('div', { 'class': 'sheet' });
-    sheet.appendChild(h('img', { 'class': 'bg', src: asset(d.key + '/bg-' + li + '.svg'), alt: '', draggable: 'false' }));
+    var small = asset('art/' + lay.art + '-s.jpg'), full = asset('art/' + lay.art + '.jpg');
+    var bg = h('img', { 'class': 'bg', src: small, alt: '', draggable: 'false', decoding: 'async',
+      'data-small': small, 'data-full': full, 'data-aw': lay.aw, 'data-ah': lay.ah, 'data-ab': lay.ab, 'data-sw': lay.sw, 'data-sh': lay.sh, 'data-sb': lay.sb });
+    if (n > 2) bg.setAttribute('loading', 'lazy');
+    sheet.appendChild(bg);
+    watchSharp(sheet);
     lay.pics.forEach(function (b) { sheet.appendChild(picEl(pg, b)); });
     pg.tb.forEach(function (tb, i) {
       var w = h('div', { 'class': 'tbw', 'data-i': i });
@@ -731,12 +742,39 @@
   function scale() {
     var w = Math.min(document.documentElement.clientWidth - 16, 900);
     document.documentElement.style.setProperty('--s', Math.min(1.1, w / (210 * PX_MM)).toFixed(4));
+    sharpenSeen();
+  }
+  /* The page artwork comes in two weights: a light copy for the normal view, and the template's own 300 dpi
+     picture, taken only for pages on screen that are shown larger than the light copy can fill sharply
+     (zoomed pages, large or dense screens). */
+  var sharpIO = null, sharpT = 0;
+  function sharpen(sheet) {
+    var bg = sheet.querySelector('img.bg'); if (!bg || bg.getAttribute('data-up')) return;
+    var need = sheet.getBoundingClientRect().width * (window.devicePixelRatio || 1) * ((window.visualViewport && window.visualViewport.scale) || 1);
+    if (need <= (+bg.getAttribute('data-sw') || 1240) * 1.08) return;
+    bg.setAttribute('data-up', '1');
+    var im = new Image();
+    im.onload = function () { bg.removeAttribute('loading'); bg.src = im.src; };
+    im.onerror = function () { bg.removeAttribute('data-up'); };
+    im.src = bg.getAttribute('data-full');
+  }
+  function watchSharp(sheet) {
+    if (!('IntersectionObserver' in window)) return;
+    if (!sharpIO) sharpIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target._seen = e.isIntersecting; if (e.isIntersecting) sharpen(e.target); });
+    }, { rootMargin: '300px' });
+    sharpIO.observe(sheet);
+  }
+  function sharpenSeen() {
+    clearTimeout(sharpT);
+    sharpT = setTimeout(function () { $$('.sheet').forEach(function (sh) { if (sh._seen) sharpen(sh); }); }, 250);
   }
   function scaleOf(node) { var sh = node.closest('.sheet'); return sh ? sh.getBoundingClientRect().width / (210 * PX_MM) : 1; }
   function zoom(sec, on, target) {
     $$('.pg.zoomed').forEach(function (x) { if (x !== sec) x.classList.remove('zoomed'); });
     sec.classList.toggle('zoomed', on);
     var b = $('.pg-bar .zoom', sec); if (b) b.textContent = on ? 'Whole page' : 'Zoom';
+    sharpenSeen();
     if (on && target) requestAnimationFrame(function () { target.scrollIntoView({ block: 'center', inline: 'center' }); });
   }
 
@@ -1604,6 +1642,7 @@
     if (e.key === 'Escape') { if (!$('#modal')._stay) $('#modal').hidden = true; drawer(false); setSel(null); }
   });
   window.addEventListener('resize', scale);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', sharpenSeen);
   window.addEventListener('beforeprint', function () { fitAll(); });
   // a font that arrives after the page was drawn changes the width of the text: fit again
   var fontT = 0;
