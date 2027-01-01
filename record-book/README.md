@@ -12,11 +12,13 @@ BOTH hold the student names: IndexedDB (database `tc-recordbook`) and a quick co
   shown on screen as SVG and written into the PDF as real lines and text with the fonts embedded, so a
   120-page book is under 1 MB and sharp at any size. Pages that repeat are stored once. Words the fonts
   cannot write (Arabic names) are drawn by the browser and stored as small pictures.
-- `themes.js`: the designs (Atlas, Zellige, Cahier, Studio, Garden, Ledger). To add one, push one more object to `RB.themes`:
+- `themes.js`: the designs (Atlas, Zellige, Cahier, Studio, Garden, Ledger, and four with a photograph). To add one, push one more object to `RB.themes`:
   colours, fonts, table and label style, and its own `cover`, `divider`, `header`, `back`.
 - `book.js`: the pages (information card, calendar, holidays, timetable, yearly plan, rules, meetings, visits,
   class lists, attendance, marks, tests, daily lesson record, goals, reviews, notes). `RB.HOLIDAYS` holds the
   ministry's school holidays per school year: add a year there when its calendar is published.
+- `photos/`: the photographs of the four picture designs (Blue City, Sahara, Library, Valley), 300 dpi at A3, with light
+  copies for the screen; the sharp ones are fetched only when the PDF is made. Sources and licence in `photos/SOURCES.md`.
 - `fonts/`: open fonts (latin subsets as TTF, from Google Fonts through Fontsource) and Noto Naskh Arabic.
 - `img/`: the ministry logo, Arabic + French and Arabic + Amazigh.
 

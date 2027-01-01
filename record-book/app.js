@@ -115,6 +115,19 @@
   }
   function theme() { return RB.theme(S.theme); }
 
+  /* photographs of the designs: a light copy for the screen, the sharp one only when the PDF is made */
+  var photoState = {};
+  function ensurePhotos(key, which, full) {
+    var T = RB.theme(key), jobs = [];
+    if (!T.photos) return Promise.resolve(false);
+    which.forEach(function (w) {
+      var k = 'ph-' + T.key + '-' + w, want = full ? 2 : 1;
+      if ((photoState[k] || 0) >= want) return;
+      jobs.push(RBE.addImage(k, T.photos[w] + (full ? '.jpg' : '.s.jpg')).then(function () { photoState[k] = Math.max(photoState[k] || 0, want); }));
+    });
+    return Promise.all(jobs).then(function () { return jobs.length > 0; });
+  }
+
   /* ------------------------------------------------------------ gallery */
   function coverSvg(key, withLogo) {
     var v = view(); v.theme = key; if (!withLogo) v.logo = 'none';
@@ -126,7 +139,7 @@
     $('resume').hidden = !S.started;
     $('cards').innerHTML = RB.themes.map(function (t, i) {
       return '<article class="card" style="animation-delay:' + (i * 50) + 'ms"><button type="button" class="cov" data-pick="' + t.key + '" aria-label="Use the ' + t.name + ' design">' + coverSvg(t.key, true) + '</button>' +
-        '<span class="tag">' + (t.bw ? 'Black and white' : 'Colour') + '</span><h2>' + t.name + '</h2><p>' + h(t.blurb) + '</p>' +
+        '<span class="tag">' + (t.bw ? 'Black and white' : t.photo ? 'With a photo' : 'Colour') + '</span><h2>' + t.name + '</h2><p>' + h(t.blurb) + '</p>' +
         '<button type="button" class="btn line" data-pick="' + t.key + '">' + (S.started && S.theme === t.key ? 'Continue with this design' : 'Use this design') + '</button></article>';
     }).join('');
     window.scrollTo(0, 0);
@@ -134,6 +147,7 @@
   function showEditor() {
     $('gallery').hidden = true; $('editor').hidden = false; $('tabs').hidden = false; $('tools').hidden = false;
     renderPanel(); renderPreview(); window.scrollTo(0, 0);
+    ensurePhotos(S.theme, ['part'], false).then(function (got) { if (got) renderPreview(); }, function () {});
   }
 
   /* ------------------------------------------------------------ the form */
@@ -335,7 +349,10 @@
     var T = RB.theme(key);
     S.theme = T.key; S.started = true;
     if (fromGallery) showEditor();
-    else { Array.prototype.forEach.call(document.querySelectorAll('.mini'), function (m) { m.classList.toggle('on', m.dataset.theme === key); }); }
+    else {
+      Array.prototype.forEach.call(document.querySelectorAll('.mini'), function (m) { m.classList.toggle('on', m.dataset.theme === key); });
+      ensurePhotos(key, ['part'], false).then(function (got) { if (got) renderPreview(); }, function () {});
+    }
     changed(false);
   }
 
@@ -386,10 +403,13 @@
     if (busy) return; busy = true;
     var btn = document.querySelector('[data-act="pdf-go"]'), old = btn.innerHTML;
     btn.disabled = true; btn.textContent = 'Making your PDF …';
-    var b = RB.build(view()), a3 = S.size === 'a3';
-    var name = 'Record Book ' + b.X.year.replace(/\s*\/\s*/, '-') + (b.X.name ? ' - ' + b.X.name : '') + (a3 ? ' (A3)' : '') + '.pdf';
+    var b, a3 = S.size === 'a3', name;
     setTimeout(function () {
-      RBE.pdf(b.pages, { scale: a3 ? Math.SQRT2 : 1, title: name.replace(/\.pdf$/, '') }).then(function (blob) {
+      ensurePhotos(S.theme, ['cover', 'part'], true).then(function () {      // the sharp photographs, fetched once
+        b = RB.build(view());
+        name = 'Record Book ' + b.X.year.replace(/\s*\/\s*/, '-') + (b.X.name ? ' - ' + b.X.name : '') + (a3 ? ' (A3)' : '') + '.pdf';
+        return RBE.pdf(b.pages, { scale: a3 ? Math.SQRT2 : 1, title: name.replace(/\.pdf$/, '') });
+      }).then(function (blob) {
         window.RB_LAST_PDF = blob;
         return saveFile(name, blob).then(function () { return blob; });
       }).then(function (blob) {
@@ -498,7 +518,8 @@
   Promise.all([
     RBE.loadFonts(allFonts),
     RBE.addImage('logo-fr', 'img/ministry-fr.jpg'), RBE.addImage('logo-am', 'img/ministry-am.jpg'),
-    DB.get('state').catch(function () { return null; })
+    DB.get('state').catch(function () { return null; }),
+    Promise.all(RB.themes.map(function (t) { return ensurePhotos(t.key, ['cover'], false).catch(function () {}); }))
   ]).then(function (r) {
     var st = r[3], lite = null;
     try { lite = JSON.parse(localStorage.getItem('tc-recordbook-lite')); } catch (e) { lite = null; }
