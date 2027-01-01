@@ -121,6 +121,12 @@
 
   /* every word of root as real text: where the browser put it, in which font, size and colour.
      Returns null when something in it cannot be written with the embedded fonts. */
+  /* Safari and every iPhone browser report the first letter of a new line twice: first as an empty box at the end of the line before.
+     Only boxes with a width count. */
+  function boxes(range) {
+    var all = range.getClientRects(), real = Array.prototype.filter.call(all, function (r) { return r.width > 0; });
+    return real.length ? real : all;
+  }
   function runsOf(root, ox, oy, s) {
     var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), node, range = document.createRange(), out = [];
     while ((node = tw.nextNode())) {
@@ -139,7 +145,7 @@
         var gids = [], nat = 0, i;
         for (i = 0; i < word.length; i++) { var gid = F.cmap[word.charCodeAt(i)]; if (!gid) return null; gids.push(gid); nat += F.adv[gid] * px / F.upm; }
         var rects = null;
-        if (!ls) { range.setStart(node, a); range.setEnd(node, b); rects = range.getClientRects(); }
+        if (!ls) { range.setStart(node, a); range.setEnd(node, b); rects = boxes(range); }
         if (rects && rects.length === 1) {
           var r = rects[0], diff = r.width / s - nat, tc = 0;
           if (Math.abs(diff) > 0.4) {                      // the browser shaped this word a little differently: spread the difference
@@ -150,7 +156,7 @@
         } else {
           for (i = a; i < b; i++) {                         // letter-spaced text, or a word broken over two lines
             range.setStart(node, i); range.setEnd(node, i + 1);
-            var cr = range.getClientRects()[0];
+            var cr = boxes(range)[0];
             if (!cr) return null;
             out.push({ F: F, px: px, col: col, x: (cr.left - ox) / s, y: (cr.top - oy) / s + asc, g: [gids[i - a]], u: word[i - a], tc: 0 });
           }
@@ -176,7 +182,7 @@
         var q = n.nodeValue.search(/\S/);
         if (q < 0) continue;
         range.setStart(n, q); range.setEnd(n, q + 1);
-        var r = range.getClientRects()[0];
+        var r = boxes(range)[0];
         if (r) { var f = getComputedStyle(n.parentElement); base = (r.top - oy) / s + ascent(null, f.fontStyle + ' ' + f.fontWeight + ' ' + parseFloat(f.fontSize) + 'px ' + f.fontFamily); }
         break;
       }
@@ -206,9 +212,20 @@
       while ((m = re.exec(txt))) {
         var a = m.index, b = a + m[0].length, rects = null;
         var rtl = RTL.test(m[0]);
+        // a bracket beside an Arabic word is mirrored only where the screen reads it right to left: compare their places
+        var side = rtl, near = rtl || /[\p{L}\p{N}]/u.test(m[0]) ? -1 : a && RTL.test(txt[a - 1]) ? a - 1 : b < txt.length && RTL.test(txt[b]) ? b : -1;
+        if (near >= 0) {
+          range.setStart(node, a); range.setEnd(node, a + 1);
+          var me = range.getBoundingClientRect().left;
+          range.setStart(node, near); range.setEnd(node, near + 1);
+          var it = range.getBoundingClientRect().left;
+          side = near < a ? me < it : me > it;
+        }
+        if ('direction' in g) g.direction = side ? 'rtl' : 'ltr';
+        g.textAlign = 'left';
         if (!spaced || rtl) {
           range.setStart(node, a); range.setEnd(node, b);
-          rects = range.getClientRects();
+          rects = boxes(range);
         }
         if (rects && (rects.length === 1 || (rtl && rects.length))) {
           var r = rects[0];
@@ -218,7 +235,7 @@
             var ch = txt[i], j = i + 1;
             if (ch >= '\ud800' && ch <= '\udbff' && j < b) { ch += txt[j]; j++; }
             range.setStart(node, i); range.setEnd(node, j);
-            var cr = range.getClientRects()[0];
+            var cr = boxes(range)[0];
             if (cr) g.fillText(upper ? ch.toUpperCase() : ch, (cr.left - ox) / s, (cr.top - oy) / s + asc);
             i = j - 1;
           }
@@ -240,7 +257,7 @@
         var k = n.nodeValue.search(/\S/);
         if (k < 0) continue;
         range.setStart(n, k); range.setEnd(n, k + 1);
-        var r = range.getClientRects()[0];
+        var r = boxes(range)[0];
         if (r) {
           var fcs = getComputedStyle(n.parentElement);
           base = (r.top - oy) / s + ascent(g, fcs.fontStyle + ' ' + fcs.fontWeight + ' ' + parseFloat(fcs.fontSize) + 'px ' + fcs.fontFamily);
