@@ -572,10 +572,16 @@
     el.style.setProperty('--k', 1);
     if (!b) return true;
     var big = !b.cols && parseFloat(getComputedStyle(el).fontSize) >= 22;
+    var mails = $$('[data-f="email"]', inn);
+    mails.forEach(function (m) { m.style.fontSize = ''; });
     inn.style.overflowWrap = big ? 'normal' : '';
     var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : (inn.offsetHeight > el.clientHeight * (b.fitH || 1) + 1 || (big && inn.scrollWidth > el.clientWidth + 1)); };
     while (over() && k > 0.5) { k -= 0.03; el.style.setProperty('--k', k.toFixed(2)); }
     if (big && over()) { inn.style.overflowWrap = ''; big = false; }
+    mails.forEach(function (m) {                 // an e-mail address stays in one piece: a long one is set a little smaller instead of being broken
+      var room = (m.closest('p') || inn).clientWidth, w = m.offsetWidth;
+      if (room > 0 && w > room) m.style.fontSize = Math.max(0.55, Math.floor(room / w * 100) / 100) + 'em';
+    });
     return !over();
   }
   function fitSheet(sheet) {

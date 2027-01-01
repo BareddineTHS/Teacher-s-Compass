@@ -243,3 +243,4 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .tools .n { display: none; }
 @media (max-width: 760px) { .tools .w { display: none; } .tools .n { display: inline; } }
 .sheet [data-f] { unicode-bidi: isolate; }
+.sheet .tx [data-f="email"], .sheet .tbw [data-f="email"] { display: inline-block; white-space: nowrap; max-width: none; vertical-align: baseline; }
