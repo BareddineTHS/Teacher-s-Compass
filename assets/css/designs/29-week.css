@@ -47,3 +47,4 @@
 .of-bar[hidden] { display: none; }
 @media (min-width: 1000px) { .wk-row { grid-template-columns: 11.5rem minmax(0, 1fr) auto; } }
 @media (max-width: 640px) { .wk-yr { display: none; } }
+@media (max-width: 640px) { .of-bar { bottom: 4.8rem; width: max-content; } }
