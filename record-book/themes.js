@@ -529,7 +529,7 @@
         g.rect(0, 0, 210, 170, { fill: c.sand });
         g.image(ph, 0, 170, 210, 127);
         g.circle(105, 40, 9, { fill: c.acc });
-        g.text(String(n), 105, 44.2, { font: 'ma4', size: 17, fill: '#ffffff', anchor: 'middle' });
+        g.text(String(n), 105, 42.1, { font: 'ma4', size: 17, fill: '#ffffff', anchor: 'middle' });
         g.text('Part ' + n, 105, 62, { font: 'jo6', size: 9, fill: c.accT, anchor: 'middle', upper: true, ls: 0.35 });
         g.text(title, 105, 84, { font: 'ma4', size: 34, fill: c.pri, anchor: 'middle', upper: true, ls: 0.05, maxW: 180 });
         g.text(sub, 105, 96, { font: 'jo4', size: 12.5, fill: c.mute, anchor: 'middle' });
@@ -626,7 +626,7 @@
         g.circle(150, 82, 64, { fill: c.soft });
         g.image(ph, 86, 18, 120, 120, { clip: P.circle(146, 78, 60) });
         g.circle(64, 132, 15, { fill: c.acc });
-        g.text(String(n), 64, 141, { font: 'sg7', size: 26, fill: '#ffffff', anchor: 'middle' });
+        g.text(String(n), 64, 135.3, { font: 'sg7', size: 26, fill: '#ffffff', anchor: 'middle' });
         g.text('Part ' + n, 24, 176, { font: 'in6', size: 8.5, fill: c.accT, upper: true, ls: 0.3 });
         g.text(title, 23.5, 194, { font: 'sg7', size: 32, fill: c.ink, maxW: 165 });
         g.text(sub, 24, 205, { font: 'in4', size: 12, fill: c.mute });
