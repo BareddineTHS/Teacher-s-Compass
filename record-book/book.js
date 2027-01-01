@@ -52,12 +52,12 @@
   var RE_NUM = new RegExp('^[' + NUM + ']+$'), RE_LEAD = new RegExp('^\\(?[' + NUM + ']+[.)\\-–—:،,/]+');
   var RE_DATE = new RegExp('^[' + NUM + ']{1,4}[/.\\-][' + NUM + ']{1,2}[/.\\-][' + NUM + ']{1,4}$'), RE_CODE = /^[A-Za-z]{1,2}\d{7,11}$/;
   var RE_PUNCT = /^[\-–—.:،,;|/\\()°*#]+$/;
-  var HEAD_STRONG = /^(nom|noms|prenom|prenoms|name|names|n|no|num|numero|nr|code|massar|eleve|eleves|student|students|الاسم|الإسم|النسب|رقم|الرقم|التلميذ|التلاميذ|ر\.ت|رت)$/;
-  var HEAD_WEAK = /^(et|and|de|du|of|the|full|first|last|family|complet|date|naissance|birth|sexe|genre|gender|list|liste|ordre|order|lieu|place|des|les|la|le|classe|class|الكامل|مكان|رمز|و|الترتيبي|الشخصي|العائلي|مسار|تاريخ|الازدياد|الجنس|النوع|لائحة)$/;
+  var HEAD_STRONG = /^(nom|noms|prenom|prenoms|name|names|n|no|num|numero|nr|code|massar|eleve|eleves|student|students|id|matricule|اسم|الاسم|الإسم|النسب|رقم|الرقم|التلميذ|التلاميذ|ر\.ت|رت)$/;
+  var HEAD_WEAK = /^(et|and|de|du|of|the|full|first|last|family|complet|date|naissance|birth|sexe|genre|gender|list|liste|ordre|order|lieu|place|des|les|la|le|classe|class|الكامل|الولادة|مكان|رمز|و|الترتيبي|الشخصي|العائلي|مسار|تاريخ|الازدياد|الجنس|النوع|لائحة)$/;
   var RE_SEX = /^(m|f|g|h|garcon|fille|male|female|boy|girl|ذكر|أنثى|انثى)$/;
   var RE_NAMECOL = /^(nom|noms|prenom|prenoms|name|names|الاسم|الإسم|النسب)$/;
   var RE_TITLE = /^\s*(classe|class|groupe|group|niveau|level|ann[ée]e scolaire|school year|[ée]tablissement|school|mati[èe]re|subject|professeur|teacher|القسم|المستوى|السنة الدراسية|المؤسسة|المادة|الأستاذ|الأستاذة)\s*[:：]/i;
-  function plainWord(w) { return w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[°º.:]+$/, ''); }
+  function plainWord(w) { return w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[°º.:]+$/, '').replace(/^و?(?=(ال)?[إأ]?(الاسم|الإسم|النسب))/, '').replace(/^(ال)?إ(?=سم$|زدياد$)/, '$1ا'); }
   function headWords(text) {
     var strong = 0, head = 0, n = 0, name = 0;
     text.replace(/\u00a0/g, ' ').split(/[\s\t;|/]+/).forEach(function (w) {

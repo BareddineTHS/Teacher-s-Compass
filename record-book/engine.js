@@ -87,6 +87,8 @@
     for (var i = 0; i < str.length; i++) { var c = str.charCodeAt(i); if (c !== 32 && !f.cmap[c]) return false; }
     return true;
   }
+  /* a line that starts with an Arabic letter is read from right to left: its full stop, commas, brackets and quotation marks go with it */
+  function rtl(str) { var m = /[A-Za-z\u00c0-\u024f\u0590-\u08ff\ufb1d-\ufefc]/.exec(str); return !!m && m[0] >= '\u0590'; }
   /* width of a string in mm, z = letter size in mm, ls = extra space between letters in mm */
   RBE.width = function (str, key, z, ls) {
     var f = fonts[key];
@@ -283,7 +285,7 @@
         if (s.eo) a += ' fill-rule="evenodd"';
         o.push('<path d="' + dstr(op.c) + '"' + a + '/>');
       } else if (op.t === 't' || op.t === 'r') {
-        var t = '<text xml:space="preserve" x="' + r3(op.x) + '" y="' + r3(op.y) + '" font-size="' + r3(op.z) + '" fill="' + op.fill + '" font-family=\'' + (op.t === 't' ? '"rb-' + op.f + '"' : css(op.f)) + '\'';
+        var back = rtl(op.s), t = '<text xml:space="preserve"' + (back ? ' direction="rtl"' : '') + ' x="' + r3(back ? op.x + op.w : op.x) + '" y="' + r3(op.y) + '" font-size="' + r3(op.z) + '" fill="' + op.fill + '" font-family=\'' + (op.t === 't' ? '"rb-' + op.f + '"' : css(op.f)) + '\'';
         if (op.ls) t += ' letter-spacing="' + r3(op.ls) + '"';
         if (op.rot) t += ' transform="rotate(' + op.rot + ' ' + r3(op.cx) + ' ' + r3(op.cy) + ')"';
         o.push(t + '>' + esc(op.s) + '</text>');
@@ -382,6 +384,8 @@
       var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       var g = cv.getContext('2d');
       g.font = px + 'px ' + css(op.f); g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
+      if ('direction' in g) g.direction = rtl(op.s) ? 'rtl' : 'ltr';
+      g.textAlign = 'left';
       g.fillText(op.s, pad * px, asc * px);
       var d = g.getImageData(0, 0, W, H).data, alpha = new Uint8Array(W * H), rgb = new Uint8Array(W * H * 3);
       var c = col(op.fill).split(' ').map(function (v) { return Math.round(v * 255); });
