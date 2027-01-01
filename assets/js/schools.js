@@ -29,7 +29,7 @@
     }).join("") + "</div>" + foot();
     BI.paint(); BI.rise(root, ".sr-region");
   }
-  function foot() { return BI.pair('Public schools only. Something wrong or missing? <a href="#contact">Tell me</a> and I will correct it.', 'المؤسسات العمومية فقط. لاحظت خطأ أو نقصا؟ <a href="#contact">أخبرني</a> لأصححه.', "sr-note"); }
+  function foot() { return BI.pair('Public schools only. Something wrong or missing? <a href="#contact">Tell me</a> and I will correct it. Places and commune areas: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps.', 'المؤسسات العمومية فقط. لاحظت خطأ أو نقصا؟ <a href="#contact">أخبرني</a> لأصححه. المواقع وحدود الجماعات: مساهمو OpenStreetMap.', "sr-note"); }
 
   function open(i) {
     var r = REGIONS[i], go = function () {
@@ -47,7 +47,7 @@
     var words = plain(st.q).split(" ").filter(Boolean), D = st.d;
     return D.rows.filter(function (x) {
       if (!skipLevel && x[0] !== st.level) return false;
-      if (words.length) { var t = plain(x[3] + " " + D.com[x[2]] + " " + D.comL[x[2]] + " " + ((x[5] && (x[5].e || "") + " " + (x[5].a || "")) || "") + " " + x[4] + " " + D.dirs[x[1]].join(" ")); return words.every(function (w) { return t.indexOf(w) !== -1; }); }
+      if (words.length) { var t = plain(x[3] + " " + D.com[x[2]][0] + " " + D.com[x[2]][1] + " " + ((x[5] && (x[5].e || "") + " " + (x[5].a || "")) || "") + " " + x[4] + " " + D.dirs[x[1]].join(" ")); return words.every(function (w) { return t.indexOf(w) !== -1; }); }
       return x[1] === st.dir && (st.com === "" || x[2] === +st.com);
     });
   }
@@ -60,26 +60,28 @@
       '<div class="sr-tools"><label class="field field-search">' + lab("Search the whole region", "ابحث في الجهة كلها") + '<input type="search" id="srQ" dir="auto" autocomplete="off" placeholder="Ibn Sina, بوعروس…"></label>' +
       '<label class="field">' + lab("Directorate", "المديرية الإقليمية") + '<select id="srDir">' + D.dirs.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return a[0][1] < b[0][1] ? -1 : 1; }).map(function (p) { return '<option value="' + p[1] + '"' + (p[1] === st.dir ? " selected" : "") + ">" + esc(p[0][1] + " · " + p[0][0]) + "</option>"; }).join("") + "</select></label>" +
       '<label class="field">' + lab("Commune", "الجماعة") + '<select id="srCom"></select></label></div>' +
-      '<div class="sr-count" id="srCount" aria-live="polite"></div><div class="sr-list"></div><div class="sr-pager"></div>' + BI.pair("No map button here yet: a link is added only once the place on Google Maps has been checked.", "لا يوجد زر للخريطة بعد: لا يضاف الرابط إلا بعد التحقق من الموقع على خرائط Google.", "sr-note sr-unmapped") + foot();
-    root.querySelector(".sr-unmapped").hidden = true;
+      '<div class="sr-count" id="srCount" aria-live="polite"></div><div class="sr-list"></div><div class="sr-pager"></div>' + foot();
     communes();
   }
   function communes() {
     var seen = {}, D = st.d;
     D.rows.forEach(function (x) { if (x[1] === st.dir) seen[x[2]] = (seen[x[2]] || 0) + 1; });
-    document.getElementById("srCom").innerHTML = '<option value="">All communes · كل الجماعات</option>' + Object.keys(seen).sort(function (a, b) { return D.com[a].localeCompare(D.com[b], "ar"); }).map(function (k) { return '<option value="' + k + '">' + esc((D.comL[k] ? D.comL[k] + " · " : "") + D.com[k]) + "</option>"; }).join("");
+    document.getElementById("srCom").innerHTML = '<option value="">All communes · كل الجماعات</option>' + Object.keys(seen).sort(function (a, b) { return D.com[a][0].localeCompare(D.com[b][0], "ar"); }).map(function (k) { return '<option value="' + k + '">' + esc((D.com[k][1] ? D.com[k][1] + " · " : "") + D.com[k][0]) + "</option>"; }).join("");
   }
   function card(x) {
-    var D = st.d, e = x[5] || {}, com = D.com[x[2]], comL = D.comL[x[2]], dir = D.dirs[x[1]], L = LEVELS[x[0]];
-    var go = e.m ? "https://www.google.com/maps?cid=" + e.m : e.k ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("جماعة " + e.k + " إقليم " + dir[0]) : "";
+    var D = st.d, e = x[5] || {}, C = D.com[x[2]], com = C[0], comL = C[1], dir = D.dirs[x[1]], L = LEVELS[x[0]];
+    /* a confirmed place opens the school itself, anything else opens the map on its commune */
+    var sure = e.m || e.g, go = e.m ? "https://www.google.com/maps?cid=" + e.m : e.g ? "https://www.google.com/maps/search/?api=1&query=" + e.g.join("%2C") : C[2] ? "https://www.google.com/maps/@?api=1&map_action=map&center=" + C[2] + "%2C" + C[3] + "&zoom=" + (C[4] ? 14 : 13) : "";
     var show = !e.h && plain(x[4]) !== plain(com) && plain(x[4]) !== plain("جماعة " + com);
     var two = function (en, ar) { return '<span class="bi-en">' + en + '</span><span class="bi-ar ar" lang="ar">' + ar + "</span>"; };
     return '<li class="sr-card bi-frame lv' + x[0] + '"><div class="sr-pic">' + (e.p ? '<img src="' + esc(e.p) + '" alt="" loading="lazy">' : '<span class="sr-name"><b class="ar" lang="ar">' + esc(com) + "</b>" + (comL ? "<small>" + esc(comL) + "</small>" : "") + "</span>") + '<i class="bi-en">' + L[0] + '</i><i class="bi-ar ar" lang="ar">' + L[1] + "</i></div>" +
-      BI.pair('<b class="bi-t">' + esc(e.e ? e.e + " " + L[3] : L[3]) + "</b><span>" + (comL ? esc(comL) + " commune, " : "") + esc(dir[1]) + "</span>" + (show && e.a ? "<span><em>Address:</em> " + esc(e.a) + "</span>" : ""),
-        '<b class="bi-t">' + esc(x[3]) + "</b><span>جماعة " + esc(com) + "، " + esc(dir[0]) + "</span>" + (show ? "<span><em>العنوان:</em> " + esc(x[4]) + (e.q ? " (غير مكتمل في اللائحة)" : "") + "</span>" : ""), "sr-txt") +
-      (go || e.f ? '<div class="sr-go">' + (go ? '<a class="sr-map' + (e.m ? "" : " sr-soft") + '" href="' + go + '" target="_blank" rel="noopener">' + BI.icon("pin") + (e.m ? two("Google Maps", "الخريطة") : two("Commune on Maps", "خريطة الجماعة")) + "</a>" : "") + (e.f ? '<a class="sr-fb" href="' + esc(e.f) + '" target="_blank" rel="noopener">' + BI.icon("fb") + two("Facebook", "فيسبوك") + "</a>" : "") + "</div>" : "") +
-      (e.k ? BI.pair("This school was not found on Google Maps. The link opens its commune.", "لم نعثر على هذه المؤسسة في خرائط Google. الرابط يفتح جماعتها.", "sr-why") : "") + "</li>";
+      BI.pair('<b class="bi-t">' + esc(e.e ? e.e + " " + L[3] : L[3]) + "</b><span>" + (comL ? esc(comL) + (C[4] ? " district, " : " commune, ") : "") + esc(dir[1]) + "</span>" + (show && e.a ? "<span><em>Address:</em> " + esc(e.a) + "</span>" : ""),
+        '<b class="bi-t">' + esc(x[3]) + "</b><span>" + (C[4] ? "مقاطعة " : "جماعة ") + esc(com) + "، " + esc(dir[0]) + "</span>" + (show ? "<span><em>العنوان:</em> " + esc(x[4]) + (e.q ? " (غير مكتمل في اللائحة)" : "") + "</span>" : ""), "sr-txt") +
+      (go || e.f ? '<div class="sr-go">' + (go ? '<a class="sr-map' + (sure ? "" : " sr-soft") + '" href="' + go + '" target="_blank" rel="noopener">' + BI.icon("pin") + (sure ? two("Google Maps", "الخريطة") : C[4] ? two("District on Maps", "خريطة المقاطعة") : two("Commune on Maps", "خريطة الجماعة")) + "</a>" : "") + (e.f ? '<a class="sr-fb" href="' + esc(e.f) + '" target="_blank" rel="noopener">' + BI.icon("fb") + two("Facebook", "فيسبوك") + "</a>" : "") + "</div>" : "") +
+      (go && !sure ? BI.pair("Exact place not confirmed yet.", "الموقع الدقيق غير مؤكد بعد.", "sr-why") : "") + "</li>";
   }
+  /* pictures first, then the schools whose place is confirmed */
+  function first(e) { return e ? (e.p ? 2 : 0) + (e.m || e.g ? 1 : 0) : 0; }
   function list(keep, move) {
     var all = pool(true), n = [0, 0, 0]; all.forEach(function (x) { n[x[0]]++; });
     if (st.q && !n[st.level]) { var k = n.indexOf(Math.max.apply(null, n)); if (n[k]) st.level = k; }
@@ -88,10 +90,10 @@
     [].forEach.call(lv.children, function (b, i) { b.setAttribute("aria-pressed", i === st.level); b.lastChild.textContent = num(n[i]); });
     var rows = all.filter(function (x) { return x[0] === st.level; }), pages = Math.max(1, Math.ceil(rows.length / PER)), L = LEVELS[st.level], D = st.d;
     st.page = Math.min(st.page, pages);
-    rows = rows.slice().sort(function (a, b) { return (b[5] && b[5].p ? 1 : 0) - (a[5] && a[5].p ? 1 : 0); });
+    rows = rows.slice().sort(function (a, b) { return first(b[5]) - first(a[5]); });
     var q = '"' + esc(st.q) + '"', c = st.com !== "";
-    var where = st.q ? "for " + q + " in " + esc(st.r[0]) : "in " + (c ? esc(D.comL[st.com] || D.dirs[st.dir][1]) : esc(D.dirs[st.dir][1]));
-    var wAr = st.q ? "نتائج البحث عن " + q + " في جهة " + esc(st.r[1]) : (c ? "جماعة " + esc(D.com[st.com]) : "مديرية " + esc(D.dirs[st.dir][0]));
+    var where = st.q ? "for " + q + " in " + esc(st.r[0]) : "in " + (c ? esc(D.com[st.com][1] || D.dirs[st.dir][1]) : esc(D.dirs[st.dir][1]));
+    var wAr = st.q ? "نتائج البحث عن " + q + " في جهة " + esc(st.r[1]) : (c ? (D.com[st.com][4] ? "مقاطعة " : "جماعة ") + esc(D.com[st.com][0]) : "مديرية " + esc(D.dirs[st.dir][0]));
     document.getElementById("srCount").innerHTML = rows.length ? BI.pair("<b>" + num(rows.length) + "</b> " + L[3].toLowerCase() + (rows.length === 1 ? " " : "s ") + where + (pages > 1 ? " · page " + st.page + " of " + pages : ""), L[4] + "، " + wAr + ": <b>" + num(rows.length) + "</b>" + (pages > 1 ? " · الصفحة " + st.page + " من " + pages : "")) : BI.pair("No school found " + where + ". Try another spelling or a shorter word.", "لا توجد أي مؤسسة. جرب كتابة أخرى أو كلمة أقصر.");
     var box = root.querySelector(".sr-list");
     var put = function () {
@@ -103,7 +105,6 @@
     if (st.wait) clearTimeout(st.wait);
     if (move && !BI.calm && box.firstChild) { box.classList.add("sr-leave"); st.wait = setTimeout(function () { box.classList.remove("sr-leave"); put(); }, 150); } else { box.classList.remove("sr-leave"); put(); }
     root.querySelector(".sr-pager").innerHTML = pages > 1 ? '<button type="button" data-p="' + (st.page - 1) + '"' + (st.page === 1 ? " disabled" : "") + ' aria-label="Previous page"><span class="bi-en">← Previous</span><span class="bi-ar ar" lang="ar">السابق</span></button><span>' + st.page + " / " + pages + '</span><button type="button" data-p="' + (st.page + 1) + '"' + (st.page === pages ? " disabled" : "") + ' aria-label="Next page"><span class="bi-ar ar" lang="ar">التالي</span><span class="bi-en">Next →</span></button>' : "";
-    root.querySelector(".sr-unmapped").hidden = !rows.length || rows.some(function (x) { return x[5] && (x[5].m || x[5].k); });
     BI.paint();
     if (keep) root.querySelector(".sr-count").scrollIntoView({ block: "start", behavior: BI.calm ? "auto" : "smooth" });
   }
