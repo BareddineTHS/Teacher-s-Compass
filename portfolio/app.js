@@ -1051,10 +1051,16 @@
       box.appendChild(h('div', { 'class': 'row' }, [no, ok]));
     });
   }
+  /* hand a file to the visitor: the browser's own download, or the host's save box when the page is shown inside Claude */
+  var hostSave = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { hostSave = d; }, function () {});
   function download(blob, name) {
+    if (hostSave) return hostSave.save({ filename: name, data: blob });
+    if (FRAMED) return Promise.reject({ code: 'unavailable' });
     var a = h('a', { href: URL.createObjectURL(blob), download: name });
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    return Promise.resolve();
   }
   function fileName() {
     var n = (state.info.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim();
@@ -1073,9 +1079,20 @@
       var end = function () { var ok = h('button', { type: 'button', 'class': 'btn gold' }, ['OK']); ok.onclick = close; box.appendChild(h('div', { 'class': 'row' }, [ok])); };
       window.PF_PDF.make($$('#pages .sheet'), { size: size, quality: quality || 'best', title: fileName() }, function (i, n) { line.textContent = 'Page ' + i + ' of ' + n; })
         .then(function (blob) {
-          download(blob, fileName() + ' (' + size + ').pdf');
-          line.textContent = FRAMED ? 'Your PDF is ready, but the preview inside Claude cannot save files. On the website itself, and in the copy on your computer, it is saved to your downloads.' : 'Done. Your PDF is in your downloads.';
-          end();
+          var again = null;
+          var save = function () {
+            return download(blob, fileName() + ' (' + size + ').pdf').then(function () {
+              line.textContent = 'Done. Your PDF is in your downloads.';
+              if (again) again.hidden = true;
+            }, function (e) {
+              var c = e && e.code;
+              if (c === 'declined' || c === 'rate_limited') {
+                line.textContent = 'Your PDF is ready, but it is not saved yet.';
+                if (!again) { again = h('button', { type: 'button', 'class': 'btn line' }, ['Save the PDF']); again.onclick = save; box.appendChild(again); }
+              } else line.textContent = 'Your PDF is ready, but this preview cannot save files here. Open the preview in a browser, or on a computer.';
+            });
+          };
+          return save().then(end);
         })
         .catch(function () {
           line.textContent = 'The PDF could not be made on this device. Try again, or try on a computer.';
@@ -1458,7 +1475,9 @@
       return DB.get('img:' + k).then(function (b) { return b ? blobToData(b).then(function (d) { imgs[k] = d; }) : null; });
     })).then(function () {
       var blob = new Blob([JSON.stringify({ app: 'tc-portfolio', v: 1, state: state, images: imgs })], { type: 'application/json' });
-      download(blob, 'My portfolio - saved work.json');
+      download(blob, 'My portfolio - saved work.json').catch(function (e) {
+        if (!e || e.code !== 'declined') say('The file was not saved', 'This preview cannot save files here. Open it in a browser, or on a computer.');
+      });
     });
   }
   function validState(s) {
@@ -1559,11 +1578,11 @@
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
       var lite = window.PF_FILES && !window.PF_FILES[d.key + '/' + d.pptx];   // preview file packed without the PowerPoints
-      if (d.pptx && (FRAMED || lite)) {
+      if (d.pptx && lite) {
         var pb = h('button', { type: 'button', 'class': 'btn line' }, ['Download the PowerPoint']);
-        pb.onclick = function () { say('Not in this preview', lite && !FRAMED ? 'To keep this preview file small, the PowerPoint files are not packed inside it. On the website itself this button downloads the PowerPoint file.' : 'The preview inside Claude cannot save files. On the website itself this button downloads the PowerPoint file.'); };
+        pb.onclick = function () { say('Not in this preview', 'To keep this preview file small, the PowerPoint files are not packed inside it. On the website itself this button downloads the PowerPoint file.'); };
         kids.push(pb);
-      } else if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: pptxUrl(d.pptx), rel: 'noopener' }, ['Download the PowerPoint']));
+      } else if (d.pptx) kids.push(h('a', { 'class': 'btn line', href: pptxUrl(d.pptx), target: '_blank', rel: 'noopener' }, ['Download the PowerPoint']));
       box.appendChild(h('article', { 'class': 'card' }, kids));
     });
   }
