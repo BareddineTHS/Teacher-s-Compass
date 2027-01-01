@@ -171,8 +171,7 @@
       var hs = o.headSize || 7, hcol = T.th === 'fill' ? c.onPri : T.th === 'soft' ? c.pri : c.ink;
       if (!o.noHead) {
         if (T.th === 'fill' || T.th === 'soft') {
-          g.rect(x, y, w, headH + (T.r ? T.r : 0), { fill: T.th === 'fill' ? c.pri : c.soft, r: T.r });
-          if (T.r) g.rect(x, y + headH, w, T.r, { fill: '#ffffff' });
+          g.path(RBE.P.toprect(x, y, w, headH, T.r), { fill: T.th === 'fill' ? c.pri : c.soft });   // one shape: no white patch laid over it, so no ghost line under the heading
         } else if (T.th === 'line') { g.line(x, y, x + w, y, { stroke: c.pri, sw: 0.7 }); g.line(x, y + headH, x + w, y + headH, { stroke: c.pri, sw: 0.4 }); }
         cols.forEach(function (cl, k) {
           var cx = (xs[k] + xs[k + 1]) / 2, cw = xs[k + 1] - xs[k], st = { font: f.bb, size: hs, fill: hcol, upper: T.lab !== 'italic', ls: T.lab === 'italic' ? 0 : 0.06 };
@@ -189,11 +188,16 @@
       if (!o.noHead && T.th !== 'line' && T.th !== 'box') cols.forEach(function (cl, k) {
         if (cl.open) g.rect(xs[k], y + 0.3, xs[k + 1] - xs[k], headH - 0.3, { fill: '#ffffff', stroke: c.grid, sw: 0.2 });
       });
+      if (!o.noHead && T.th === 'fill') {                    // the date boxes of a filled heading get a firm foot line
+        var o1 = -1, o2 = -1; cols.forEach(function (cl, k) { if (cl.open) { if (o1 < 0) o1 = k; o2 = k; } });
+        if (o1 >= 0) g.line(xs[o1], y + headH, xs[o2 + 1], y + headH, { stroke: c.pri, sw: 0.3 });
+      }
       if (o.zebra && !T.bw) for (i = 1; i < n; i += 2) g.rect(x, y + headH + i * rowH, w, rowH, { fill: c.soft, op: T.key === 'garden' ? 0.6 : 0.55 });
       for (i = 1; i < n; i++) g.line(x, y + headH + i * rowH, x + w, y + headH + i * rowH, { stroke: c.grid, sw: 0.2 });
       for (j = 1; j < cols.length; j++) {
         g.line(xs[j], y + headH, xs[j], y + H, { stroke: c.grid, sw: 0.2 });
-        if (!o.noHead && T.th !== 'line') g.line(xs[j], y + (T.th === 'fill' ? 1.2 : 0), xs[j], y + headH - (T.th === 'fill' ? 1.2 : 0), { stroke: T.th === 'fill' ? '#ffffff' : c.grid, sw: 0.2, op: T.th === 'fill' ? 0.4 : null });
+        if (!o.noHead && T.th === 'line' && (cols[j].open || cols[j - 1].open)) g.line(xs[j], y, xs[j], y + headH, { stroke: c.grid, sw: 0.2 });   // date boxes need their sides
+        if (!o.noHead && T.th !== 'line') g.line(xs[j], y, xs[j], y + headH, (T.th === 'fill' && !cols[j].open && !cols[j - 1].open) ? { stroke: '#ffffff', sw: 0.2, op: 0.55 } : { stroke: c.grid, sw: 0.2 });   // the same line as in the rows, from the top edge to the heading's foot
       }
       if (T.th === 'line') { g.line(x, y + H, x + w, y + H, { stroke: c.pri, sw: 0.4 }); if (o.noHead) g.line(x, y, x + w, y, { stroke: c.pri, sw: 0.4 }); }
       else {

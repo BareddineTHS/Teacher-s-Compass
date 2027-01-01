@@ -189,6 +189,14 @@
     }
     return out;
   };
+  /* a box with only its top corners rounded (table headings) */
+  P.toprect = function (x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h));
+    if (!r) return P.rect(x, y, w, h);
+    var k = r * 0.5523;
+    return [['M', x, y + h], ['L', x, y + r], ['C', x, y + r - k, x + r - k, y, x + r, y], ['L', x + w - r, y],
+      ['C', x + w - r + k, y, x + w, y + r - k, x + w, y + r], ['L', x + w, y + h], ['Z']];
+  };
   /* move, scale and turn a path: m = [a,b,c,d,e,f] */
   P.tf = function (cmds, m) {
     return cmds.map(function (c) {
@@ -327,7 +335,7 @@
     var usedFonts = {}, usedImgs = {}, usedGs = {}, rasters = {}, nR = 0, canFlate = !!window.CompressionStream;
 
     function content(page) {
-      var o = ['q ' + r3(K) + ' 0 0 ' + r3(-K) + ' 0 ' + r3(page.h * K) + ' cm'];
+      var o = ['q /GSA gs ' + r3(K) + ' 0 0 ' + r3(-K) + ' 0 ' + r3(page.h * K) + ' cm'];   // GSA: thin lines keep one even width on screen and in print
       page.ops.forEach(function (op) {
         if (op.t === 'p') {
           var s = op.s, wrap = s.dash || s.op != null || s.cap, a = [];
@@ -420,6 +428,7 @@
     });
     Object.keys(rasters).forEach(function (k) { xres.push('/R' + rasters[k].n + ' ' + rasters[k].id + ' 0 R'); });
     var gres = Object.keys(usedGs).map(function (v) { return '/G' + Math.round(v * 100) + ' << /ca ' + v + ' /CA ' + v + ' >>'; });
+    gres.push('/GSA << /SA true >>');
     put(resId, '/Font << ' + fres.join(' ') + ' >> /XObject << ' + xres.join(' ') + ' >> /ExtGState << ' + gres.join(' ') + ' >>');
     put(pagesId, '/Type /Pages /Count ' + kids.length + ' /Kids [' + kids.join(' ') + ']');
     put(catalog, '/Type /Catalog /Pages ' + pagesId + ' 0 R');
