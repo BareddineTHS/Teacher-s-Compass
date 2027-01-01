@@ -58,7 +58,7 @@
     var now = weekOf(Date.now()), n = Math.min(Math.max(1, now.n + shown), mondays.length), here = n === now.n;
     var note = here && now.rest ? "<b>" + esc(now.rest[0]) + (now.rest[1] ? ", " + esc(now.rest[1]) : "") + ".</b> Classes start again with the week below."
       : here && now.before ? "The school year starts with the week below." : here && now.after ? "The school year is over. This was its last week." : "";
-    return '<p class="pl-kicker">' + (here && !now.rest && !now.before && !now.after ? "This week" : shown < 0 ? "Earlier" : here ? "Coming up" : "Later") + " · annual planning " + esc(W.year) + "</p>" +
+    return '<p class="pl-kicker">' + (here && !now.rest && !now.before && !now.after ? "This week" : shown < 0 ? "Earlier" : here ? "Coming up" : "Later") + '<span class="wk-yr"> · annual planning ' + esc(W.year) + "</span>" + "</p>" +
       "<h2>My week · " + esc(span(n)) + '</h2><p class="wk-lead">Week ' + n + " of " + mondays.length + " in the annual planning." + (note ? " " + note : "") + "</p>" +
       '<div class="wk-rows">' + v.books.map(function (name) { return book(name) ? rowHtml(name, n, v) : ""; }).join("") + "</div>" +
       '<p class="wk-acts"><button type="button" data-step="-1"' + (n === 1 ? " disabled" : "") + ">‹ Week before</button>" + (shown ? '<button type="button" data-step="0">This week</button>' : "") +
