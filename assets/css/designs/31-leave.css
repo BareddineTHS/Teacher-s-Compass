@@ -1,0 +1,28 @@
+/* Teacher's Compass: Leave and absence (code: assets/js/leave.js) */
+.lv-first { padding: 1.3rem 1.4rem 1.1rem; background: var(--surface); border: 1px solid var(--saffron); border-radius: 12px; }
+.lv-first h2, .lv-group h2 { margin: 0 0 .8rem; }
+.lv-first ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin: 0; padding: 0; list-style: none; counter-reset: lv; }
+.lv-first li { counter-increment: lv; padding-left: 2.7rem; position: relative; margin: 0; }
+.lv-first li::before { content: counter(lv); position: absolute; left: 0; top: .05rem; display: grid; place-items: center; width: 1.95rem; height: 1.95rem; font-weight: 700; color: #fff; background: var(--teal); border-radius: 50%; }
+.lv-first li b { display: block; margin-bottom: .2rem; } .lv-first li span { color: var(--muted); line-height: 1.5; }
+.lv-src { margin: .9rem 0 0; font-size: .86rem; color: var(--muted); } .lv-src a { color: var(--teal); }
+.lv-group { --g: #7A1F2B; margin-top: 2.1rem; } .lv-family { --g: #3F5E3A; } .lv-admin { --g: #2C4A6E; }
+.lv-cards { display: grid; gap: .6rem; }
+.lv-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--g); border-radius: 10px; }
+.lv-card summary { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, .9fr) 1.2rem; gap: .3rem 1.2rem; align-items: center; padding: .85rem 1.1rem; cursor: pointer; list-style: none; }
+.lv-card summary::-webkit-details-marker { display: none; }
+.lv-card summary::after { content: ""; grid-column: 4; grid-row: 1; width: .55rem; height: .55rem; border-right: 2px solid var(--g); border-bottom: 2px solid var(--g); transform: rotate(45deg); transition: transform .18s; }
+.lv-card[open] summary::after { transform: rotate(-135deg); }
+.lv-card summary:hover .lv-name b { text-decoration: underline; text-underline-offset: 3px; }
+.lv-name b { display: block; font-size: 1.08rem; } .lv-name .ar { color: var(--g); font-weight: 700; font-size: 1.02rem; }
+.lv-fact { line-height: 1.4; } .lv-fact i { display: block; font-style: normal; font-size: .8rem; color: var(--muted); }
+.lv-more { padding: 0 1.1rem 1rem; } .lv-more ul { max-width: 46rem; margin: 0; padding: .8rem 0 0 1.1rem; border-top: 1px solid var(--line); } .lv-more li { margin: 0 0 .45rem; line-height: 1.55; }
+.lv-texts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.lv-texts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; margin: 0; padding: .6rem 0; border-bottom: 1px solid var(--line); } .lv-texts a { color: var(--teal); font-weight: 700; } .lv-texts small { grid-column: 1 / -1; color: var(--muted); font-size: .86rem; }
+.lv-note { margin: 1rem 0 0; max-width: 46rem; }
+@media (max-width: 760px) {
+  .lv-first { padding: 1.1rem; } .lv-first ol { grid-template-columns: minmax(0, 1fr); gap: .95rem; }
+  .lv-card summary { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); padding: .8rem .95rem; } .lv-name { grid-column: 1 / -1; padding-right: 1.5rem; }
+  .lv-card summary::after { grid-column: 2; justify-self: end; }
+  .lv-texts li { grid-template-columns: minmax(0, 1fr); } .lv-texts .ar { text-align: left; }
+}
