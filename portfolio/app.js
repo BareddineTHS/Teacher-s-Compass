@@ -179,6 +179,18 @@
     d.pages.forEach(function (p) { p.tb = p.tb.map(inked); });
     // boxes whose artwork takes a corner: the text must end above it
     if (d.name === 'Shapes') d.layouts.forEach(function (l) { if (l.name === 'Welcome') l.text.forEach(function (b) { if (b.id === '13') b.fitH = 0.8; }); });
+    d.layouts.forEach(function (l) {
+      // how far down a table may reach: the panel, board or footer line below it
+      l.room = { 'Table, photo and list': d.name === 'Edition' ? 139 : 145, 'Table and list': 145, 'Board, list and photo': 141, 'Board page': 254, 'Table and note': d.name === 'Edition' ? 240.5 : 242.5 }[l.name] || 279.5;
+      if (l.name === 'Year at a glance') {
+        var mo = { Riad: 9.5, Herbarium: 10, Letter: 9 }[d.name];      // month names: large enough to read on paper
+        if (mo) l.text.forEach(function (b) { if (/^3\d$/.test(b.id)) b.size = mo; });
+      }
+      if (d.name === 'Letter' && l.name === 'Reflection and goals') l.text.forEach(function (b) {   // the big 3 hangs below the line: the goals start under it
+        if (/^1[345]$/.test(b.id)) b.y += 4.5;
+        if (/^1[678]$/.test(b.id)) { b.y += 4.5; b.h -= 4.5; }
+      });
+    });
     d.pages.forEach(function (p) { for (var k in p.t) p.t[k] = neutral(p.t[k]); });
     designs[d.key] = d;
   };
@@ -457,8 +469,50 @@
       im.src = u;
     });
   }
+  /* a file that was only partly copied opens as an empty or half grey picture: is its end missing? */
+  function cutOff(file) {
+    if (!file.arrayBuffer) return Promise.resolve(false);
+    return file.arrayBuffer().then(function (b) {
+      var u = new Uint8Array(b), i = 2, n = u.length;
+      if (u[0] === 0xFF && u[1] === 0xD8) {
+        while (i < n - 4 && u[i] === 0xFF && u[i + 1] !== 0xDA) i += u[i + 1] === 0xFF ? 1 : 2 + (u[i + 2] << 8 | u[i + 3]);
+        for (; i < n - 1; i++) if (u[i] === 0xFF && u[i + 1] === 0xD9) return false;
+        return true;
+      }
+      if (u[0] === 0x89 && u[1] === 0x50) {
+        for (i = n - 8; i > 0 && i > n - 4096; i--) if (u[i] === 73 && u[i + 1] === 69 && u[i + 2] === 78 && u[i + 3] === 68) return false;
+        return true;
+      }
+      return false;
+    }).catch(function () { return false; });
+  }
+  function halfEmpty(im) {             // the last lines of the picture are one flat colour
+    try {
+      var c = document.createElement('canvas'), g; c.width = 40; c.height = 40; g = c.getContext('2d'); g.drawImage(im, 0, 0, 40, 40);
+      var d = g.getImageData(0, 36, 40, 4).data;
+      for (var i = 4; i < d.length; i++) if (Math.abs(d[i] - d[i % 4]) > 2) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  /* print sharpness of a photo in its frame, in dots per inch on A4 */
+  function dpiOf(b, v) {
+    if (!v || v.dflt || !v.w) return 999;
+    var contain = v.fit || b.kind === 'logo';
+    return 25.4 / ((contain ? Math.min(b.w / v.w, b.h / v.h) : Math.max(b.w / v.w, b.h / v.h)) * (v.z || 1));
+  }
+  var WEAK = 100;
+  function weakPages() {
+    var out = [];
+    state.pages.forEach(function (pg, i) {
+      var l = D().layouts[layoutOf(pg)];
+      if (l && l.pics.some(function (b) { return dpiOf(b, shown(pg, b)) < WEAK; })) out.push(i + 1);
+    });
+    return out;
+  }
   function storeImage(file, kind) {
-    return readImage(file).then(function (r) {
+    return Promise.all([readImage(file), cutOff(file)]).then(function (a) {
+      if (a[1] && halfEmpty(a[0].im)) { URL.revokeObjectURL(a[0].u); throw new Error('damaged'); }
+      var r = a[0];
       var max = kind === 'doc' ? 2600 : 3200, w = r.im.naturalWidth, hh = r.im.naturalHeight;
       var k = Math.min(1, max / Math.max(w, hh));
       var c = document.createElement('canvas');
@@ -552,6 +606,8 @@
       (b.bullet ? "--bc:'" + b.bullet[0] + "';--bcol:" + (b.bullet[1] || 'inherit') + ';--bi:' + b.bullet[2] + 'em;' : '') + b.css;
     var el = h('div', { 'class': 'tx' + (b.cols ? ' cols' : '') + (b.bullet ? ' bul' : '') + (b.thru ? ' thru' : ''), style: st });
     var inn = h('div', { 'class': 'in', contenteditable: 'true', 'data-b': b.id, 'data-ph': b.prompt, spellcheck: 'true' });
+    var smp = D().pages[pg.sp], st0 = smp && D().layouts[smp.l].name === pg.ln ? smp.t[b.id] : null;
+    if (st0 != null && (pg.t[b.id] == null || (/data-f="role"/.test(st0) && /^<p>English Teacher<\/p><p>(High|Middle) School<\/p>$/.test(pg.t[b.id])))) pg.t[b.id] = st0;   // work saved before this line followed "Your information"
     inn.innerHTML = clean(pg.t[b.id] || '');
     el._b = b;
     el.appendChild(inn);
@@ -573,28 +629,75 @@
     if (!b) return true;
     var big = !b.cols && parseFloat(getComputedStyle(el).fontSize) >= 22;
     var mails = $$('[data-f="email"]', inn);
-    mails.forEach(function (m) { m.style.fontSize = ''; });
+    mails.forEach(function (m) { m.style.fontSize = ''; m.style.width = ''; m.classList.remove('two'); });
     inn.style.overflowWrap = big ? 'normal' : '';
     var over = function () { return b.cols ? inn.scrollWidth > inn.clientWidth + 1 : (inn.offsetHeight > el.clientHeight * (b.fitH || 1) + 1 || (big && inn.scrollWidth > el.clientWidth + 1)); };
     while (over() && k > 0.5) { k -= 0.03; el.style.setProperty('--k', k.toFixed(2)); }
     if (big && over()) { inn.style.overflowWrap = ''; big = false; }
     mails.forEach(function (m) {                 // an e-mail address stays in one piece: a long one is set a little smaller instead of being broken
-      var room = (m.closest('p') || inn).clientWidth, w = m.offsetWidth;
+      var room = (m.closest('p') || inn).clientWidth, w = m.offsetWidth, at = m.textContent.indexOf('@');
+      if (room > 0 && w > room * 1.15 && at > 0) {       // much too long: two lines, the second starts with the @
+        if (!$('wbr', m) && !inn.contains(document.activeElement)) { var tx = m.textContent; m.textContent = tx.slice(0, at); m.appendChild(h('wbr')); m.appendChild(document.createTextNode(tx.slice(at))); }
+        if ($('wbr', m)) { m.classList.add('two'); m.style.width = room + 'px'; w = m.scrollWidth; }
+      }
       if (room > 0 && w > room) m.style.fontSize = Math.max(0.55, Math.floor(room / w * 100) / 100) + 'em';
     });
+    while (over() && k > 0.5) { k -= 0.03; el.style.setProperty('--k', k.toFixed(2)); }
     return !over();
+  }
+  /* tables: sizes are written so that a long table can close up (rows, then letters) before it reaches what is below it */
+  function flexTable(html) {
+    return html.replace(/style="([^"]*)"/g, function (_, st) {
+      return 'style="' + st.replace(/(^|;)(\s*height:)([\d.]+mm)/g, '$1$2calc($3*var(--rk,1))')
+        .replace(/(^|;)(\s*padding:)([\d.]+mm)/g, '$1$2calc($3*var(--pk,1))')
+        .replace(/(^|;)(\s*font-size:)([\d.]+pt)/g, '$1$2calc($3*var(--tk,1))') + '"';
+    });
+  }
+  function stiffTable(html) { return html.replace(/calc\(\s*([\d.]+(?:mm|pt))\s*\*\s*var\(--[rpt]k,\s*1\)\s*\)/g, '$1'); }
+  var TIGHT = [[1, 1, 1], [0.92, 1, 1], [0.84, 0.9, 1], [0.76, 0.75, 1], [0.68, 0.6, 1], [0.6, 0.45, 1], [0.56, 0.4, 0.96], [0.52, 0.35, 0.92], [0.5, 0.3, 0.88], [0.48, 0.25, 0.84], [0.46, 0.2, 0.8], [0.44, 0.15, 0.76]];
+  function fitTable(t, room) {
+    var w = t.closest('.tbw'), i = 0, set = function (v) { w.style.setProperty('--rk', v[0]); w.style.setProperty('--pk', v[1]); w.style.setProperty('--tk', v[2]); };
+    set(TIGHT[0]);
+    while (t.offsetTop + t.offsetHeight > room + 1 && i < TIGHT.length - 1) set(TIGHT[++i]);
+    return t.offsetTop + t.offsetHeight <= room + 1;
+  }
+  /* rows that were added or removed: the colour bands, the lines and the numbers follow the design's own table */
+  function restripe(tbw, sample, always) {
+    if (!sample) return;
+    var rows = $$('tr', tbw), t = document.createElement('template'); t.innerHTML = inked(clean(sample));
+    var sr = $$('tr', t.content), cells = function (tr) { return $$('td', tr); };
+    if (sr.length < 6 || (rows.length === sr.length && !always) || !rows.length || cells(rows[0]).length !== cells(sr[0]).length) return;
+    var deco = function (td) { return (td.getAttribute('style') || '').split(';').filter(function (x) { return /^\s*(background|border)/.test(x); }); };
+    var key = function (tr) { return cells(tr).map(function (td) { return deco(td).join(';'); }).join('|'); };
+    if (key(sr[1]) !== key(sr[3]) || key(sr[2]) !== key(sr[4])) return;
+    var last = sr.length - 1;
+    rows.forEach(function (tr, r) {
+      if (!r) return;
+      var band = sr[r % 2 ? 1 : 2], end = r === rows.length - 1;
+      cells(tr).forEach(function (td, c) {
+        var d = deco(cells(band)[c]);
+        if (end) d = d.filter(function (x) { return !/^\s*border/.test(x); }).concat(deco(cells(sr[last])[c]).filter(function (x) { return /^\s*border/.test(x); }));
+        var own = (td.getAttribute('style') || '').split(';').filter(function (x) { return x.trim() && !/^\s*(background|border)/.test(x); });
+        td.setAttribute('style', own.concat(d).join(';'));
+      });
+    });
+    if (rows.slice(1).every(function (tr) { return /^\d*$/.test(cells(tr)[0].textContent.trim()); }) && /^\d+$/.test(cells(sr[1])[0].textContent.trim()))
+      rows.slice(1).forEach(function (tr, r) { var f = cells(tr)[0]; if (f.textContent.trim() !== String(r + 1)) f.textContent = r + 1; });
   }
   function fitSheet(sheet) {
     var ok = true;
     $$('.tx', sheet).forEach(function (el) { if (!fit(el)) ok = false; });
-    $$('.tbw table', sheet).forEach(function (t) { if (t.offsetTop + t.offsetHeight > sheet.clientHeight - 6 * PX_MM) ok = false; });
-    sheet.classList.toggle('over', !ok);
+    var room = (+sheet.getAttribute('data-room') || 279.5) * PX_MM, tall = false;
+    $$('.tbw table', sheet).forEach(function (t) { if (!fitTable(t, room)) tall = true; });
+    var wn = $('.warn', sheet);
+    if (wn) wn.textContent = tall && ok ? 'This table is too long for the page: take out a row, or use "Copy" above the page and continue there' : 'Too much text on this page: shorten it a little';
+    sheet.classList.toggle('over', !ok || tall);
   }
   function fitAll() { $$('.sheet').forEach(fitSheet); }
 
   function sheetEl(pg, n) {
     var d = D(), li = layoutOf(pg), lay = d.layouts[li];
-    var sheet = h('div', { 'class': 'sheet' });
+    var sheet = h('div', { 'class': 'sheet', 'data-room': lay.room });
     var small = asset('art/' + lay.art + '-s.jpg'), full = asset('art/' + lay.art + '.jpg');
     var bg = h('img', { 'class': 'bg', src: small, alt: '', draggable: 'false', decoding: 'async',
       'data-small': small, 'data-full': full, 'data-aw': lay.aw, 'data-ah': lay.ah, 'data-ab': lay.ab, 'data-sw': lay.sw, 'data-sh': lay.sh, 'data-sb': lay.sb });
@@ -604,8 +707,10 @@
     lay.pics.forEach(function (b) { sheet.appendChild(picEl(pg, b)); });
     pg.tb.forEach(function (tb, i) {
       var w = h('div', { 'class': 'tbw', 'data-i': i });
-      w.innerHTML = clean(tb);
+      w.innerHTML = flexTable(clean(tb));
       inkCells(w);
+      var smp = D().pages[pg.sp];
+      restripe(w, smp && flexTable(smp.tb[i] || ''));
       $$('td', w).forEach(function (td) { td.setAttribute('contenteditable', 'true'); });
       sheet.appendChild(w);
     });
@@ -792,7 +897,7 @@
     if (tbw) {
       var c = tbw.cloneNode(true);
       $$('td', c).forEach(function (td) { td.removeAttribute('contenteditable'); });
-      pg.tb[+tbw.getAttribute('data-i')] = clean(c.innerHTML);
+      pg.tb[+tbw.getAttribute('data-i')] = stiffTable(clean(c.innerHTML));
       fitSheet(tbw.closest('.sheet'));
     }
     save();
@@ -820,7 +925,7 @@
     $$('.tbw', sh).forEach(function (tbw) {
       var c = tbw.cloneNode(true);
       $$('td', c).forEach(function (td) { td.removeAttribute('contenteditable'); });
-      pg.tb[+tbw.getAttribute('data-i')] = clean(c.innerHTML);
+      pg.tb[+tbw.getAttribute('data-i')] = stiffTable(clean(c.innerHTML));
     });
     fitSheet(sh);
   }
@@ -897,7 +1002,9 @@
         else { pg.im[b.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: b.kind === 'doc' ? 50 : 0, z: 1, fit: b.kind === 'doc' ? 1 : 0 }   /* a new photo starts from its top: no head cut off */; rerenderPage(pg); }
         save();
         if (cb) cb();
-      }).catch(function () { say('This file could not be opened', '"' + f.name + '": ' + (/\.(heic|heif)$/i.test(f.name) ? 'this browser cannot open HEIC photos from an iPhone. Send or save the photo as JPG first.' : b && b.kind === 'doc' ? 'choose a PDF or a picture file (JPG or PNG). Save Word and PowerPoint files as PDF first.' : 'choose a photo or a picture file (JPG or PNG).')); });
+        var weak = b && b.kind !== 'me' ? dpiOf(b, shown(pg, b)) < WEAK : state.pages.some(function (q) { return D().layouts[layoutOf(q)].pics.some(function (x) { return x.kind === 'me' && dpiOf(x, shown(q, x)) < WEAK; }); });
+        if (weak) toast('This picture is small (' + meta.w + ' × ' + meta.h + ' pixels), so it will look blurred on paper. Use the original photo from your phone if you have it.');
+      }).catch(function (err) { if (err && err.message === 'damaged') { say('This photo is damaged', '"' + f.name + '" was not copied completely: part of the picture is missing. Copy or download it again, then add it.'); return; } say('This file could not be opened', '"' + f.name + '": ' + (/\.(heic|heif)$/i.test(f.name) ? 'this browser cannot open HEIC photos from an iPhone. Send or save the photo as JPG first.' : b && b.kind === 'doc' ? 'choose a PDF or a picture file (JPG or PNG). Save Word and PowerPoint files as PDF first.' : 'choose a photo or a picture file (JPG or PNG).')); });
     };
     inp.click();
   }
@@ -1005,6 +1112,8 @@
     });
     if (ex.length) out.push('The example content is still on page' + (ex.length > 1 ? 's ' : ' ') + ex.join(', ') + '. Change it to yours or delete the page.');
     var docs = $$('#pages .ph.none').filter(function (p) { return /document/.test(p.textContent); }).length;
+    var wk = weakPages();
+    if (wk.length) out.push('A small picture will look blurred on page' + (wk.length > 1 ? 's ' : ' ') + wk.join(', ') + '. Use a larger photo if you can.');
     if (docs) out.push(docs + (docs === 1 ? ' document page is' : ' document pages are') + ' empty. Add the document or delete the page.');
     return out;
   }
@@ -1013,7 +1122,7 @@
     var m = $('#pdfMenu');
     if (open) {
       var over = $$('.sheet.over').length, w = $('#pdfWarn'), lines = unfilled();
-      if (over) lines.unshift(over + (over === 1 ? ' page has' : ' pages have') + ' too much text (red label). It will be cut.');
+      if (over) lines.unshift(over + (over === 1 ? ' page has' : ' pages have') + ' too much text or a table that is too long (red label). It would be cut or cover what is below: shorten it first.');
       $$('#pdfMenu [data-act=pdf-a4], #pdfMenu [data-act=pdf-a3]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-act') === (pdfSize === 'A3' ? 'pdf-a3' : 'pdf-a4')); });
       var ss = $('#pdfStdSize'), sb = $('#pdfBestSize'), mine = ++estRun;
       ss.textContent = sb.textContent = '';
@@ -1553,6 +1662,8 @@
           body.insertBefore(nr, rows.indexOf(tr) === 0 ? null : tr.nextSibling);
           lastCell = nr.firstElementChild; lastCell.focus();
         } else if (rows.length > 2 && rows.indexOf(tr) > 0) { var nx = (tr.nextElementSibling || tr.previousElementSibling).firstElementChild; tr.remove(); lastCell = nx; nx.focus(); }
+        var rpg = pgOf(body), rw = body.closest('.tbw'), rs = D().pages[rpg.sp];
+        restripe(rw, rs && flexTable(rs.tb[+rw.getAttribute('data-i')] || ''), true);
         collect(body);
         return;
       }

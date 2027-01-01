@@ -24,6 +24,7 @@
 @font-face { font-family: 'PF Courier'; src: url(fonts/cousine-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'PF Courier'; src: url(fonts/cousine-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
 
+@font-face { font-family: 'PF Barlow'; src: url(fonts/barlow-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 :root {
   --paper: #F6F0E4; --surface: #FFFCF6; --ink: #2B1A14; --muted: #6A5246; --line: #E2D4BE;
   --wine: #7A1F2B; --brown: #3D2A22; --gold: #D4AF5A; --cream: #F8EBD2;
@@ -244,3 +245,5 @@ h1, h2 { font-family: var(--display); margin: 0; }
 @media (max-width: 760px) { .tools .w { display: none; } .tools .n { display: inline; } }
 .sheet [data-f] { unicode-bidi: isolate; }
 .sheet .tx [data-f="email"], .sheet .tbw [data-f="email"] { display: inline-block; white-space: nowrap; max-width: none; vertical-align: baseline; }
+.sheet .tx [data-f="email"].two { white-space: normal; overflow-wrap: normal; word-break: keep-all; }
+.warn { max-width: 120mm; text-align: right; }

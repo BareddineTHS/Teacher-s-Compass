@@ -358,12 +358,19 @@
 
   /* ------------------------------------------------------------ the pages on screen */
   var io = null;
+  /* nothing is cut in silence: what does not fit is named on the page and again before the download */
+  function cutNote(cuts) {
+    var t = '';
+    if (cuts && cuts.length) t = 'Too long to print in full: ' + cuts.slice(0, 3).map(function (c) { return '“' + (c.length > 60 ? c.slice(0, 57) + '…' : c) + '”'; }).join(', ') + (cuts.length > 3 ? ' and ' + (cuts.length - 3) + ' more' : '') + '. Shorten ' + (cuts.length > 1 ? 'them' : 'it') + ' before you download.';
+    ['cutTop', 'cutPdf'].forEach(function (id) { var e = $(id); if (e) { e.hidden = !t; e.textContent = t; } });
+  }
   function renderPreview() {
     if ($('editor').hidden) return;
     built = RB.build(view());
     var box = $('sheets'), n = built.pages.length;
     $('pvTotal').textContent = 'Your record book: ' + n + ' pages';
     var cnt = $('pdfCount'); if (cnt) cnt.textContent = '· ' + n + ' pages';
+    cutNote(built.cuts);
     var gs = $('getSum'); if (gs) gs.textContent = 'Your record book has ' + n + ' pages in the ' + theme().name + ' design.';
     if (io) io.disconnect();
     io = new IntersectionObserver(function (es) {
@@ -447,7 +454,7 @@
       var pm = $('pdfMenu'), w = pm.hidden; closeMenus(); pm.hidden = !w;
       $('duplex').checked = S.duplex; $('pdfNote').textContent = 'The file is made on your device and saved in your downloads.';
       Array.prototype.forEach.call(pm.querySelectorAll('[data-size]'), function (b) { b.classList.toggle('on', b.dataset.size === S.size); });
-      $('pdfCount').textContent = '· ' + RB.build(view()).pages.length + ' pages';
+      var bb = RB.build(view()); cutNote(bb.cuts); $('pdfCount').textContent = '· ' + bb.pages.length + ' pages';
     }
     else if (a === 'pdf-go') download();
     else if (a === 'add-class') { S.classes.push({ id: 'c' + (S.nextId++), name: '', level: '', book: '', students: '' }); S.started = true; openSteps.classes = true; changed(true); var last = document.querySelector('.cls:last-of-type input'); if (last) last.focus(); }
@@ -481,16 +488,45 @@
   $('duplex').addEventListener('change', function () { S.duplex = this.checked; changed(false); $('pdfCount').textContent = '· ' + RB.build(view()).pages.length + ' pages'; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenus(); $('modal').hidden = true; } });
 
+  /* a file that was only partly copied opens as an empty or half grey picture: is its end missing? */
+  function cutOff(file) {
+    if (!file.arrayBuffer) return Promise.resolve(false);
+    return file.arrayBuffer().then(function (b) {
+      var u = new Uint8Array(b), i = 2, n = u.length;
+      if (u[0] === 0xFF && u[1] === 0xD8) {
+        while (i < n - 4 && u[i] === 0xFF && u[i + 1] !== 0xDA) i += u[i + 1] === 0xFF ? 1 : 2 + (u[i + 2] << 8 | u[i + 3]);
+        for (; i < n - 1; i++) if (u[i] === 0xFF && u[i + 1] === 0xD9) return false;
+        return true;
+      }
+      if (u[0] === 0x89 && u[1] === 0x50) {
+        for (i = n - 8; i > 0 && i > n - 4096; i--) if (u[i] === 73 && u[i + 1] === 69 && u[i + 2] === 78 && u[i + 3] === 68) return false;
+        return true;
+      }
+      return false;
+    }).catch(function () { return false; });
+  }
+  function halfEmpty(im) {             // the last lines of the picture are one flat colour
+    try {
+      var c = document.createElement('canvas'), g; c.width = 40; c.height = 40; g = c.getContext('2d'); g.drawImage(im, 0, 0, 40, 40);
+      var d = g.getImageData(0, 36, 40, 4).data;
+      for (var i = 4; i < d.length; i++) if (Math.abs(d[i] - d[i % 4]) > 2) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   $('filePhoto').addEventListener('change', function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
     var url = URL.createObjectURL(f), im = new Image();
     im.onload = function () {
+      cutOff(f).then(function (cut) {
+      if (cut && halfEmpty(im)) { URL.revokeObjectURL(url); toast('This photo was not copied completely: part of it is missing. Copy or download it again, then add it.'); return; }
+      if (Math.min(im.naturalWidth / 1.5, im.naturalHeight / 1.95) < 100) toast('This photo is small (' + im.naturalWidth + ' × ' + im.naturalHeight + ' pixels), so it will look blurred on paper. Use the original photo if you have it.', 'OK', function () {});
       var k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
       cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
       var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(url);
       S.photo = cv.toDataURL('image/jpeg', 0.88); S.started = true;
       RBE.addImage('photo', S.photo).then(function () { changed(true); });
+      });
     };
     im.onerror = function () { URL.revokeObjectURL(url); toast('This picture could not be opened. Try a JPG or PNG photo.'); };
     im.src = url;

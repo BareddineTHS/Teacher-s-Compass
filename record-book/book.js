@@ -210,7 +210,8 @@
           var cw = xs[k + 1] - xs[k], size = o.size || 8, by = y + headH + ri * rowH + rowH / 2 + size * PT * 0.36;
           var st = { font: (k === 0 && o.bold) || cols[k].b ? f.bb : f.b, size: size, fill: cols[k].mute ? c.mute : c.ink, maxW: cw - 2.4 };
           v = String(v);
-          if (cols[k].wrap && v.indexOf(' ') > 0 && RBE.width(v, st.font, size * PT, 0) > st.maxW * 1.12) {
+          if (cols[k].wrap && v.indexOf(' ') > 0 && RBE.width(v, st.font, size * PT, 0) > st.maxW * Math.max(1, Math.min(1.12, size / 7))) {
+            if (cols[k].a !== 'l') { var hh = (xs[k] + xs[k + 1]) / 2; g.fit(v, hh, by, Object.assign(st, { anchor: 'middle', grow: 'mid', lines: rowH > 12 && RBE.wrap(v, st.font, 7 * PT, st.maxW).length > 2 ? 3 : 2 })); return; }
             /* a very long name: two lines instead of tiny letters */
             var ws = v.split(' '), best = 1, bd = 1e9, full = RBE.width(v, st.font, size * PT, 0);
             for (var q = 1; q < ws.length; q++) { var d = Math.abs(RBE.width(ws.slice(0, q).join(' '), st.font, size * PT, 0) - full / 2); if (d < bd) { bd = d; best = q; } }
@@ -248,7 +249,10 @@
       else if (T.key === 'garden') RB.art.branch(g, 92, 100, 118, 92, 3, [c.sage, c.pri, c.acc], { n: 5, s: 0.9 });
       else if (T.key === 'studio') g.rect(98, 89, 14, 14, { fill: c.acc });
       else RB.art.fleuron(g, 105, 96, 60, c.pri);
-      var y = g.para('“' + q + '”', 40, 124, 130, { font: T.f.hi, size: 19, lh: 1.5, fill: c.pri, anchor: 'middle', maxLines: 8 });
+      var qt = '“' + q + '”', qs = 19, room = 148, lines = function () { return RBE.wrap(qt, T.f.hi, qs * PT, 130).length; };
+      while (qs > 9.5 && lines() * qs * PT * 1.5 > (qs > 15 ? 82 : room)) qs -= 0.5;            // a long quotation is set smaller instead of being cut
+      var mx = Math.floor(room / (qs * PT * 1.5)); if (lines() > mx) RBE.cuts.push(q);
+      var y = g.para(qt, 40, 124, 130, { font: T.f.hi, size: qs, lh: 1.5, fill: c.pri, anchor: 'middle', maxLines: mx });
       g.line(93, y + 2, 117, y + 2, { stroke: c.acc, sw: 0.8 });
       g.text('A teacher\'s promise', 105, y + 12, { font: T.f.bb, size: 7.5, fill: c.mute, anchor: 'middle', upper: true, ls: 0.3 });
     });
@@ -320,7 +324,7 @@
   function pgTimetable(X) {
     var S = X.S;
     return mk(X, 'Timetable and Classes', '', function (K, g, y) {
-      var slots = RB.SLOTS[S.slots] || RB.SLOTS.b, cols = [{ l: 'Time', w: 24, b: 1 }].concat(DAYS.map(function (d) { return { l: d }; }));
+      var slots = RB.SLOTS[S.slots] || RB.SLOTS.b, cols = [{ l: 'Time', w: 24, b: 1 }].concat(DAYS.map(function (d) { return { l: d, wrap: 3 }; }));
       function rows(a, b) {
         var out = [];
         for (var s = a; s < b; s++) out.push([slots[s]].concat(DAYS.map(function (d, di) { return (S.tt || {})[di + '-' + s] || ''; })));
@@ -333,7 +337,7 @@
       y = K.sub('My classes', X0, y + 12, W);
       var cl = S.classes.map(function (c, i) { var n = RB.students(c).length; return [i + 1, c.name, c.level, c.book, n || '', '', '']; });
       while (cl.length < 8) cl.push([cl.length + 1, '', '', '', '', '', '']);
-      y = K.table(X0, y + 1, W, [{ l: 'No.', w: 10 }, { l: 'Class', w: 30, b: 1 }, { l: 'Level and stream', a: 'l', wrap: 1 }, { l: 'Textbook', w: 42, a: 'l', wrap: 1 }, { l: 'Students', w: 18 }, { l: 'Room', w: 16 }, { l: 'Hours\na week', w: 16 }], cl, { rowH: 8.6, headH: 9, size: 8.6 });
+      y = K.table(X0, y + 1, W, [{ l: 'No.', w: 10 }, { l: 'Class', w: 30, b: 1, wrap: 1 }, { l: 'Level and stream', a: 'l', wrap: 1 }, { l: 'Textbook', w: 42, a: 'l', wrap: 1 }, { l: 'Students', w: 18 }, { l: 'Room', w: 16 }, { l: 'Hours\na week', w: 16 }], cl, { rowH: 8.6, headH: 9, size: 8.6 });
       K.field('Total hours a week', X0, y + 9, 70); K.field('Coordinator of the subject', X0 + 80, y + 9, 102);
     });
   }
@@ -348,18 +352,35 @@
 
   function pgRules(X) {
     return mk(X, 'Classroom Rules', 'Our agreement', function (K, g, y) {
-      var c = K.c, f = K.f, rules = (X.S.rules && X.S.rules.length ? X.S.rules : RB.DEFAULT_RULES).slice(0, 12), n = Math.max(10, rules.length), step = Math.min(18.5, (BOT - 30 - y - 4) / n);
-      for (var i = 0; i < n; i++) {
-        var yy = y + 4 + i * step, by = yy + step / 2 + 1.6, r = rules[i];
-        if (X.T.lab === 'chip') { g.rect(X0, yy + step / 2 - 4, 8, 8, { fill: c.pri }); g.text(String(i + 1), X0 + 4, by, { font: f.h, size: 10, fill: '#ffffff', anchor: 'middle' }); }
-        else if (X.T.th === 'box' || X.T.lab === 'italic') g.text((i + 1) + '.', X0 + 7, by, { font: f.h, size: 13, fill: c.pri, anchor: 'end' });
-        else { g.circle(X0 + 4, yy + step / 2, 4, { fill: X.T.key === 'garden' ? c.soft : c.pri }); g.text(String(i + 1), X0 + 4, by - 0.2, { font: f.bb, size: 9.5, fill: X.T.key === 'garden' ? c.pri : c.onPri, anchor: 'middle' }); }
-        if (r) {
-          if (ARABIC.test(r)) g.para(r, X0 + 12, by - (RBE.width(r, f.b, 12 * PT) > W - 14 ? 2.6 : 0), W - 12, { font: f.b, size: 12, fill: c.ink, anchor: 'end', maxLines: 2 });
-          else g.para(r, X0 + 12, by - (RBE.width(r, f.b, 11.5 * PT) > W - 14 ? 2.6 : 0), W - 12, { font: f.b, size: 11.5, fill: c.ink, maxLines: 2, lh: 1.3 });
-        } else K.rule(X0 + 12, by + 1, X0 + W);
-        if (i < n - 1 && r) g.line(X0 + 12, yy + step, X0 + W, yy + step, { stroke: c.grid, sw: 0.15 });
+      var c = K.c, f = K.f, rules = X.S.rules && X.S.rules.length ? X.S.rules : RB.DEFAULT_RULES, n = Math.max(10, rules.length), top = y + 4, space = BOT - 30 - y - 4, tw = W - 12;
+      /* every rule is printed in full: as many lines as it needs, smaller letters when there are many, never a cut */
+      var size = 11.5, rows, sum, need = function () {
+        rows = []; sum = 0;
+        for (var i = 0; i < n; i++) {
+          var r = rules[i], z = r && ARABIC.test(r) ? size + 0.5 : size, ln = r ? RBE.wrap(r, f.b, z * PT, tw - 1) : [], hh = Math.max(size * 0.72, ln.length * z * PT * 1.3 + size * 0.24);
+          rows.push({ t: ln, z: z, h: hh, ar: r && ARABIC.test(r) }); sum += hh;
+        }
+        return sum;
+      };
+      while (need() > space && size > 7.5) size -= 0.25;
+      if (sum > space) {                                            // more than one page can hold: say so, print what fits
+        var used = 0, keep = 0; while (keep < n && used + rows[keep].h <= space) used += rows[keep++].h;
+        rules.slice(keep).forEach(function (r) { RBE.cuts.push(r); });
+        n = keep; rows.length = n; sum = used;
       }
+      var even = Math.min(18.5, space / n), fits = rows.every(function (r) { return r.h <= even; }), extra = Math.max(0, Math.min(18.5 * n, space) - sum) / n, yy = top;
+      rows.forEach(function (r, i) {
+        var step = fits ? even : r.h + extra, mid = yy + step / 2, m = Math.min(1, step / 9.4), by = mid + 1.6 * m;
+        if (X.T.lab === 'chip') { g.rect(X0 + 4 - 4 * m, mid - 4 * m, 8 * m, 8 * m, { fill: c.pri }); g.text(String(i + 1), X0 + 4, by, { font: f.h, size: 10 * m, fill: '#ffffff', anchor: 'middle' }); }
+        else if (X.T.th === 'box' || X.T.lab === 'italic') g.text((i + 1) + '.', X0 + 7, by, { font: f.h, size: 13 * m, fill: c.pri, anchor: 'end' });
+        else { g.circle(X0 + 4, mid, 4 * m, { fill: X.T.key === 'garden' ? c.soft : c.pri }); g.text(String(i + 1), X0 + 4, by - 0.2 * m, { font: f.bb, size: 9.5 * m, fill: X.T.key === 'garden' ? c.pri : c.onPri, anchor: 'middle' }); }
+        if (r.t.length) {
+          var lh = r.z * PT * 1.3, y1 = mid + 1.6 * (size / 11.5) - (r.t.length - 1) * lh / 2;
+          r.t.forEach(function (ln, q) { g.text(ln, r.ar ? X0 + W : X0 + 12, y1 + q * lh, { font: f.b, size: r.z, fill: c.ink, anchor: r.ar ? 'end' : 'start' }); });
+        } else K.rule(X0 + 12, by + 1, X0 + W);
+        if (i < n - 1 && r.t.length) g.line(X0 + 12, yy + step, X0 + W, yy + step, { stroke: c.grid, sw: 0.15 });
+        yy += step;
+      });
       K.field('Teacher\'s signature', X0, BOT - 6, 82); K.field('Headteacher\'s signature', X0 + 96, BOT - 6, 86);
     });
   }
@@ -389,7 +410,8 @@
     for (var p = 0; p < count; p++) {
       (function (from) {
         pages.push(mk(X, title, sub, function (K, g, y) {
-                    K.field('Class', X0, y + 3, 46, cls.name); K.field('Level', X0 + 50, y + 3, 92, cls.level); K.field('Students', X0 + 146, y + 3, 36, names.length ? String(names.length) : '');
+                    var cw = cls.name ? Math.max(46, Math.min(70, RBE.width(cls.name, K.f.bb, 9.5 * PT, 0) * 0.8 + 18)) : 46;      // a long class name takes room from the level
+          K.field('Class', X0, y + 3, cw, cls.name); K.field('Level', X0 + cw + 4, y + 3, 138 - cw, cls.level); K.field('Students', X0 + 146, y + 3, 36, names.length ? String(names.length) : '');
           if (o.note) g.text(o.note, X0 + W, y + 9.6, { font: K.f.b, size: 7.2, fill: K.c.mute, anchor: 'end' });
           var top = y + (o.note ? 11.5 : 8), headH = o.headH || 9, chunk = names.slice(from, from + per);
           var n = !names.length ? 40 : count > 1 ? per + 3 : Math.min(50, Math.max(chunk.length + 2, 30));
@@ -535,6 +557,7 @@
 
   /* returns { sheets: [{label, page, n}], pages: [page, …] in print order } */
   RB.build = function (S) {
+    RBE.cuts = [];
     var X = RB.context(S), T = X.T, p = S.p, sheets = [], part = 0;
     function add(label, page, n) { if (n !== 0) sheets.push({ label: label, page: page, n: n == null ? 1 : n }); }
     function div(title, sub, items) {
@@ -618,6 +641,6 @@
       g.text(String(i + 1), 105, 291.2, { font: T.f.b, size: 7.5, fill: T.c.mute, anchor: 'middle' });
       pg.over = g; pg.w = pg.base.w; pg.h = pg.base.h;
     });
-    return { sheets: sheets, pages: pages, X: X };
+    return { sheets: sheets, pages: pages, X: X, cuts: RBE.cuts.filter(function (t, i, a) { return a.indexOf(t) === i; }) };
   };
 })();

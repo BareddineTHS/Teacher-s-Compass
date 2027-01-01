@@ -57,8 +57,8 @@
   }
 
   /* ------------------------------------------------------------ fonts for real text */
-  var FAMILY = { 'pf arial': 'arimo', 'pf georgia': 'gelasio', 'pf courier': 'cousine' };
-  var PSNAME = { arimo: 'Arimo', gelasio: 'Gelasio', cousine: 'Cousine' };
+  var FAMILY = { 'pf arial': 'arimo', 'pf georgia': 'gelasio', 'pf courier': 'cousine', 'pf barlow': 'barlow' };
+  var PSNAME = { arimo: 'Arimo', gelasio: 'Gelasio', cousine: 'Cousine', barlow: 'BarlowCondensed' };
   var fonts = {}, fontsReady = null;
   function fontBase() { var s = document.querySelector('script[src*="pdf.js"]'); return (s ? s.getAttribute('src').replace(/pdf\.js.*$/, '') : '') + 'fonts/pdf/'; }
   function parseTTF(u8) {
@@ -95,7 +95,7 @@
     if (fontsReady) return fontsReady;
     var jobs = [];
     Object.keys(PSNAME).forEach(function (fam) {
-      ['400-normal', '700-normal', '400-italic', '700-italic'].forEach(function (st) {
+      (fam === 'barlow' ? ['700-normal'] : ['400-normal', '700-normal', '400-italic', '700-italic']).forEach(function (st) {
         var key = fam + '-' + st;
         var files = window.PF_FILES, url = files && files['@fonts/pdf/' + key + '.ttf'] ? files['@fonts/pdf/' + key + '.ttf'] : fontBase() + key + '.ttf';
         jobs.push(loadBytes(url).then(function (u8) {

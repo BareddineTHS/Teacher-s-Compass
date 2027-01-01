@@ -107,7 +107,7 @@
   function idBlock(g, X, st) {
     var y = st.y, a = st.anchor || 'start', w = st.w || 110;
     function row(val, o, lineW, step) {
-      if (val) g.text(val, st.x, y, Object.assign({ anchor: a, maxW: w }, o));
+      if (val) g.fit(val, st.x, y, Object.assign({ anchor: a, maxW: w, grow: 'up' }, o));
       else if (lineW) fillLine(g, st.x, y, lineW, o.fill, a);
       y += step;
     }
@@ -121,8 +121,8 @@
   function smallLines(g, X, x, y, w, o) {
     var parts = [X.dir, X.acad].filter(Boolean), one = parts.join('  ·  ');
     if (!one) return;
-    if (parts.length < 2 || RBE.width(one, o.font, o.size * 0.3528, 0) <= w) { g.text(one, x, y, Object.assign({ maxW: w }, o)); return; }
-    parts.forEach(function (t, i) { g.text(t, x, y + i * o.size * 0.3528 * 1.38, Object.assign({ maxW: w }, o)); });
+    if (parts.length < 2 || RBE.width(one, o.font, o.size * 0.3528, 0) <= w) { g.fit(one, x, y, Object.assign({ maxW: w }, o)); return; }
+    parts.forEach(function (t) { var n = g.fit(t, x, y, Object.assign({ maxW: w, lh: 1.3 }, o)); y += Math.max(n, 0) > o.size * 0.3528 * 1.38 * 1.2 && RBE.width(t, o.font, o.size * 0.3528, 0) > w ? n + o.size * 0.3528 * 0.2 : o.size * 0.3528 * 1.38; });
   }
   RB.fillLine = fillLine;
 
@@ -256,7 +256,7 @@
         [['Teacher', X.name], ['Subject', X.subject], ['School', X.school], ['School year', X.year]].forEach(function (r, i) {
           var y = 151 + i * 13.5, lw = g.text(r[0], 42, y, { font: 'loi', size: 11, fill: c.pri });
           g.line(44 + lw, y + 0.8, 168, y + 0.8, { stroke: c.rule, sw: 0.25, dash: [0.4, 1], cap: 1 });
-          if (r[1]) g.text(r[1], 47 + lw, y - 0.3, { font: 'lo7', size: 12, fill: c.ink, maxW: 119 - lw });
+          if (r[1]) g.fit(r[1], 47 + lw, y - 0.3, { font: 'lo7', size: 12, fill: c.ink, maxW: 119 - lw, grow: 'up' });
         });
         g.text(X.levelLine, 105, 232, { font: 'lo7', size: 9.5, fill: c.pri, anchor: 'middle', upper: true, ls: 0.3 });
         art.fleuron(g, 105, 241, 80, c.pri);
@@ -416,7 +416,7 @@
           var y = 130 + i * 15;
           if (i) g.line(30, y, 180, y, { stroke: c.ink, sw: 0.25 });
           g.text(r[0], 34, y + 9.2, { font: 'pm6', size: 7.5, fill: c.ink, upper: true, ls: 0.08 });
-          if (r[1]) g.text(r[1], 76, y + 9.6, { font: 'in6', size: 11, fill: c.ink, maxW: 100 });
+          if (r[1]) g.fit(r[1], 76, y + 9.6 - 0.4, { font: 'in6', size: 11, fill: c.ink, maxW: 100, grow: 'mid' });
         });
         var seed = 7, x = 68;
         while (x < 142) { seed = (seed * 73 + 11) % 97; var w = 0.3 + (seed % 4) * 0.3; g.rect(x, 243, w, 13, { fill: c.ink }); x += w + 0.5 + (seed % 3) * 0.35; }

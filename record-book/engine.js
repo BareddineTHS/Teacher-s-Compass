@@ -6,6 +6,7 @@
   'use strict';
   var RBE = window.RBE = {};
   var PT = 25.4 / 72;                 // one point in mm
+  RBE.cuts = [];
   var fonts = RBE.fonts = {};         // key -> parsed font
   var images = RBE.images = {};       // key -> {url,w,h,bytes}
   var BASE = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '');
@@ -236,7 +237,8 @@
     if (o.maxW && w > o.maxW) {
       var k = Math.max(o.minK || 0.6, Math.min(1, 7 / o.size), o.maxW / w);      // never under 7 pt: cut the text instead
       z *= k; ls *= k; w = RBE.width(str, o.font, z, ls);
-      while (w > o.maxW && str.length > 2) { str = str.slice(0, -2).replace(/\s+$/, '') + '…'; w = RBE.width(str, o.font, z, ls); }
+      if (w > o.maxW + 0.02 && str.length > 2) RBE.cuts.push(String(o.full || str));            // the maker tells the teacher before anything is cut
+      while (w > o.maxW + 0.02 && str.length > 2) { str = str.slice(0, -2).replace(/\s+$/, '') + '…'; w = RBE.width(str, o.font, z, ls); }
     }
     var vis = w - (ls ? ls : 0);
     var x0 = o.anchor === 'middle' ? x - vis / 2 : o.anchor === 'end' ? x - vis : x;
@@ -245,6 +247,35 @@
     op.t = f && !f.raster && plain(str, f) ? 't' : 'r';
     this.ops.push(op);
     return vis;
+  };
+  /* words spread over lines of at most w mm */
+  RBE.wrap = function (str, font, z, w) {
+    var out = [];
+    String(str || '').split('\n').forEach(function (par) {
+      var line = '';
+      par.trim().split(/\s+/).forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (line && RBE.width(t, font, z, 0) > w) { out.push(line); line = wd; } else line = t; });
+      out.push(line);
+    });
+    return out;
+  };
+  /* text that must never be cut: one line while it stays at 78% of its size or more, else two or three lines.
+     o.grow: 'up' (the last line keeps the baseline), 'mid', or down. */
+  G.prototype.fit = function (str, x, y, o) {
+    str = String(str == null ? '' : str).trim(); if (!str) return 0;
+    var z = o.size * PT, ls = (o.ls || 0) * z, t = o.upper ? str.toUpperCase() : str, w = RBE.width(t, o.font, z, ls), max = o.lines || 2;
+    if (!o.maxW || w <= o.maxW / 0.78 && o.size * o.maxW / w >= 7 || w <= o.maxW || str.indexOf(' ') < 0) return this.text(str, x, y, o);
+    var k = 1, ls2;
+    while (k > 0.6 && ((ls2 = RBE.wrap(t, o.font, z * k, o.maxW)).length > max || ls2.some(function (l) { return RBE.width(l, o.font, z * k, ls * k) > o.maxW; })) && o.size * k > 7) k -= 0.03;
+    ls2 = RBE.wrap(str, o.font, z * k, o.maxW);
+    if (ls2.length > max) ls2 = ls2.slice(0, max - 1).concat(ls2.slice(max - 1).join(' '));
+    if (ls2.length === 2) {                                     // two lines of about the same length
+      var ws = str.split(/\s+/), best = null, bd = 1e9;
+      for (var q = 1; q < ws.length; q++) { var a = RBE.width(ws.slice(0, q).join(' '), o.font, z * k, ls * k), b = RBE.width(ws.slice(q).join(' '), o.font, z * k, ls * k); if (Math.max(a, b) < bd) { bd = Math.max(a, b); best = q; } }
+      if (bd <= o.maxW) ls2 = [ws.slice(0, best).join(' '), ws.slice(best).join(' ')];
+    }
+    var lh = z * k * (o.lh || 1.22), y0 = o.grow === 'up' ? y - (ls2.length - 1) * lh : o.grow === 'mid' ? y - (ls2.length - 1) * lh / 2 : y, self = this, o2 = Object.assign({}, o, { size: o.size * k, full: str });
+    ls2.forEach(function (l, i) { self.text(l, x, y0 + i * lh, o2); });
+    return ls2.length * lh;
   };
   /* wrapped text. returns the y of the line after the last one */
   G.prototype.para = function (str, x, y, w, o) {
