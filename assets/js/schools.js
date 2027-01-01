@@ -71,7 +71,7 @@
       '<div class="sr-txt" lang="ar" dir="rtl"><h3 class="ar">' + esc(x[3]) + '</h3><p class="ar">جماعة ' + esc(com) + "، " + esc(dir[0]) + "</p>" +
       (plain(x[4]) !== plain(com) && plain(x[4]) !== plain("جماعة " + com) ? '<p class="ar sr-ad"><span>العنوان:</span> ' + esc(x[4]) + (e.q ? ' <em>(غير مكتمل في اللائحة)</em>' : "") + "</p>" : "") + "</div>" +
       (go || e.f ? '<div class="sr-go">' + (go ? '<a class="sr-map' + (e.m ? "" : " sr-soft") + '" href="' + go + '" target="_blank" rel="noopener">' + (e.m ? "Google Maps" : "Commune on Maps") + "</a>" : "") + (e.f ? '<a class="sr-fb" href="' + esc(e.f) + '" target="_blank" rel="noopener">Facebook page</a>' : "") + "</div>" : "") +
-      (e.k ? '<p class="sr-why">This school has no place of its own on Google Maps, so the link opens its commune.</p>' : "") + "</li>";
+      (e.k ? '<p class="sr-why">I could not find this school itself on Google Maps, so the link opens its commune.</p>' : "") + "</li>";
   }
   function list(keep) {
     var all = pool(true), n = [0, 0, 0]; all.forEach(function (x) { n[x[0]]++; });
