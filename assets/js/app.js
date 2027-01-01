@@ -848,54 +848,212 @@
       });
   });
 
-  /* ---------- Search everything: one box for every library on the site (opens with the Search button or "/") ---------- */
+  /* ---------- Search everything: one box for every library on the site (opens with the Search button or "/").
+     It understands a teacher's words: "passive 2 bac worksheet" = the topic "passive", the level 2nd Bac, the kind Worksheet.
+     Level, skill and kind can be typed or picked; a typed one lights its chip. ---------- */
   var gLibs = [
     { name: "High School", page: "teachers", snap: window.DRIVE },
-    { name: "Middle School", page: "teachers", snap: (window.DRIVES || {}).middle },
-    { name: "Recruitment exam", page: "applicants", snap: (window.DRIVES || {}).applicants },
-    { name: "CRMEF training", page: "crmef", snap: (window.DRIVES || {}).crmef },
-    { name: "General English", page: "communication", snap: (window.DRIVES || {}).communication },
-    { name: "Your own English", page: "improvement", snap: (window.DRIVES || {}).improvement },
+    { name: "Middle School", page: "teachers", snap: (window.DRIVES || {}).middle, lv: "ms" },
+    { name: "Recruitment exam", page: "applicants", snap: (window.DRIVES || {}).applicants, lv: "tt" },
+    { name: "CRMEF training", page: "crmef", snap: (window.DRIVES || {}).crmef, lv: "tt" },
+    { name: "General English", page: "communication", snap: (window.DRIVES || {}).communication, lv: "ge" },
+    { name: "Your own English", page: "improvement", snap: (window.DRIVES || {}).improvement, lv: "ge" },
     { name: "One-hour PowerPoints", page: "teachers", snap: (window.DRIVES || {}).ppt }
   ].filter(function (l) { return l.snap && l.snap.items && l.snap.items.length > 1; });
-  var gIndex = null, gScope = "", gType = "", gPg = 1, gPgKey = "";
-  function gTypeOk(r) { return !gType || r.kinds.indexOf(gType) !== -1; }
+  /* the three rows of chips; `q` = what a teacher may type for it, `hide` = the chip only shows when it is in use */
+  var G_LV = [
+    { id: "cc", label: "Common Core", q: /\b(?:common core|tronc commun|tc)\b/ },
+    { id: "b1", label: "1st Bac", q: /\b(?:(?:1|1st|first)(?: year)? bac(?:calaureate)?|bac 1|1bac)\b/ },
+    { id: "b2", label: "2nd Bac", q: /\b(?:(?:2|2nd|second)(?: year)? bac(?:calaureate)?|bac 2|2bac)\b/ },
+    { id: "ms", label: "Middle school", q: /\b(?:middle school|college|[789]th grade)\b/ },
+    { id: "tt", label: "Future teachers", q: /\b(?:crmef|trainees?)\b/ },
+    { id: "ge", label: "General English", q: /\bgeneral english\b/ }
+  ];
+  var G_SK = [
+    { id: "gr", label: "Grammar", q: /\bgrammar\b/, is: /grammar|new language/ },
+    { id: "vo", label: "Vocabulary", q: /\bvocab(?:ulary)?\b/, is: /vocab/ },
+    { id: "re", label: "Reading", q: /\breading\b/, is: /\bread(?:ing|ers?)?\b/ },
+    { id: "li", label: "Listening", q: /\blistening\b/, is: /listening/ },
+    { id: "sp", label: "Speaking", q: /\b(?:speaking|functions?|communication)\b/, is: /speaking|conversation|dialogue|\bfunctions?\b/ },
+    { id: "wr", label: "Writing", q: /\bwriting\b/, is: /writing/ }
+  ];
+  var G_KD = [
+    { id: "planning", label: "Annual planning", q: /\b(?:annual plan(?:ning)?s?|plannings?|progressions?)\b/, has: ["Annual planning"], hide: 1 },
+    { id: "plan", label: "Lesson plan", q: /\b(?:lesson plans?|plans?)\b/, has: ["Lesson plan", "Master lesson plan"] },
+    { id: "ws", label: "Worksheet", q: /\b(?:work ?sheets?|handouts?)\b/, has: ["Worksheet", "Master worksheet", "Remedial worksheet"] },
+    { id: "ppt", label: "Slides", q: /\b(?:power ?points?|ppts?|slides|decks?)\b/, ext: /^(pptx?|gslides)$/ },
+    { id: "warm", label: "Warm-up", q: /\b(?:warm ?ups?|warmers?)\b/, has: ["Warm-up"] },
+    { id: "exit", label: "Exit ticket", q: /\bexit ?tickets?\b/, has: ["Exit ticket"] },
+    { id: "key", label: "Answer key", q: /\b(?:answer keys?|keys?|corrections?)\b/, has: ["Answer key"] },
+    { id: "test", label: "Test or quiz", q: /\b(quiz|test)(?:zes|s)?\b/, has: ["Test & quiz"] },
+    { id: "audio", label: "Audio", q: /\b(?:audios?|mp3|tracks?)\b/, has: ["Audio"] },
+    { id: "video", label: "Video", q: /\bvideos?\b/, has: ["Video"] },
+    { id: "book", label: "Textbook", q: /\btext ?books?\b/, has: ["Textbook"], hide: 1 },
+    { id: "cards", label: "Flashcards", q: /\bflash ?cards?\b/, has: ["Flashcards"], hide: 1 },
+    { id: "game", label: "Review game", q: /\bgames?\b/, has: ["Review game"], hide: 1 }
+  ];
+  /* the same topic under the names teachers and textbooks use for it */
+  var G_SYN = [
+    ["past simple", "simple past"], ["present simple", "simple present"], ["present continuous", "present progressive"],
+    ["past continuous", "past progressive"], ["reported speech", "indirect speech", "reporting"], ["conditionals", "conditional", "if clauses", "if clause"],
+    ["wishes", "wish", "regrets", "regret"], ["modal verbs", "modals", "modal"], ["linking words", "linkers", "connectors", "connectives"],
+    ["relative clauses", "relative clause", "relative pronouns"], ["comparatives", "comparative", "comparison", "comparing"], ["superlatives", "superlative"],
+    ["passive voice", "passive"], ["phrasal verbs", "phrasal verb"], ["prefixes", "suffixes", "affixes"], ["adverbs of frequency", "frequency adverbs"],
+    ["quantifiers", "much many", "some any", "countable"], ["gerunds", "gerund"], ["infinitives", "infinitive"], ["apologies", "apologising", "apologizing", "apology"],
+    ["complaints", "complaining", "complaint"], ["advice", "advising"], ["opinions", "opinion"], ["requests", "request"], ["emails", "email", "e mail"],
+    ["cv", "resume", "curriculum vitae"], ["future", "going to"], ["cause and effect", "cause effect"], ["concession", "contrast"], ["purpose", "in order to"]
+  ];
+  var G_GO = [
+    { q: /\b(?:plannings?|annual plan\w*|progressions?)\b/, html: '<a class="g-go" href="#home" data-planning-list="1"><b>Annual plannings</b><span>eight designs for every textbook, PDF and PowerPoint</span></a>' },
+    { q: /\bportfolios?\b/, html: '<a class="g-go" href="portfolio/index.html"><b>Portfolio maker</b><span>fill in your details, download your portfolio</span></a>' },
+    { q: /\b(?:national|bac|baccalaureate) exams?\b|\bexam papers?\b|\bnational\b/, html: '<a class="g-go" href="exam/index.html"><b>2nd Bac national exam</b><span>past papers and answer keys</span></a>' }
+  ];
+  var G_STOP = /^(?:a|an|and|the|of|for|in|on|to|with|about|my|me|i|need|want|find)$/;
+  var gIndex = null, gPg = 1, gPgKey = "";
+  var gMan = { lv: null, sk: null, kd: null }, gSeen = { lv: "", sk: "", kd: "" };   /* a chip picked by hand wins over the typed word, until the typed word changes */
+  function gNorm(t) {
+    return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/[_\-–—;:,.()&]+/g, " ")
+      .replace(/\b(unit|lesson|u|l)\s*0*(\d+)/g, "$1 $2").replace(/\s+/g, " ").trim();
+  }
+  function gRe(s) { return new RegExp("\\b" + s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"); }
   function gBuild() {
-    gIndex = [];
+    gIndex = []; var lessons = {};
     gLibs.forEach(function (l) {
       var it = l.snap.items, names = it.map(function (n, i) { return i && n[3] === "d" ? n[1].replace(/^\d+\s*[-.]\s*/, "") : n[1]; });
       it.forEach(function (n, i) {
         if (!i || n[3] === "d" || n[2] === -1) return;
         var p = [], j = n[2];
         while (j > 0) { p.unshift(names[j]); j = it[j][2]; }
-        var path = p.join(" / ");
-        var norm = function (t) { return t.toLowerCase().replace(/\b(unit|lesson|u|l)\s*0*(\d+)/g, "$1 $2"); };
-        gIndex.push({ lib: l.name, n: n, path: path, hay: norm(path + " / " + n[1]), nm: norm(n[1]), kinds: kindsOf(path, n[1], n[3]) });
+        var path = p.join(" / "), hay = gNorm(path + " / " + n[1]), top = gNorm(p[0] || "");
+        var lv = l.lv ? [l.lv] : /^common core/.test(top) ? ["cc"] : /^1 ?bac/.test(top) ? ["b1"] : /^2 ?bac/.test(top) ? ["b2"] :
+          [["cc", /common core/], ["b1", /\b1 ?bac|\b1st bac/], ["b2", /\b2 ?bac|\b2nd bac/]].filter(function (x) { return x[1].test(hay); }).map(function (x) { return x[0]; });
+        var book = l.lv === "ms" ? (/spotlight/i.test(p[0] || "") ? p[0] : "") : (!l.lv && lv.length === 1 && p[1] && !/^extras$/i.test(p[1]) && /^(common|1 ?bac|2 ?bac)/.test(top) ? p[1] : "");
+        var r = { lib: l.name, n: n, p: p, path: path, hay: hay, nm: gNorm(n[1]), kinds: kindsOf(path, n[1], n[3]), lv: lv, book: book, thay: "", topic: "",
+          sk: G_SK.filter(function (s) { return s.is.test(hay); }).map(function (s) { return s.id; }) };
+        /* which lesson it belongs to, so a warm-up or an audio track named only "U4 L6" is found by its lesson's topic too */
+        var um = hay.match(/\b(?:unit|u) (\d+)\b/), lm = hay.match(/\b(?:lesson|l) (\d+)\b/);
+        if (book && um && lm) {
+          r.key = l.name + "|" + book + "|" + um[1] + "|" + lm[1];
+          var src = p.concat([n[1]]).filter(function (s) { return /^Lesson 0*\d+ - /i.test(s); })[0];
+          if (src && p.some(function (s) { return /^Unit \d/i.test(s); }) && !lessons[r.key])
+            lessons[r.key] = { t: src.replace(/^Lesson 0*\d+ - /i, "").replace(/ - (Worksheet|Lesson Plan|Answer Key|Key|PPT)\b.*$/i, ""), sk: r.sk };
+        }
+        gIndex.push(r);
       });
     });
+    gIndex.forEach(function (r) {
+      var L = r.key && lessons[r.key]; if (!L) return;
+      var t = gNorm(L.t);
+      if (r.hay.indexOf(t) === -1) { r.topic = L.t; r.thay = t; }
+      if (!r.sk.length) r.sk = L.sk;
+    });
+  }
+  /* read the words: book short names, level, kind, skill, topics with several names; the rest are plain words */
+  function gParse(raw) {
+    var q = " " + gNorm(raw) + " ", o = { lv: "", sk: "", kd: [], terms: [], go: [], rest: "" };
+    G_GO.forEach(function (g) { if (g.q.test(q)) o.go.push(g.html); });
+    q = q.replace(/\b(ticket|gateway)(?: to english)? ([12])\b/g, function (m, a, b) { o.terms.push({ alts: [a + " to english " + b] }); return " "; });
+    q = q.replace(/\binsights?(?: into english)?\b/g, function () { o.terms.push({ alts: ["insight into english"] }); return " "; });
+    G_LV.forEach(function (g) { if (!o.lv && g.q.test(q)) { o.lv = g.id; q = q.replace(g.q, " "); } });
+    G_KD.forEach(function (g) {
+      var m = q.match(g.q); if (!m) return;
+      var num = q.slice(m.index + m[0].length).match(/^ (\d+)\b/);               /* "quiz 2", "test 1": the number belongs to the word */
+      if (num && m[1]) { o.terms.push({ re: new RegExp("\\b" + m[1] + "(?:zes|s)? 0*" + num[1] + "\\b") }); q = q.slice(0, m.index) + " " + q.slice(m.index + m[0].length + num[0].length); }
+      else q = q.replace(g.q, " ");
+      o.kd.push(g.id);
+    });
+    G_SK.forEach(function (g) { if (!o.sk && g.q.test(q)) { o.sk = g.id; q = q.replace(g.q, " "); } });
+    G_SYN.forEach(function (set) {
+      var re = new RegExp("\\b(?:" + set.join("|") + ")\\b");
+      if (re.test(q)) { o.terms.push({ alts: set }); q = q.replace(re, " "); }
+    });
+    var words = q.split(/\s+/).filter(Boolean), prev = null;
+    words.forEach(function (w) {
+      if (/^\d+$/.test(w)) {
+        if (prev && prev.word) { prev.re = gRe(prev.word + " " + w); prev.alts = null; prev.word = ""; } else o.terms.push({ re: gRe(w) });
+        prev = null; return;
+      }
+      if (G_STOP.test(w)) { prev = null; return; }
+      var alts = [w]; if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) alts.push(w.replace(/(?:es|s)$/, ""), w.slice(0, -1));
+      prev = { alts: alts, word: w }; o.terms.push(prev);
+    });
+    o.rest = words.filter(function (w) { return !G_STOP.test(w); }).join(" ");
+    return o;
+  }
+  function gHas(r, t) {
+    if (t.re && t.re.test(r.hay)) return true;
+    if (t.re && !t.alts) return false;
+    return t.alts.some(function (a) { return r.hay.indexOf(a) !== -1 || (r.thay && r.thay.indexOf(a) !== -1); });
+  }
+  function gKindOk(r, id) {
+    var g = G_KD.filter(function (x) { return x.id === id; })[0]; if (!g) return true;
+    return g.ext ? g.ext.test(r.n[3]) : g.has.some(function (k) { return r.kinds.indexOf(k) !== -1; });
+  }
+  function gChips(box, label, all, list, on, key) {
+    box.innerHTML = '<span class="filter-label">' + label + '</span><button type="button" class="chip" data-g="' + key + '" data-v="" aria-pressed="' + (!on.length) + '">' + all + "</button>" +
+      list.filter(function (g) { return !g.hide || on.indexOf(g.id) !== -1; }).map(function (g) {
+        return '<button type="button" class="chip" data-g="' + key + '" data-v="' + g.id + '" aria-pressed="' + (on.indexOf(g.id) !== -1) + '">' + esc(g.label) + "</button>";
+      }).join("");
+    var c = $('.chip[aria-pressed="true"]:not([data-v=""])', box);      /* on phones the row scrolls sideways: bring the lit chip into view */
+    if (c && (c.offsetLeft + c.offsetWidth > box.scrollLeft + box.clientWidth || c.offsetLeft < box.scrollLeft)) box.scrollLeft = c.offsetLeft - 70;
+    if (!c) box.scrollLeft = 0;
+  }
+  function gNote(r) {
+    var lvName = r.lv.length === 1 && r.lib !== "Recruitment exam" && r.lib !== "CRMEF training" && r.lib !== "General English" && r.lib !== "Your own English"
+      ? G_LV.filter(function (g) { return g.id === r.lv[0]; })[0].label : r.lib;
+    var rest = r.p.slice(/^(common core|1 ?bac|2 ?bac)/i.test(r.p[0] || "") ? 1 : 0);
+    return '<span class="lib-tag">' + esc(lvName) + "</span> " + esc(rest.join(" · ")) + (r.topic ? ' · <span class="g-topic">' + esc(r.topic) + "</span>" : "");
   }
   function gRender() {
-    var q = $("#gSearch").value.trim().toLowerCase().replace(/\b(unit|lesson|u|l)\s*0*(\d+)/g, "$1 $2").replace(/\s+/g, " "), words = q.split(/\s+/).filter(Boolean), box = $("#gResults");
-    if (!words.length && !gType) { box.innerHTML = '<p class="muted search-hint">Type a word, pick a kind of file, or both. Try <b>unit 3 exit ticket</b>, <b>spotlight 2 audio</b> or <b>past simple</b>.</p>'; return; }
-    var hits = gIndex.filter(function (r) { return (!gScope || r.lib === gScope) && gTypeOk(r) && words.every(function (w) { return r.hay.indexOf(w) !== -1; }); });
-    /* Best first: the words together as a phrase, then pairs of words side by side, then words found in the file name */
-    var pairs = words.slice(1).map(function (w, k) { return words[k] + " " + w; });
+    var raw = $("#gSearch").value, o = gParse(raw), box = $("#gResults");
+    ["lv", "sk"].forEach(function (k) { if (o[k] !== gSeen[k]) { gSeen[k] = o[k]; gMan[k] = null; } });
+    if (o.kd.join() !== gSeen.kd) { gSeen.kd = o.kd.join(); gMan.kd = null; }
+    var lv = gMan.lv !== null ? gMan.lv : o.lv, sk = gMan.sk !== null ? gMan.sk : o.sk, kd = gMan.kd !== null ? (gMan.kd ? [gMan.kd] : []) : o.kd;
+    gChips($("#gScopes"), "Level", "All levels", G_LV, lv ? [lv] : [], "lv");
+    gChips($("#gSkills"), "Skill", "All skills", G_SK, sk ? [sk] : [], "sk");
+    gChips($("#gTypes"), "Kind", "All kinds", G_KD, kd, "kd");
+    var go = o.go.length ? '<div class="g-gos">' + o.go.join("") + "</div>" : "";
+    if (!o.terms.length && !lv && !sk && !kd.length) {
+      box.innerHTML = go + '<p class="muted search-hint">Type what you teach next, the way you would say it. The level, the skill and the kind of file can be typed or picked above.</p>' +
+        '<p class="g-tries"><span>Try</span>' + ["passive 2 bac worksheet", "conditional type 3", "unit 3 exit ticket", "spotlight 2 audio", "past simple common core"].map(function (t) {
+          return '<button type="button" class="g-try" data-try="' + t + '">' + t + "</button>"; }).join("") + "</p>";
+      return;
+    }
+    var byWords = gIndex.filter(function (r) { return o.terms.every(function (t) { return gHas(r, t); }); });
+    var hits = byWords.filter(function (r) {
+      return (!lv || r.lv.indexOf(lv) !== -1) && (!sk || r.sk.indexOf(sk) !== -1) && kd.every(function (k) { return gKindOk(r, k); });
+    });
+    var picked = [lv && G_LV, sk && G_SK].map(function (L, i) { return L ? L.filter(function (g) { return g.id === (i ? sk : lv); })[0].label : ""; })
+      .concat(kd.map(function (k) { return G_KD.filter(function (g) { return g.id === k; })[0].label; })).filter(Boolean);
+    var loose = false;
+    if (!hits.length && o.terms.length && picked.length && byWords.length) { hits = byWords; loose = true; }   /* nothing with the filters: show what the words alone find, and say so */
+    /* Best first: the words together as a phrase, words found in the file name; whole-unit compilations and matches through the lesson's topic come after */
     var score = function (r) {
-      return (r.hay.indexOf(q) !== -1 ? 100 : 0) + pairs.filter(function (pr) { return r.hay.indexOf(pr) !== -1; }).length * 10 +
-        words.filter(function (w) { return r.nm.indexOf(w) !== -1; }).length - (/compilation/.test(r.hay) ? 5 : 0);
+      return (o.rest && r.hay.indexOf(o.rest) !== -1 ? 100 : 0) + (o.rest && r.nm.indexOf(o.rest) !== -1 ? 20 : 0) +
+        o.terms.filter(function (t) { return (t.alts || []).some(function (a) { return r.nm.indexOf(a) !== -1; }) || (t.re && t.re.test(r.nm)); }).length * 4 -
+        (/compilation/.test(r.hay) ? 5 : 0) - (r.topic ? 2 : 0);
     };
     hits.forEach(function (r) { r.s = score(r); });
     hits.sort(function (a, b) { return b.s - a.s; });
-    var gKey = q + "|" + gScope + "|" + gType;
+    var gKey = gNorm(raw) + "|" + lv + "|" + sk + "|" + kd.join();
     if (gKey !== gPgKey) { gPgKey = gKey; gPg = 1; }
     gPg = clampPage(gPg, hits.length, 20);
-    var shown = pageSlice(hits, gPg, 20);
-    box.innerHTML = (shown.length ? '<p class="muted search-count">' + hits.length + (hits.length === 1 ? " file" : " files") + (hits.length > 20 ? ", best matches first" : "") + "</p>" +
-      fileList(shown.map(function (r) { return { n: r.n, note: '<span class="lib-tag">' + esc(r.lib) + "</span> " + esc(r.path) }; })) + pager(hits.length, gPg, 20) : '<p class="empty">Nothing matches yet. Try fewer or different words.</p>');
+    var shown = pageSlice(hits, gPg, 20), books = {};
+    hits.forEach(function (r) { if (r.book) books[r.book] = 1; });
+    var nb = Object.keys(books).length;
+    var count = hits.length + (hits.length === 1 ? " file" : " files") + (nb > 1 ? " in " + nb + " textbooks" : "") + (hits.length > 20 ? ", best matches first" : "");
+    box.innerHTML = go + (shown.length
+      ? (loose ? '<p class="g-loose">Nothing is filed under <b>' + esc(picked.join(" · ")) + "</b> for these words. Here is what the words alone find.</p>" : "") +
+        '<p class="muted search-count">' + count + "</p>" + fileList(shown.map(function (r) { return { n: r.n, note: gNote(r) }; })) + pager(hits.length, gPg, 20)
+      : '<p class="empty">Nothing matches yet. Try fewer or different words' + (picked.length ? ', or <button type="button" class="g-clear" data-clear="1">search without ' + esc(picked.join(" · ")) + "</button>" : "") + ".</p>");
   }
   var gLast = null;
   $("#gResults").addEventListener("click", function (e) {
-    var pb = e.target.closest("[data-pg]"); if (!pb) return;
+    var t = e.target.closest("[data-try]"), c = e.target.closest("[data-clear]"), pb = e.target.closest("[data-pg]");
+    if (t) { $("#gSearch").value = t.getAttribute("data-try"); gRender(); return; }
+    if (c) { gMan = { lv: "", sk: "", kd: "" }; gRender(); return; }
+    if (e.target.closest(".g-go")) { gClose(); return; }
+    if (!pb) return;
     gPg = +pb.getAttribute("data-pg"); gRender(); $("#gResults").scrollTop = 0; $(".search-box").scrollTop = 0;
   });
   function gOpen() {
@@ -908,23 +1066,12 @@
     $("#searchDialog").hidden = true; document.body.classList.remove("no-scroll");
     if (gLast && gLast.focus) gLast.focus();
   }
-  $("#gTypes").innerHTML = ['<span class="filter-label">Kind</span><button type="button" class="chip" data-type="" aria-pressed="true">All kinds</button>'].concat(KINDS.map(function (t) {
-    return '<button type="button" class="chip" data-type="' + esc(t) + '" aria-pressed="false">' + esc(t) + "</button>";
-  })).join("");
-  $("#gTypes").addEventListener("click", function (e) {
+  $(".search-filters").addEventListener("click", function (e) {
     var b = e.target.closest(".chip"); if (!b) return;
-    gType = b.getAttribute("data-type");
-    $$(".chip", this).forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-    gRender(); $("#gSearch").focus();
-  });
-  $("#gScopes").innerHTML = ['<span class="filter-label">Where</span><button type="button" class="chip" data-lib="" aria-pressed="true">Everywhere</button>'].concat(gLibs.map(function (l) {
-    return '<button type="button" class="chip" data-lib="' + esc(l.name) + '" aria-pressed="false">' + esc(l.name) + "</button>";
-  })).join("");
-  $("#gScopes").addEventListener("click", function (e) {
-    var b = e.target.closest(".chip"); if (!b) return;
-    gScope = b.getAttribute("data-lib");
-    $$(".chip", this).forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-    gRender(); $("#gSearch").focus();
+    var k = b.getAttribute("data-g"), v = b.getAttribute("data-v"), row = b.parentNode, left = row.scrollLeft;
+    gMan[k] = b.getAttribute("aria-pressed") === "true" ? "" : v;      /* a second tap on a lit chip switches it off */
+    gRender(); row.scrollLeft = left;
+    if (window.matchMedia("(hover: hover)").matches) $("#gSearch").focus();   /* on phones the keyboard would cover the results */
   });
   $("#searchBtn").addEventListener("click", gOpen);
   $$("[data-open-search]").forEach(function (b) { b.addEventListener("click", gOpen); });

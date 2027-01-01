@@ -1,0 +1,25 @@
+/* Teacher's Compass: the search that understands a teacher (level, skill, kind, topic). Code: the search part of app.js. */
+.search-filters { gap: .45rem; }
+.search-scopes .chip { padding: .36rem .7rem; }
+.g-tries { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; }
+.g-tries span { font: 700 .72rem var(--font-mono, monospace); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-right: .2rem; }
+.g-try { font: inherit; font-size: var(--step--1); padding: .38rem .75rem; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent); background: none; color: var(--ink); cursor: pointer; }
+.g-try:hover, .g-try:focus-visible { border-style: solid; border-color: var(--teal); color: var(--teal); }
+.g-gos { display: grid; gap: .4rem; margin: 0 0 .8rem; }
+.g-go { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; padding: .6rem .85rem; border: 1px solid var(--line); border-left: 3px solid var(--gold, #B8893A); border-radius: 8px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.g-go b::after { content: " ›"; color: var(--gold, #B8893A); }
+.g-go span { color: var(--muted); font-size: var(--step--1); }
+.g-go:hover, .g-go:focus-visible { border-color: var(--teal); }
+.g-loose { margin: 0 0 .7rem; padding: .55rem .8rem; border-radius: 8px; background: color-mix(in srgb, var(--gold, #B8893A) 14%, transparent); font-size: var(--step--1); }
+.g-topic { font-style: italic; }
+.g-clear { font: inherit; background: none; border: 0; padding: 0; color: var(--teal); text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) {
+  .search-scopes { scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; }
+  .search-scopes::-webkit-scrollbar { display: none; }
+  .filter-label { min-width: 2.6rem; }
+}
+@media (min-width: 1000px) {
+  .search-box { width: min(1010px, 100%); }
+  .search-scopes { flex-wrap: nowrap; }
+  .search-scopes .chip { white-space: nowrap; }
+}
