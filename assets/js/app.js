@@ -210,6 +210,7 @@
   var pendingAfter = null;   /* something to do once a page has opened and reset (used by layout menus) */
   function show() {
     var id = (location.hash || "#home").slice(1);
+    if (/^unit-/.test(id)) id = "unit";   /* a unit's own page: #unit-<book>-<number>, drawn by units.js */
     if (pages.indexOf(id) === -1) id = "home";
     $$("[data-nav]").forEach(function (a) {
       if (a.getAttribute("data-nav") === id) a.setAttribute("aria-current", "page");
