@@ -332,6 +332,25 @@ def table_html(gf):
     return ''.join(h)
 
 
+def save_art(blob, outdir):
+    """Page artwork, shared by every pack that uses the same picture: the template's own file, untouched
+    (300 dpi on A4), and a light copy for the screen at normal size."""
+    import hashlib, io
+    from PIL import Image
+    h = hashlib.md5(blob).hexdigest()[:12]
+    adir = os.path.join(outdir, 'art')
+    os.makedirs(adir, exist_ok=True)
+    full, small = os.path.join(adir, h + '.jpg'), os.path.join(adir, h + '-s.jpg')
+    im = Image.open(io.BytesIO(blob))
+    if not os.path.exists(full):
+        open(full, 'wb').write(blob)
+    if not os.path.exists(small):
+        sm = im.convert('RGB').resize((1240, round(1240 * im.height / im.width)), Image.LANCZOS)
+        sm.save(small, 'JPEG', quality=82, subsampling=1, optimize=True)
+    sw, sh = Image.open(small).size
+    return dict(art=h, aw=im.width, ah=im.height, ab=os.path.getsize(full), sw=sw, sh=sh, sb=os.path.getsize(small))
+
+
 def slim(svg, tmp):
     """Artwork that is one big page picture: keep it at print size (A4 at 200 dpi), not larger."""
     s = open(svg, encoding='utf8').read()
@@ -359,6 +378,10 @@ def export(src, outdir, key, name, level, cover=None):
     for lay in layouts:
         d = dict(name=lay.name, text=[], pics=[])
         tree = lay._element.cSld.spTree
+        arts = [sh for sh in lay.shapes if sh.shape_type == 13 and not sh.is_placeholder]
+        if len(arts) != 1 or abs(arts[0].width - prs.slide_width) > prs.slide_width * 0.01 or arts[0].image.content_type != 'image/jpeg':
+            raise SystemExit('layout "%s": expected one full-page JPEG as artwork' % lay.name)
+        d.update(save_art(arts[0].image.blob, outdir))
         for sp in list(tree):
             if sp.tag != P + 'sp':
                 continue
@@ -416,24 +439,10 @@ def export(src, outdir, key, name, level, cover=None):
         for b in d['text']:
             del b['_base']
 
-    # decoration of each layout -> svg (one empty slide per layout)
-    ids = prs.slides._sldIdLst
-    for sid in list(ids):
-        prs.part.drop_rel(sid.get(R + 'id'))
-        ids.remove(sid)
-    for lay in layouts:
-        s = prs.slides.add_slide(lay)
-        for sp in list(s.placeholders):
-            sp._element.getparent().remove(sp._element)
+    for old in os.listdir(out):
+        if re.match(r'bg-\d+\.svg$', old):
+            os.remove(os.path.join(out, old))
     with tempfile.TemporaryDirectory() as tmp:
-        p = os.path.join(tmp, 'bg.pptx')
-        prs.save(p)
-        subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, p], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
-        for i in range(len(layouts)):
-            subprocess.run(['pdftocairo', '-svg', '-f', str(i + 1), '-l', str(i + 1), os.path.join(tmp, 'bg.pdf'),
-                            os.path.join(out, 'bg-%d.svg' % i)], check=True)
-            slim(os.path.join(out, 'bg-%d.svg' % i), tmp)
         if cover:
             subprocess.run(['convert', cover, '-resize', '420x', '-quality', '82', os.path.join(out, 'thumb.jpg')], check=True)
         else:

@@ -40,6 +40,8 @@ window.SITE = {
      Newest first. date: year-month-day. text: one short sentence. link (optional): where it opens, such as "#teachers".
      The first entry shows as one line on the home page; an entry is marked "New" for 14 days. Empty list = no line. */
   whatsNew: [
+    { date: "2027-01-01", text: "Record book maker: ten designs, your classes and timetable inside, ready to print in A4 or A3.", link: "record-book/index.html" },
+    { date: "2027-01-01", text: "Portfolio maker improved: sharper PDFs, and every cover follows your subject and school year.", link: "portfolio/index.html" },
     { date: "2026-12-31", text: "2nd Bac national exam: 98 past papers with answer keys, and practice for every part.", link: "exam/index.html" },
     { date: "2026-12-31", text: "Portfolio maker: pick one of ten designs, fill it in, download the PDF or the PowerPoint.", link: "portfolio/index.html" },
     { date: "2026-12-31", text: "New Outlook quizzes 1 to 3: five kinds, three levels, three versions, with answer keys and remedial work.", link: "#teachers" },

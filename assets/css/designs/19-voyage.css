@@ -114,8 +114,9 @@
   @keyframes vy-turn { from { transform: rotate(0); } to { transform: rotate(360deg); } }
   html.vy-fade, html.vy-fade *, html.vy-fade *::before, html.vy-fade *::after { transition: background-color .8s ease, color .8s ease, border-color .8s ease, box-shadow .8s ease, fill .8s ease, stroke .8s ease !important; }
   html.vy-reveal::view-transition-old(root) { animation: none; z-index: 1; }
-  html.vy-reveal::view-transition-new(root) { animation: vy-reveal 1.15s cubic-bezier(.45,.05,.25,1) both; z-index: 2; }
-  @keyframes vy-reveal { from { clip-path: circle(0 at var(--vy-x) var(--vy-y)); } to { clip-path: circle(var(--vy-r) at var(--vy-x) var(--vy-y)); } }
+  html.vy-reveal::view-transition-new(root) { animation: vy-reveal 1.15s cubic-bezier(.45,.05,.55,.95) both; z-index: 2; }
+  /* The circle ends well past the far corner: on phones the picture also covers the address bar, so it is taller than innerHeight. */
+  @keyframes vy-reveal { from { clip-path: circle(0 at var(--vy-x) var(--vy-y)); } to { clip-path: circle(calc(var(--vy-r) * 1.25 + 160px) at var(--vy-x) var(--vy-y)); } }
 }
 @media (max-width: 700px) { .vy-dial { pointer-events: auto; } }
 .vy-toast { position: fixed; left: 50%; bottom: 26px; z-index: 300; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: calc(100vw - 32px); padding: .65rem 1.15rem; border-radius: 999px; border: 1px solid var(--star); background: #2B1A14; color: #F8EBD2; font-weight: 700; font-size: .92rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: opacity .25s, transform .25s; }
