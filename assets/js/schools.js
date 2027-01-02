@@ -29,7 +29,7 @@
     }).join("") + "</div>" + foot();
     BI.paint(); BI.rise(root, ".sr-region");
   }
-  function foot() { return BI.pair('Public schools only. Something wrong or missing? <a href="#contact">Tell me</a> and I will correct it. Places and commune areas: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps.', 'المؤسسات العمومية فقط. لاحظت خطأ أو نقصا؟ <a href="#contact">أخبرني</a> لأصححه. المواقع وحدود الجماعات: مساهمو OpenStreetMap.', "sr-note"); }
+  function foot() { return BI.pair('Public schools only. Something wrong or missing? <a href="#contact">Tell me</a> and I will correct it. Schools open in Google Maps; some places and the commune areas: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps.', 'المؤسسات العمومية فقط. لاحظت خطأ أو نقصا؟ <a href="#contact">أخبرني</a> لأصححه. تفتح المؤسسات في Google Maps، وبعض المواقع وحدود الجماعات: مساهمو OpenStreetMap.', "sr-note"); }
 
   /* a region opens on its directorate with the most schools (Fès-Meknès: Taounate, the one with photos) */
   function biggest(d) {
@@ -78,7 +78,7 @@
   function card(x) {
     var D = st.d, e = x[5] || {}, C = D.com[x[2]], com = C[0], comL = C[1], dir = D.dirs[x[1]], L = LEVELS[x[0]];
     /* a confirmed place opens the school itself, anything else opens the map on its commune */
-    var sure = e.m || e.g, go = e.m ? "https://www.google.com/maps?cid=" + e.m : e.g ? "https://www.google.com/maps/search/?api=1&query=" + e.g.join("%2C") : C[2] ? "https://www.google.com/maps/@?api=1&map_action=map&center=" + C[2] + "%2C" + C[3] + "&zoom=" + (C[4] ? 14 : 13) : "";
+    var sure = e.m || e.i || e.g, go = e.m ? "https://www.google.com/maps?cid=" + e.m : e.i ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x[3] + " " + com) + "&query_place_id=" + e.i : e.g ? "https://www.google.com/maps/search/?api=1&query=" + e.g.join("%2C") : C[2] ? "https://www.google.com/maps/@?api=1&map_action=map&center=" + C[2] + "%2C" + C[3] + "&zoom=" + (C[4] ? 14 : 13) : "";
     var show = !e.h && plain(x[4]) !== plain(com) && plain(x[4]) !== plain("جماعة " + com);
     var two = function (en, ar) { return '<span class="bi-en">' + en + '</span><span class="bi-ar ar" lang="ar">' + ar + "</span>"; };
     return '<li class="sr-card bi-frame lv' + x[0] + '"><div class="sr-pic">' + (e.p ? '<img src="' + esc(e.p) + '" alt="" loading="lazy">' : '<span class="sr-name"><b class="ar" lang="ar">' + esc(com) + "</b>" + (comL ? "<small>" + esc(comL) + "</small>" : "") + "</span>") + '<i class="bi-en">' + L[0] + '</i><i class="bi-ar ar" lang="ar">' + L[1] + "</i></div>" +
@@ -88,7 +88,7 @@
       (go && !sure ? BI.pair("Exact place not confirmed yet.", "الموقع الدقيق غير مؤكد بعد.", "sr-why") : "") + "</li>";
   }
   /* pictures first, then the schools whose place is confirmed */
-  function first(e) { return e ? (e.p ? 2 : 0) + (e.m || e.g ? 1 : 0) : 0; }
+  function first(e) { return e ? (e.p ? 2 : 0) + (e.m || e.i || e.g ? 1 : 0) : 0; }
   function list(keep, move) {
     var all = pool(true), n = [0, 0, 0]; all.forEach(function (x) { n[x[0]]++; });
     if (st.q && !n[st.level]) { var k = n.indexOf(Math.max.apply(null, n)); if (n[k]) st.level = k; }
