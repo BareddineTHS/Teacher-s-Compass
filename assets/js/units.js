@@ -23,7 +23,7 @@
     slides: '<rect x="4" y="8" width="40" height="26" rx="2"/><path d="M12 17h16M12 24h10M24 34v7M17 41h14"/>',
     audio: '<path d="M6 20v8M12 14v20M18 8v32M24 16v16M30 11v26M36 17v14M42 21v6"/>'
   };
-  var pick = { fw: get("tc-fw") || "A", lv: +get("tc-lv") || 2, info: get("tc-un-info") !== false };
+  var pick = { fw: get("tc-fw") || "A", lv: +get("tc-lv") || 2, info: !window.TC_UNITS_PREVIEW || get("tc-un-info") !== false };
   var state = null;   /* { book, unit } of the page on screen */
 
   function TC() { return window.TC || {}; }
@@ -55,13 +55,13 @@
     var acts;
     if (ext === "docx" || ext === "mp3") {
       acts = TC().fileActions(id, ext, o.title);
-      /* PDF and PowerPoint are the site's formats: where a PDF copy exists, the Word button is left out */
-      if (/has-two/.test(acts)) { acts = acts.replace(" has-two", "").replace(/<a\b[^>]*>Word<\/a>/, ""); badge = "PDF"; pdfCopy = true; }
+      /* older files made in Word: PDF and Word, as he asked on 2 Jan 2027 */
+      if (/has-two/.test(acts)) { badge = "PDF + WORD"; pdfCopy = true; }
     }
     else acts = '<span class="file-actions">' + TC().viewBtn(id, ext, o.title) +
       (f.pdf ? '<a class="btn-small btn-download" href="' + esc(dl(f.pdf)) + '" download rel="noopener" aria-label="Download ' + esc(o.title) + ' as PDF">PDF</a>' : "") +
       (f.ppt ? '<a class="btn-small btn-download" href="' + esc(dl(f.ppt)) + '" download rel="noopener" aria-label="Download ' + esc(o.title) + ' as PowerPoint">' + (f.pdf ? "PowerPoint" : "Download") + "</a>" : "") + "</span>";
-    if (pdfCopy) pic = pic.replace('ext-docx">WORD', 'ext-pdf">PDF');
+    if (pdfCopy) pic = pic.replace('ext-docx">WORD', 'ext-pdf">PDF + WORD');
     return '<li class="fcard un-card un-' + o.key + '">' +
       '<a class="pic-link" href="' + href + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"' + attrs + ">" + pic + "</a>" +
       '<span class="lib-name"><b>' + (o.step ? '<i class="un-step">' + o.step + "</i>" : "") + esc(o.kind) + "</b>" + (o.note ? '<span class="muted">' + esc(o.note) + "</span>" : "") + (o.levels || "") + "</span>" + acts + "</li>";
