@@ -212,7 +212,7 @@
       field('School', 't.school', { ph: 'Ibn Khaldoun High School' }) +
       field('Provincial directorate', 't.dir', { ph: 'Provincial Directorate of …' }) +
       field('Regional academy', 't.acad', { ph: 'Regional Academy of …' }) +
-      '<div class="row2">' + field('School year', 'year', { options: years }) + field('Ministry logo', 'logo', { options: [['fr', 'Arabic and French'], ['am', 'Arabic and Amazigh'], ['none', 'No logo']] }) + '</div>' +
+      '<div class="row2 logo">' + field('School year', 'year', { options: years }) + field('Ministry logo', 'logo', { options: [['fr', 'Arabic and French'], ['am', 'Arabic and Amazigh'], ['none', 'No logo']] }) + '</div>' +
       '<p class="grp">For the information card</p>' +
       '<div class="row2">' + field('Town or commune', 't.city') + field('Professional number (PPR)', 't.ppr') + '</div>' +
       '<div class="row2">' + field('Date of recruitment', 't.recruit') + field('Grade and step', 't.grade') + '</div>' +
