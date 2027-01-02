@@ -24,10 +24,11 @@
 @font-face { font-family: 'PF Courier'; src: url(fonts/cousine-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'PF Courier'; src: url(fonts/cousine-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
 
+@font-face { font-family: 'PF Barlow'; src: url(fonts/barlow-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 :root {
   --paper: #F6F0E4; --surface: #FFFCF6; --ink: #2B1A14; --muted: #6A5246; --line: #E2D4BE;
   --wine: #7A1F2B; --brown: #3D2A22; --gold: #D4AF5A; --cream: #F8EBD2;
-  --display: Georgia, 'Times New Roman', serif; --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --display: 'PF Playfair Display', Georgia, 'Times New Roman', serif; --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --s: 1;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -102,7 +103,7 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .pg-bar button:hover { border-color: var(--wine); color: var(--wine); }
 .pg-bar button:disabled { opacity: .35; cursor: default; }
 .sheet-wrap { width: calc(210mm * var(--s)); height: calc(297mm * var(--s)); box-shadow: 0 2px 14px rgba(43,26,20,.22); background: #fff; overflow: hidden; }
-.sheet { position: relative; width: 210mm; height: 297mm; transform: scale(var(--s)); transform-origin: 0 0; overflow: hidden; background: #fff; }
+.sheet { position: relative; width: 210mm; height: 297mm; transform: scale(var(--s)); transform-origin: 0 0; overflow: hidden; background: #fff; font-kerning: none; font-variant-ligatures: none; text-rendering: geometricPrecision; }
 .sheet > .bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 .add-here { display: block; margin: 10px auto 0; border: 1px dashed #B9A88C; background: none; color: var(--muted); border-radius: 3px; padding: 7px 16px; font-size: .85rem; }
 .add-here:hover { border-color: var(--wine); color: var(--wine); }
@@ -242,3 +243,13 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .chips-l { align-self: center; font-size: .9rem; color: var(--muted); margin-right: 4px; }
 .tools .n { display: none; }
 @media (max-width: 760px) { .tools .w { display: none; } .tools .n { display: inline; } }
+.sheet [data-f] { unicode-bidi: isolate; }
+.sheet .tx [data-f="email"], .sheet .tbw [data-f="email"] { display: inline-block; white-space: nowrap; max-width: none; vertical-align: baseline; }
+.sheet .tx [data-f="email"].two { white-space: normal; overflow-wrap: normal; word-break: keep-all; }
+.warn { max-width: 120mm; text-align: right; }
+
+/* ---------- what a design draws under the words (looks.js) */
+.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dn { position: absolute; text-align: center; line-height: 1.2; pointer-events: none; white-space: nowrap; }
+.pg-bar .addpic { border-style: dashed; color: var(--wine); font-weight: 700; }
+@media (max-width: 700px) { .pg-bar:has(.many), .pg-bar:has(.addpic) { flex-wrap: wrap; } .pg-bar:has(.many) .nm, .pg-bar:has(.addpic) .nm { flex: 1 0 100%; } }

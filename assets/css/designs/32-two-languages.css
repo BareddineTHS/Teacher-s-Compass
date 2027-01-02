@@ -3,7 +3,7 @@
 @import url("https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap");
 .ar { font-family: "Noto Naskh Arabic", var(--font-body), serif; direction: rtl; unicode-bidi: isolate; letter-spacing: 0; text-transform: none; }
 .bi { --gold: #C9A24A; --dark: linear-gradient(160deg, #8A2633, #561520 75%); --ease: cubic-bezier(.2, .75, .2, 1); --soft: #F8F0DF; }
-:root[data-theme="dark"] .bi { --soft: #2B201B; }
+:root[data-theme="dark"] .bi { --soft: #30344C; }
 .bi b.ar, .bi .bi-h .ar, .bi .bi-ar .bi-t { font-family: "El Messiri", "Noto Naskh Arabic", serif; }
 
 /* page head: the two titles face each other */
