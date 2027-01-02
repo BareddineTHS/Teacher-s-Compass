@@ -12,7 +12,7 @@
   var slug = function (t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
 
   /* textbooks that have a file in assets/js/materials/ */
-  var BOOKS = window.TC_MATERIALS_BOOKS || ["Outlook"];
+  var BOOKS = window.TC_MATERIALS_BOOKS || ["Outlook", "Visa to the World", "Al Massar", "Ticket to English 1", "Gateway to English 1", "Ticket to English 2", "Gateway to English 2", "Insight into English", "Spotlight 1", "Spotlight 2", "Spotlight 3"];
   /* a "way of teaching" is one column: PWP stands in for PPP, and TBL for ECRIF, in reading and listening lessons */
   var SLOT = { PPP: "A", PWP: "A", ESA: "B", ECRIF: "C", TBL: "C" };
   var SLOTS = [{ k: "A", label: "PPP", note: "PWP for reading and listening" }, { k: "B", label: "ESA" }, { k: "C", label: "ECRIF", note: "TBL for reading and listening" }];
@@ -96,7 +96,7 @@
     if (c.deck) out.push({ key: "deck", f: c.deck, kind: "PowerPoint", note: also(c.deck, n) || "The lesson on slides" });
     if (c.sheet) out.push({ key: "sheet", f: c.sheet, kind: "Worksheet", note: c.sheets.length > 1 ? "Level " + c.lv + ": " + (LEVELS[c.lv - 1] || {}).label : "" });
     if (c.key) out.push({ key: "key", f: c.key, kind: "Answer key", note: c.sheets.length > 1 ? "For the three levels" : "" });
-    c.audio.forEach(function (a) { out.push({ key: "audio", f: a, kind: "Audio", note: a.label }); });
+    if (c.audio.length <= 2) c.audio.forEach(function (a) { out.push({ key: "audio", f: a, kind: "Audio", note: a.label }); });   /* more tracks than that fold into one line under the cards */
     if (c.exit) out.push({ key: "exit", f: c.exit, kind: "Exit ticket", note: also(c.exit, n) || "Last five minutes" });
     return out;
   }
@@ -114,21 +114,23 @@
       return card({ f: x.f, key: x.key, step: i + 1, kind: x.kind, note: x.note, title: name + " \u00b7 " + x.kind + (x.key === "sheet" && c.lv ? ", level " + c.lv : "") + (x.f.fw ? " (" + x.f.fw + ")" : ""), levels: x.key === "sheet" ? levels : "" });
     }).join("");
     var rec = recordText(L, c);
-    var info = !pick.info ? "" : '<div class="un-info">' +
+    var info = !pick.info || (!L.objective && !rec.length) ? "" : '<div class="un-info">' +
       (L.objective ? '<p class="un-obj"><b>Objective</b> ' + esc(L.objective) + "</p>" : "") +
       (rec.length ? '<details class="un-rec"><summary><b>Record book entry</b><span>Read</span></summary><div class="un-rec-text">' + rec.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div></details>" +
         '<button type="button" class="un-copy" data-copy="' + esc(rec.join("\n")) + '">Copy the entry</button>' : "") + "</div>";
     var styles = !c.styles.length ? "" : '<details class="un-more"><summary><b>' + c.styles.length + " more worksheet styles</b><span>" + c.styles.map(function (f) { return STYLES[f.st]; }).join(", ") + '</span></summary><ul class="fcards fcards-sm un-files">' +
       c.styles.map(function (f) { return card({ f: f, key: "style", kind: STYLES[f.st], note: "Worksheet", title: name + " \u00b7 " + STYLES[f.st] }); }).join("") +
       (c.stylesKey ? card({ f: c.stylesKey, key: "key", kind: "Answer key", note: "For the four styles", title: name + " \u00b7 Answer key of the four styles" }) : "") + "</ul></details>";
+    var tracks = c.audio.length <= 2 ? "" : '<details class="un-more un-tracks"><summary><b>' + c.audio.length + ' audio tracks</b><span>Listen here or download</span></summary><ul class="fcards fcards-sm un-files">' +
+      c.audio.map(function (f) { return card({ f: f, key: "audio", kind: "Audio", note: f.label, title: name + " \u00b7 Audio " + (f.label || "") }); }).join("") + "</ul></details>";
     var all = c.zip ? '<a class="un-all" href="' + esc(dl(c.zip.zip)) + '" download rel="noopener">' + ICON_DL + "<span>Download the whole lesson" + (c.zip.kb ? "<small>One file, " + size(c.zip.kb) + "</small>" : "<small>One zip file</small>") + "</span></a>" :
-      cards.length > 1 ? '<button type="button" class="un-all" data-all aria-expanded="false">' + ICON_DL + "<span>Download the whole lesson<small>" + cards.length + " files</small></span></button>" : "";
+      cards.length > 1 ? '<button type="button" class="un-all" data-all aria-expanded="false">' + ICON_DL + "<span>Download the whole lesson<small>" + (cards.length + (tracks ? c.audio.length : 0)) + " files</small></span></button>" : "";
     return '<article class="un-lesson" id="un-l' + L.n + '" data-n="' + L.n + '"><header>' +
       '<span class="un-no" aria-hidden="true">' + L.n + "</span>" +
-      '<div class="un-name"><small>Lesson ' + L.n + " \u00b7 " + esc(L.skill || "") + (L.minutes ? " \u00b7 " + L.minutes + " min" : "") + "</small><h2>" + esc(L.title) + "</h2>" + (L.topic && L.topic !== L.title ? "<p>" + esc(L.topic) + "</p>" : "") + "</div>" + all + "</header>" +
+      '<div class="un-name"><small>Lesson ' + L.n + (L.skill ? " \u00b7 " + esc(L.skill) : "") + (L.minutes ? " \u00b7 " + L.minutes + " min" : "") + "</small><h2>" + esc(L.title) + "</h2>" + (L.topic && L.topic !== L.title ? "<p>" + esc(L.topic) + "</p>" : "") + "</div>" + all + "</header>" +
       '<div class="un-allbox" hidden></div>' + info +
       (c.missed ? '<p class="un-miss">This lesson has one plan so far: ' + esc(c.fw) + ".</p>" : "") +
-      '<ul class="fcards fcards-sm un-files">' + html + "</ul>" + styles + "</article>";
+      '<ul class="fcards fcards-sm un-files">' + html + "</ul>" + tracks + styles + "</article>";
   }
   var ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function size(kb) { return kb > 900 ? (Math.round(kb / 102.4) / 10) + " MB" : Math.round(kb) + " KB"; }
@@ -146,8 +148,11 @@
       if (!groups[k]) { groups[k] = []; names.push(k); }
       groups[k].push(f);
     });
+    /* files that stand alone (a review game, flash cards) share one box instead of a box each */
+    var lone = [];
+    names = names.filter(function (k) { if (groups[k].length > 1) return true; lone.push(groups[k][0]); delete groups[k]; return false; });
     var html = "";
-    if (whole.length) html += '<section class="un-lesson un-whole"><header><span class="un-no" aria-hidden="true">\u2605</span><div class="un-name"><small>Unit ' + u + "</small><h2>The whole unit</h2><p>Every plan or every worksheet in one file" + (whole.some(function (f) { return f.kind === "audio"; }) ? ", and the unit's audio" : "") + ".</p></div></header>" +
+    if (whole.length) html += '<section class="un-lesson un-whole"><header><span class="un-no" aria-hidden="true">\u2605</span><div class="un-name"><small>Unit ' + u + "</small><h2>" + (whole.every(function (f) { return f.kind === "audio"; }) ? "The unit's audio</h2><p>Listen here or download." : "The whole unit</h2><p>Every plan or every worksheet in one file" + (whole.some(function (f) { return f.kind === "audio"; }) ? ", and the unit's audio." : ".")) + "</p></div></header>" +
       '<ul class="fcards fcards-sm un-files">' + whole.map(function (f) {
         var kind = KIND[f.kind] || f.kind, note = f.kind === "audio" ? f.label : f.st === "styles" ? "The four extra styles" : f.fw ? f.fw + ", one file" : (f.label || "");
         return card({ f: f, key: "unit", kind: kind, note: note, title: b.name + " Unit " + u + " \u00b7 " + kind + (note ? " \u00b7 " + note : "") });
@@ -161,6 +166,11 @@
           return card({ f: f, key: "extra", step: i + 1, kind: kind, note: f.label !== k ? f.label.replace(" - " + k, "") : "", title: b.name + " Unit " + u + " \u00b7 " + k + " \u00b7 " + kind });
         }).join("") + "</ul></article>";
     });
+    if (lone.length) html += '<article class="un-lesson un-extra un-lone"><header><span class="un-no" aria-hidden="true">+</span><div class="un-name"><small>Also in this unit</small><h2>More for this unit</h2></div></header>' +
+      '<ul class="fcards fcards-sm un-files">' + lone.map(function (f) {
+        var kind = KIND[f.kind] || f.kind;
+        return card({ f: f, key: "extra", kind: kind, note: f.label, title: b.name + " Unit " + u + " \u00b7 " + f.label });
+      }).join("") + "</ul></article>";
     return html;
   }
 
@@ -213,7 +223,7 @@
 
   /* ---------- the whole lesson without a zip: computers fetch the files one after the other, phones get a list to tap ---------- */
   function allBox(box, art) {
-    var links = $$(".un-files:not(.un-more .un-files) .fcard", art).map(function (c) {
+    var links = $$(".fcard", art).filter(function (c) { return !c.closest(".un-more:not(.un-tracks)"); }).map(function (c) {
       var a = $(".file-actions a[download]", c), name = $(".lib-name b", c); if (!a || !name) return null;
       return { href: a.getAttribute("href"), name: name.textContent.replace(/^\d+/, "").trim() };
     }).filter(Boolean);
