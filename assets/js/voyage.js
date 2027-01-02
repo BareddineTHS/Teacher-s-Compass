@@ -144,7 +144,8 @@
       n.appendChild(b); n.appendChild(p); n.appendChild(row); return n;
     }
     var pics = document.getElementById("warmupPictures"), own = document.getElementById("make-it-your-own");
-    if (pics) pics.after(note());
+    var shelf = document.querySelector("#realmTextbook > .shelf-row");
+    if (pics) pics.after(note()); else if (shelf) shelf.before(note());
     if (own) own.appendChild(note());
     var ct = document.querySelector('[data-page="contact"] .contact-layout'); if (ct) { var n3 = note(); n3.classList.add("vy-office-contact"); ct.after(n3); }
   }
