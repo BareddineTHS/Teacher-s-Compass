@@ -263,7 +263,7 @@
     return mk(X, 'The Teacher', 'Information card', function (K, g, y) {
       var cols = [{ w: 54, a: 'l', b: 1 }, { a: 'l' }], ph = X.photo ? 44 : 0, r1, r2, r3;
       r1 = [['Full name', X.name], ['Professional number (PPR)', t.ppr], ['National identity card (CIN)', ''], ['Subject', X.subject], ['Cycle', X.level], ['Date of recruitment', t.recruit], ['Grade and step', t.grade], ['Last inspection mark and date', '']];
-      r2 = [['Regional academy', X.acad], ['Provincial directorate', X.dir], ['School', X.school], ['Town or commune', t.city], ['Headteacher', ''], ['Inspector', ''], ['School year', X.year]];
+      r2 = [['Regional academy', X.acad], ['Provincial directorate', X.dir], ['School', X.school], ['Town or commune', t.city], ['Headmaster', ''], ['Inspector', ''], ['School year', X.year]];
       r3 = [['Phone', t.phone], ['Email', t.email], ['Address', '']];
       y = K.sub('Personal and professional information', X0, y + 2, W);
       if (ph) {
@@ -381,7 +381,7 @@
         if (i < n - 1 && r.t.length) g.line(X0 + 12, yy + step, X0 + W, yy + step, { stroke: c.grid, sw: 0.15 });
         yy += step;
       });
-      K.field('Teacher\'s signature', X0, BOT - 6, 82); K.field('Headteacher\'s signature', X0 + 96, BOT - 6, 86);
+      K.field('Teacher\'s signature', X0, BOT - 6, 82); K.field('Headmaster\'s signature', X0 + 96, BOT - 6, 86);
     });
   }
 
@@ -394,10 +394,10 @@
     });
   }
   function pgVisits(X) {
-    return mk(X, 'Visits and Visas', '', function (K, g, y) {
+    return mk(X, 'Visits and Remarks', '', function (K, g, y) {
       y = K.sub('Inspector\'s visits', X0, y + 2, W);
       y = K.table(X0, y + 1, W, [{ l: 'Date', w: 24 }, { l: 'Class', w: 24 }, { l: 'Lesson observed', w: 46, a: 'l' }, { l: 'Remarks and recommendations', a: 'l' }], 5, { rowH: 23 });
-      y = K.sub('Headteacher\'s visas', X0, y + 12, W);
+      y = K.sub('Headmaster\'s remarks', X0, y + 12, W);
       K.table(X0, y + 1, W, [{ l: 'Date', w: 24 }, { l: 'Remarks', a: 'l' }, { l: 'Signature and stamp', w: 52 }], Math.floor((BOT - y - 9) / 15.5), { rowH: 15.5 });
     });
   }
@@ -510,7 +510,7 @@
       }
       if (visa) {
         var bw = (W - 8) / 3;
-        ['Headteacher\'s visa', 'Inspector\'s visa', 'Notes'].forEach(function (l, k) { K.card(X0 + k * (bw + 4), BOT - visa + 1, bw, visa - 1, l); });
+        ['Inspector\'s remarks', 'Headmaster\'s remarks', 'My own notes'].forEach(function (l, k) { K.card(X0 + k * (bw + 4), BOT - visa + 1, bw, visa - 1, l); });
       }
     });
   }
@@ -582,7 +582,7 @@
     }]);
     if (p.rules) a.push(['Classroom rules', function () { add('Classroom rules', pgRules(X)); }]);
     if (p.meetings) a.push(['Meetings and leave', function () { add('Meetings and leave', pgMeetings(X)); }]);
-    if (p.visits) a.push(['Visits and visas', function () { add('Visits and visas', pgVisits(X)); }]);
+    if (p.visits) a.push(['Visits and remarks', function () { add('Visits and remarks', pgVisits(X)); }]);
     if (a.length) { div('The Teacher', 'Who I am, my school and my year', a.map(function (q) { return q[0]; })); a.forEach(function (q) { q[1](); }); }
 
     var classes = S.classes.length ? S.classes : [{ name: '', level: '', students: '' }];

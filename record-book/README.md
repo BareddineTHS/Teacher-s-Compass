@@ -23,3 +23,6 @@ BOTH hold the student names: IndexedDB (database `tc-recordbook`) and a quick co
 - `img/`: the ministry logo, Arabic + French and Arabic + Amazigh.
 
 No build step. Open `index.html` from a web server (fonts are fetched).
+
+## The path, the list and night mode (Jan 2027)
+`../assets/maker/guide.css` and `guide.js` are shared by both makers: desk background, day/night switch (key `tc-theme`, same as the website), four steps, "what is left". Each maker passes its own steps and tasks to `MakerGuide({...})` in app.js. Tasks are read from the work itself, never stored; only "Skip" and "downloaded once" are remembered (localStorage). The pages keep the day colours, so the PDF is the same in both modes.

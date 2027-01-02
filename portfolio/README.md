@@ -29,3 +29,6 @@ File names there: every space, bracket or dash becomes one hyphen, for example
 `Portfolio template - Edition (High school).pptx` is `Portfolio-template-Edition-High-school.pptx`.
 To replace a file, upload the new one to the same release under the same name. The link stays the same.
 Never add `.pptx` files to this folder.
+
+## The path, the list and night mode (Jan 2027)
+`../assets/maker/guide.css` and `guide.js` are shared by both makers: desk background, day/night switch (key `tc-theme`, same as the website), four steps, "what is left". Each maker passes its own steps and tasks to `MakerGuide({...})` in app.js. Tasks are read from the work itself, never stored; only "Skip" and "downloaded once" are remembered (localStorage). The pages keep the day colours, so the PDF is the same in both modes.

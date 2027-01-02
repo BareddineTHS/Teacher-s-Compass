@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="looks.css">
 <link rel="stylesheet" href="looks-pages.css">
+<link rel="stylesheet" href="../assets/maker/guide.css">
+<script>/* day or night, the same choice as on the website */try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tc-theme')==='dark'?'dark':'light')}catch(e){}</script>
 </head>
 <body>
 
@@ -25,6 +27,9 @@
     <button type="button" class="btn gold" data-act="pdf"><span class="w">Download PDF</span><span class="n">PDF</span></button>
     <button type="button" class="btn ghost more" data-act="more" aria-haspopup="true" aria-label="More">⋯</button>
   </nav>
+  <button type="button" class="mode" id="mode" role="switch" aria-checked="false" aria-label="Night mode">
+    <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8L13 13M13 3l-1.2 1.2M4.2 11.8L3 13"/></svg>
+    <svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 1.8a6.4 6.4 0 1 0 8 8A5.4 5.4 0 0 1 6.2 1.8z"/></svg><i></i></button>
   <div class="menu pdf" id="pdfMenu" hidden>
     <span class="menu-h">Paper size</span>
     <div class="seg"><button type="button" data-act="pdf-a4" class="on"><b>A4</b> · normal</button><button type="button" data-act="pdf-a3"><b>A3</b> · large</button></div>
@@ -41,6 +46,8 @@
     <button type="button" data-act="reset" class="danger">Start again from empty</button>
   </div>
 </header>
+
+<nav class="trail" id="trail" aria-label="Your steps" hidden></nav>
 
 <div class="ctx" id="ctx" hidden></div>
 
@@ -64,13 +71,21 @@
 
 <!-- fill it in -->
 <main class="editor" id="editor" hidden>
-  <div class="tip" id="tip">
-    <p><b>How it works.</b> Tap any text on a page and type. Tap a photo frame to add a photo. <b>Your information</b> fills your name, school and photo on every page at once. <b>Add documents</b> brings in your lesson plans, worksheets, tests and certificates, many at once. Your work is saved on this device by itself.</p>
-    <button type="button" class="x" data-act="tip-close" aria-label="Close">×</button>
+  <div class="mid">
+    <div class="hints" id="tip">
+      <span><i>1</i>Tap any text and type</span>
+      <span><i>2</i>Tap a photo frame to add a photo</span>
+      <button type="button" class="x" data-act="tip-close" aria-label="Hide these hints">×</button>
+    </div>
+    <div id="pages"></div>
+    <p class="saved" id="saved" aria-live="polite"></p>
   </div>
-  <div id="pages"></div>
-  <p class="saved" id="saved" aria-live="polite"></p>
+  <!-- after the pages on purpose: small copies must not come first, drawings are found by their first id -->
+  <nav class="strip" id="strip" aria-label="Pages"></nav>
+  <aside class="left" id="left" aria-label="What is left" hidden></aside>
 </main>
+
+<div class="nextbar" id="nextbar" hidden></div>
 
 <!-- your information -->
 <aside class="drawer" id="drawer" hidden aria-label="Your information">
@@ -106,6 +121,7 @@
 <script src="fonts/list.js"></script>
 <script src="pdf.js"></script>
 <script src="looks.js"></script>
+<script src="../assets/maker/guide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

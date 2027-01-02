@@ -165,3 +165,34 @@ details.step > .body { padding: 2px 2px 18px; animation: rise .22s ease-out; }
 .clean ol { margin: 0; padding-left: 2.2em; max-height: 9.5em; overflow: auto; line-height: 1.5; }
 .cut { background: #fdecea; color: #8a1c12; border-left: 4px solid #b3261e; padding: 8px 12px; margin: 8px 0; font-size: .88rem; overflow-wrap: anywhere; }
 .cut[hidden] { display: none; }
+
+/* ---------- the workspace around the pages (path, list and night mode: ../assets/maker/guide.css) */
+.step-next { display: block; margin: 16px 0 0 auto; }
+details.step > summary .num.done { background: var(--ok); color: var(--okink); }
+details.step > summary .num.open { background: none; border: 2px solid var(--wine); color: var(--wine); }
+.sheet { scroll-margin-top: calc(var(--top) + 14px); }
+@media screen and (min-width: 1200px) {
+  .editor { grid-template-columns: minmax(340px, 390px) minmax(0, 1fr) 282px; }
+  .panel { top: var(--top); height: calc(100vh - var(--top)); }
+  .left { margin: 0 18px 0 0; }
+}
+@media screen and (min-width: 861px) and (max-width: 1199.98px) { .panel { height: calc(100vh - 59px - 66px); } .preview { padding-bottom: 130px; } .toast { bottom: 90px; } }
+@media (max-width: 860px) {
+  .nextbar { display: none; }
+  .tools .btn.gold { display: inline-block; }
+  .tools .btn.gold .w { display: none; }
+  .tabs { grid-template-columns: auto auto 1fr; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .tabs button { font-size: .86rem; padding: 0 10px; }
+  .menu.pdf { z-index: 31; }
+}
+@media (max-width: 640px) {
+  .bar { padding: 6px 8px; gap: 8px; }
+  .brand small { display: none; }
+  .bar .btn { padding: 7px 10px; font-size: .84rem; }
+  .tools { gap: 6px; }
+}
+@media (max-width: 430px) { .brand b { white-space: normal; line-height: 1.1; font-size: .86rem; } }
+@media (max-width: 380px) { .brand b { display: none; } }
+.row2.logo { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); }   /* the longest logo choice must be readable */
+.row2.logo select { padding-left: 8px; padding-right: 4px; }
+@media (max-width: 380px) { .row2.logo { grid-template-columns: 1fr; } }
