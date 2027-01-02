@@ -58,8 +58,10 @@
 
   /* ------------------------------------------------------------ fonts for real text */
   var FAMILY = { 'pf arial': 'arimo', 'pf georgia': 'gelasio', 'pf courier': 'cousine', 'pf barlow': 'barlow' };
+  var STYLES = { barlow: ['700-normal'] };
   var PSNAME = { arimo: 'Arimo', gelasio: 'Gelasio', cousine: 'Cousine', barlow: 'BarlowCondensed' };
-  var fonts = {}, fontsReady = null;
+  (function () { var L = window.PF_FONTLIST || {}; for (var k in L) { FAMILY[k] = L[k].f; PSNAME[L[k].f] = L[k].ps; STYLES[L[k].f] = L[k].s; } })();
+  var fonts = {}, famReady = {};
   function fontBase() { var s = document.querySelector('script[src*="pdf.js"]'); return (s ? s.getAttribute('src').replace(/pdf\.js.*$/, '') : '') + 'fonts/pdf/'; }
   function parseTTF(u8) {
     var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), n = dv.getUint16(4), t = {}, i;
@@ -91,25 +93,29 @@
     }
     return f;
   }
-  function loadFonts() {
-    if (fontsReady) return fontsReady;
-    var jobs = [];
-    Object.keys(PSNAME).forEach(function (fam) {
-      (fam === 'barlow' ? ['700-normal'] : ['400-normal', '700-normal', '400-italic', '700-italic']).forEach(function (st) {
-        var key = fam + '-' + st;
-        var files = window.PF_FILES, url = files && files['@fonts/pdf/' + key + '.ttf'] ? files['@fonts/pdf/' + key + '.ttf'] : fontBase() + key + '.ttf';
-        jobs.push(loadBytes(url).then(function (u8) {
-          var f = parseTTF(u8); f.key = key; f.bytes = u8;
-          f.ps = PSNAME[fam] + (st === '400-normal' ? '-Regular' : st === '700-normal' ? '-Bold' : st === '400-italic' ? '-Italic' : '-BoldItalic');
-          fonts[key] = f;
-        }).catch(function () {}));          // a font that does not load: its text is drawn as a picture instead
-      });
+  function loadFamily(fam) {
+    if (famReady[fam]) return famReady[fam];
+    famReady[fam] = Promise.all((STYLES[fam] || ['400-normal', '700-normal', '400-italic', '700-italic']).map(function (st) {
+      var key = fam + '-' + st;
+      var files = window.PF_FILES, url = files && files['@fonts/pdf/' + key + '.ttf'] ? files['@fonts/pdf/' + key + '.ttf'] : fontBase() + key + '.ttf';
+      return loadBytes(url).then(function (u8) {
+        var f = parseTTF(u8); f.key = key; f.bytes = u8;
+        f.ps = PSNAME[fam] + (st === '400-normal' ? '-Regular' : st === '700-normal' ? '-Bold' : st === '400-italic' ? '-Italic' : '-BoldItalic');
+        fonts[key] = f;
+      }).catch(function () {});          // a font that does not load: its text is drawn as a picture instead
+    }));
+    return famReady[fam];
+  }
+  function familyOf(cs) { return FAMILY[cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().toLowerCase()]; }
+  function loadFonts(sheets) {          // only the fonts these pages use
+    var use = {};
+    sheets.forEach(function (sh) {
+      Array.prototype.forEach.call(sh.querySelectorAll('.in, .in *, td, td *, .num, .dn'), function (e) { var f = familyOf(getComputedStyle(e)); if (f) use[f] = 1; });
     });
-    fontsReady = Promise.all(jobs);
-    return fontsReady;
+    return Promise.all(Object.keys(use).map(loadFamily));
   }
   function fontOf(cs) {
-    var fam = FAMILY[cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().toLowerCase()];
+    var fam = familyOf(cs);
     if (!fam) return null;
     return fonts[fam + '-' + (+cs.fontWeight >= 600 ? '700' : '400') + '-' + (cs.fontStyle === 'normal' ? 'normal' : 'italic')] || null;
   }
@@ -380,6 +386,8 @@
       var x0 = Math.max(0, (r.left - ox) / s - pad), y0 = Math.max(0, (r.top - oy) / s - pad), x1 = Math.min(W, (r.right - ox) / s + pad), y1 = Math.min(H, (r.bottom - oy) / s + pad);
       if (x1 - x0 > 0.5 && y1 - y0 > 0.5) P.rects.push([x0, y0, x1, y1]);
     };
+    P.deco = sheet.querySelector('svg.deco');
+    if (P.deco) Array.prototype.forEach.call(P.deco.children, function (c) { if (c.tagName !== 'defs') add(c, 2); });
     Array.prototype.forEach.call(sheet.querySelectorAll('.ph'), function (ph) { add(ph, 2); });
     Array.prototype.forEach.call(sheet.querySelectorAll('.tbw table'), function (t) {
       add(t);
@@ -399,11 +407,11 @@
       else if (r) P.runs = P.runs.concat(r);
       if (boxPaint(tx)) add(tx);
     });
-    var num = sheet.querySelector('.num');
-    if (num && num.textContent.trim()) {
+    Array.prototype.forEach.call(sheet.querySelectorAll('.num, .dn'), function (num) {
+      if (!num.textContent.trim()) return;
       var nr = runsOf(num, ox, oy, s);
       if (nr) P.runs = P.runs.concat(nr); else { P.pic.add(num); add(num, 3); }
-    }
+    });
     // pictures that touch become one
     var again = true;
     while (again) {
@@ -417,6 +425,20 @@
       }
     }
     return P;
+  }
+  /* what the design draws by itself on this page (cards, stars, lines), as one picture at the page's own grid */
+  function decoImg(P, K) {
+    var key = 'i' + Math.round(K * 100);
+    P.di = P.di || {};
+    if (!P.di[key]) {
+      var c = P.deco.cloneNode(true);
+      c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', Math.round(W * K)); c.setAttribute('height', Math.round(H * K)); c.removeAttribute('class');
+      P.di[key] = new Promise(function (res, rej) {
+        var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('deco')); };
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+      });
+    }
+    return P.di[key];
   }
   function artOf(sheet, std) {
     var bg = sheet.querySelector('img.bg');
@@ -440,6 +462,8 @@
     return loadImg(art.url).then(function (im) {
       g.imageSmoothingQuality = 'high'; g.drawImage(im, -px0, -py0, AW, AH);               // same pixels as the artwork under it
     }).catch(function () {}).then(function () {
+      return P.deco ? decoImg(P, K).then(function (im) { g.drawImage(im, -px0, -py0, AW, AH); }) : null;
+    }).then(function () {
       g.setTransform(K, 0, 0, KY, -px0, -py0);
       var chain = Promise.resolve();
       Array.prototype.forEach.call(sheet.querySelectorAll('.ph:not(.top)'), function (ph) { chain = chain.then(function () { return drawPhoto(g, ph); }); });
@@ -447,8 +471,7 @@
     }).then(function () {
       Array.prototype.forEach.call(sheet.querySelectorAll('.tbw table'), function (t) { drawTable(g, t, P.ox, P.oy, P.s, function (td) { return P.pic.has(td); }); });
       Array.prototype.forEach.call(sheet.querySelectorAll('.tx'), function (tx) { if (boxPaint(tx) || P.pic.has(tx)) drawBox(g, tx, sheet, P.s, P.pic.has(tx)); });
-      var num = sheet.querySelector('.num');
-      if (num && P.pic.has(num)) drawText(g, num, P.ox, P.oy, P.s);
+      Array.prototype.forEach.call(sheet.querySelectorAll('.num, .dn'), function (num) { if (P.pic.has(num)) drawText(g, num, P.ox, P.oy, P.s); });
       var tops = Promise.resolve();
       Array.prototype.forEach.call(sheet.querySelectorAll('.ph.top'), function (ph) { tops = tops.then(function () { return drawPhoto(g, ph); }); });
       return tops;
@@ -596,7 +619,7 @@
       });
     }
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    return Promise.all([ready, loadFonts()]).then(function step() {
+    return Promise.all([ready, loadFonts(sheets)]).then(function step() {
       if (i >= sheets.length) return null;
       if (progress) progress(i + 1, sheets.length);
       return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return onePage(sheets[i]); }).then(function () { i++; return step(); });
@@ -616,7 +639,7 @@
   window.PF_PDF = {
     /* size of the file before it is made: the artwork of the page types in use, plus a few of the pictures drawn in both qualities */
     estimate: function (sheets, size) {
-      var out = { std: 0, best: 0 }, chain = loadFonts();
+      var out = { std: 0, best: 0 }, chain = loadFonts(Array.prototype.slice.call(sheets));
       ['std', 'best'].forEach(function (ql) {
         var std = ql === 'std', seen = {}, area = 0, list = [];
         sheets.forEach(function (sh) {

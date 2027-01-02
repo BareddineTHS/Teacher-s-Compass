@@ -124,15 +124,15 @@
         return w + 4.4;
       }
       if (T.lab === 'italic') return g.text(text + (o.colon === false ? '' : ' :'), x, y, { font: f.hi, size: o.size || 9, fill: c.pri });
-      if (T.lab === 'mono') return g.text(text, x, y, { font: f.h, size: o.size || 7, fill: c.ink, upper: true, ls: 0.04 });
+      if (T.lab === 'mono') return g.text(text, x, y, { font: f.bb, size: o.size || 7, fill: c.ink, upper: true, ls: 0.1 });
       return g.text(text, x, y, { font: f.bb, size: o.size || 7, fill: o.fill || c.pri, upper: true, ls: 0.12 });
     };
     /* section heading with a line; returns the y where content can start */
     K.sub = function (text, x, y, w) {
       var lw;
-      if (T.lab === 'italic') lw = g.text(text, x, y, { font: f.h, size: 11.5, fill: c.pri });
+      if (T.lab === 'italic') lw = g.text(text, x, y, { font: f.h, size: 13.5, fill: c.pri });
       else if (T.lab === 'chip') { lw = RBE.width(text.toUpperCase(), f.h, 8.5 * PT, 0.06 * 8.5 * PT); g.rect(x, y - 4.6, lw + 5, 6.4, { fill: c.acc }); g.text(text, x + 2.5, y, { font: f.h, size: 8.5, fill: c.ink, upper: true, ls: 0.06 }); lw += 5; }
-      else if (T.lab === 'mono') lw = g.text('> ' + text, x, y, { font: f.h, size: 9, fill: c.ink, upper: true, ls: 0.04 });
+      else if (T.lab === 'mono') lw = g.text(text, x, y, { font: f.h, size: 11.5, fill: c.ink, upper: true, ls: 0.06 });
       else if (T.lab === 'pill') lw = g.text(text, x, y, { font: f.h, size: 12.5, fill: c.acc });
       else lw = g.text(text, x, y, { font: f.h === 'fr6' ? f.h : f.bb, size: f.h === 'fr6' ? 11.5 : 8.6, fill: c.pri, upper: f.h !== 'fr6', ls: f.h === 'fr6' ? 0 : 0.16 });
       g.line(x + lw + 2.5, y - 1.2, x + w, y - 1.2, { stroke: T.lab === 'chip' ? c.ink : c.grid, sw: T.lab === 'chip' ? 0.5 : 0.25 });
@@ -175,7 +175,7 @@
         } else if (T.th === 'line') { g.line(x, y, x + w, y, { stroke: c.pri, sw: 0.7 }); g.line(x, y + headH, x + w, y + headH, { stroke: c.pri, sw: 0.4 }); }
         cols.forEach(function (cl, k) {
           var cx = (xs[k] + xs[k + 1]) / 2, cw = xs[k + 1] - xs[k], st = { font: f.bb, size: hs, fill: hcol, upper: T.lab !== 'italic', ls: T.lab === 'italic' ? 0 : 0.06 };
-          if (T.lab === 'italic') { st.font = f.h; st.size = hs + 1.2; }
+          if (T.lab === 'italic') { st.font = f.bb; st.size = hs + 1.2; }
           if (!cl.l) return;
           if (cl.v) { g.text(cl.l, cx + st.size * PT * 0.36, y + headH - 1.6, Object.assign(st, { rot: -90, maxW: headH - 2.6 })); return; }
           var parts = cl.l.split('\n'), z = st.size * PT, y0 = y + headH / 2 + z * 0.36 - (parts.length - 1) * z * 0.62;
@@ -540,6 +540,7 @@
   }
 
   /* ------------------------------------------------------------ the whole book */
+  var AT = { t: 0, m: 0.5, b: 1 };
   RB.context = function (S) {
     var t = S.t || {}, T = RB.theme(S.theme), yr = /^(\d{4})\D+(\d{4})$/.exec(S.year || '') || [0, 2026, 2027];
     var lvl = t.level === 'ms' ? 'Middle school' : t.level === 'hs' ? 'High school' : '';
@@ -551,7 +552,10 @@
       name: name, subject: subj, role: 'Teacher of ' + subj, level: lvl, levelLine: [subj, lvl].filter(Boolean).join('  ·  '),
       school: (t.school || '').trim(), dir: (t.dir || '').trim(), acad: (t.acad || '').trim(),
       logo: S.logo && S.logo !== 'none' && RBE.images['logo-' + S.logo] ? 'logo-' + S.logo : null,
-      photo: S.photo && RBE.images.photo ? 'photo' : null
+      photo: S.photo && RBE.images.photo ? 'photo' : null,
+      /* pictures the teacher chose to add, in the designs without photographs: one on the cover, one on the first title page */
+      pic: { cover: S.pics && S.pics.cover && RBE.images['pic-cover'] ? 'pic-cover' : null, part: S.pics && S.pics.part && RBE.images['pic-part'] ? 'pic-part' : null,
+        at: { cover: AT[S.pics && S.pics.coverAt] || 0, part: AT[S.pics && S.pics.partAt] || 0 } }
     };
   };
 

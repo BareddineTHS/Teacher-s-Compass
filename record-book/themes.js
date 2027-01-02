@@ -125,6 +125,8 @@
     parts.forEach(function (t) { var n = g.fit(t, x, y, Object.assign({ maxW: w, lh: 1.3 }, o)); y += Math.max(n, 0) > o.size * 0.3528 * 1.38 * 1.2 && RBE.width(t, o.font, o.size * 0.3528, 0) > w ? n + o.size * 0.3528 * 0.2 : o.size * 0.3528 * 1.38; });
   }
   RB.fillLine = fillLine;
+  /* the teacher's own picture, when there is one. c: the shape it is cut to */
+  function myPic(g, X, w, x, y, pw, ph, c) { g.image(X.pic[w], x, y, pw, ph, { clip: c, fy: X.pic.at[w] }); }
 
   var themes = RB.themes = [];
 
@@ -152,6 +154,7 @@
       cover: function (g, X) {
         bg(g);
         art.rose(g, 142, 110, 52, c.acc, { op: 0.9, hub: c.pri });
+        if (X.pic.cover) { g.circle(142, 110, 41, { fill: c.pri, stroke: c.acc, sw: 0.5 }); myPic(g, X, 'cover', 103.5, 71.5, 77, 77, P.circle(142, 110, 38.5)); }
         logoCard(g, X, 20, 20, 84, true);
         g.text(X.levelLine, 22, 186, { font: 'jo6', size: 8.5, fill: c.acc, upper: true, ls: 0.3 });
         g.text('Record Book', 21, 206, { font: 'pf7', size: 46, fill: c.onPri });
@@ -161,6 +164,7 @@
       },
       divider: function (g, X, n, title, sub, items) {
         art.rose(g, 158, 226, 78, c.acc, { op: 0.45 });
+        if (n === 1 && X.pic.part) { g.circle(146, 214, 48, { fill: '#ffffff', stroke: c.acc, sw: 0.5 }); myPic(g, X, 'part', 101, 169, 90, 90, P.circle(146, 214, 45)); }
         g.rect(0, 0, 7, 297, { fill: c.pri });
         g.text('Part ' + n, 24, 72, { font: 'jo6', size: 10, fill: c.accT, upper: true, ls: 0.35 });
         g.text(title, 23, 94, { font: 'pf7', size: 40, fill: c.pri, maxW: 165 });
@@ -201,7 +205,8 @@
         logoCard(g, X, 59, 35, 92, 2);
         g.path(P.arch(42, 68, 126, 172), { fill: '#fbf5e9', stroke: c.pri, sw: 1.1 });
         g.path(P.arch(46, 72, 118, 168), { stroke: c.acc, sw: 0.35 });
-        art.khatam(g, 105, 106, 11, c.pri, c.gold);
+        if (X.pic.cover) { myPic(g, X, 'cover', 76, 78, 58, 50, P.arch(76, 78, 58, 50)); g.path(P.arch(76, 78, 58, 50), { stroke: c.pri, sw: 0.9 }); }
+        else art.khatam(g, 105, 106, 11, c.pri, c.gold);
         g.text('Record', 105, 145, { font: 'ma4', size: 42, fill: c.pri, anchor: 'middle', upper: true, ls: 0.06 });
         g.text('Book', 105, 163, { font: 'ma4', size: 42, fill: c.pri, anchor: 'middle', upper: true, ls: 0.06 });
         g.rect(84, 177, 42, 8.4, { fill: c.pri, r: 4.2 });
@@ -211,10 +216,16 @@
       },
       divider: function (g, X, n, title, sub, items) {
         art.tiles(g, 0, 0, 210, 15, c); art.tiles(g, 0, 282, 210, 15, c);
-        g.path(P.arch(75, 52, 60, 76), { fill: c.sand, stroke: c.pri, sw: 0.9 });
-        g.path(P.arch(78, 55, 54, 73), { stroke: c.acc, sw: 0.3 });
-        g.text('Part', 105, 92, { font: 'jo6', size: 8.5, fill: c.acc, anchor: 'middle', upper: true, ls: 0.35 });
-        g.text(String(n), 105, 119, { font: 'ma4', size: 60, fill: c.pri, anchor: 'middle' });
+        if (n === 1 && X.pic.part) {
+          g.path(P.arch(65, 26, 80, 102), { fill: c.sand, stroke: c.pri, sw: 0.9 });
+          myPic(g, X, 'part', 69, 30, 72, 98, P.arch(69, 30, 72, 98)); g.path(P.arch(69, 30, 72, 98), { stroke: c.acc, sw: 0.4 });
+          g.text('Part ' + n, 105, 139, { font: 'jo6', size: 8.5, fill: c.acc, anchor: 'middle', upper: true, ls: 0.35 });
+        } else {
+          g.path(P.arch(75, 52, 60, 76), { fill: c.sand, stroke: c.pri, sw: 0.9 });
+          g.path(P.arch(78, 55, 54, 73), { stroke: c.acc, sw: 0.3 });
+          g.text('Part', 105, 92, { font: 'jo6', size: 8.5, fill: c.acc, anchor: 'middle', upper: true, ls: 0.35 });
+          g.text(String(n), 105, 119, { font: 'ma4', size: 60, fill: c.pri, anchor: 'middle' });
+        }
         g.text(title, 105, 156, { font: 'ma4', size: 32, fill: c.pri, anchor: 'middle', maxW: 180 });
         g.text(sub, 105, 167, { font: 'jo4', size: 11.5, fill: c.mute, anchor: 'middle' });
         art.khatam(g, 105, 180, 3.2, c.acc, c.gold);
@@ -236,11 +247,11 @@
       g.rect(11.6, 11.6, 186.8, 273.8, { stroke: c.pri, sw: 0.3 });
     }
     themes.push({
-      key: 'cahier', name: 'Cahier', blurb: 'The classic school notebook: serif type, burgundy rules, a red margin.',
-      fonts: ['lo7', 'loi', 'lo4'], f: { h: 'lo7', hi: 'loi', b: 'lo4', bb: 'lo7' }, c: c,
+      key: 'cahier', name: 'Cahier', blurb: 'The classic school notebook: a handwritten label, burgundy rules, a red margin.',
+      fonts: ['co7', 'ca7', 'lo7', 'loi', 'lo4'], f: { h: 'co7', hi: 'loi', b: 'lo4', bb: 'lo7' }, c: c,
       r: 0, th: 'line', lab: 'italic', rule: { sw: 0.2 }, entry: 'cahier',
       header: function (g, X, title, sub) {
-        g.text(title, 105, 18.5, { font: 'lo7', size: 18, fill: c.pri, anchor: 'middle', maxW: 170 });
+        g.text(title, 105, 18.5, { font: 'co7', size: 22, fill: c.pri, anchor: 'middle', maxW: 170 });
         g.text((sub ? sub + '  ·  ' : '') + 'School year ' + X.year, 105, 24.3, { font: 'loi', size: 9, fill: c.mute, anchor: 'middle' });
         g.line(14, 28, 196, 28, { stroke: c.pri, sw: 0.7 });
         g.line(14, 29.2, 196, 29.2, { stroke: c.pri, sw: 0.2 });
@@ -249,25 +260,31 @@
       cover: function (g, X) {
         bg(g);
         if (X.logo) { g.rect(53, 24, 104, 25.5, { fill: '#ffffff', stroke: c.pri, sw: 0.25 }); g.image(X.logo, 56, 26.5, 98, 20.5, { contain: true }); }
-        g.rect(30, 86, 150, 120, { fill: '#ffffff', stroke: c.pri, sw: 0.9, r: 7 });
-        g.rect(32.6, 88.6, 144.8, 114.8, { stroke: c.pri, sw: 0.25, r: 5 });
-        g.text('Record Book', 105, 117, { font: 'lo7', size: 34, fill: c.pri, anchor: 'middle' });
-        art.fleuron(g, 105, 131, 56, c.pri);
+        var d = 0;                                   // with a picture, the label moves down
+        if (X.pic.cover) {
+          d = 42; g.rect(78, 56, 54, 64, { fill: '#ffffff', stroke: c.pri, sw: 0.9 }); myPic(g, X, 'cover', 81, 59, 48, 58, P.rect(81, 59, 48, 58)); g.rect(81, 59, 48, 58, { stroke: c.pri, sw: 0.25 });
+        }
+        g.rect(30, 86 + d, 150, 120, { fill: '#ffffff', stroke: c.pri, sw: 0.9, r: 7 });
+        g.rect(32.6, 88.6 + d, 144.8, 114.8, { stroke: c.pri, sw: 0.25, r: 5 });
+        g.text('Record Book', 105, 117 + d, { font: 'co7', size: 44, fill: c.pri, anchor: 'middle' });
+        art.fleuron(g, 105, 131 + d, 56, c.pri);
         [['Teacher', X.name], ['Subject', X.subject], ['School', X.school], ['School year', X.year]].forEach(function (r, i) {
-          var y = 151 + i * 13.5, lw = g.text(r[0], 42, y, { font: 'loi', size: 11, fill: c.pri });
+          var y = 151 + d + i * 13.5, lw = g.text(r[0], 42, y, { font: 'loi', size: 11, fill: c.pri });
           g.line(44 + lw, y + 0.8, 168, y + 0.8, { stroke: c.rule, sw: 0.25, dash: [0.4, 1], cap: 1 });
-          if (r[1]) g.fit(r[1], 47 + lw, y - 0.3, { font: 'lo7', size: 12, fill: c.ink, maxW: 119 - lw, grow: 'up' });
+          if (r[1]) g.fit(r[1], 47 + lw, y - 0.3, { font: 'ca7', size: 17, fill: '#27406f', maxW: 119 - lw, grow: 'up' });
         });
-        g.text(X.levelLine, 105, 232, { font: 'lo7', size: 9.5, fill: c.pri, anchor: 'middle', upper: true, ls: 0.3 });
-        art.fleuron(g, 105, 241, 80, c.pri);
-        smallLines(g, X, 105, 254, 150, { font: 'loi', size: 10, fill: c.mute, anchor: 'middle' });
+        if (d) d = 28;
+        g.text(X.levelLine, 105, 232 + d, { font: 'lo7', size: 9.5, fill: c.pri, anchor: 'middle', upper: true, ls: 0.3 });
+        art.fleuron(g, 105, 241 + d * 0.9, 80, c.pri);
+        smallLines(g, X, 105, 254 + d * 0.78, 150, { font: 'loi', size: 10, fill: c.mute, anchor: 'middle' });
       },
       divider: function (g, X, n, title, sub, items) {
         g.rect(9, 9, 192, 279, { stroke: c.pri, sw: 0.9 }); g.rect(11.2, 11.2, 187.6, 274.6, { stroke: c.pri, sw: 0.25 });
         var words = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+        if (n === 1 && X.pic.part) { g.rect(73, 20, 64, 68, { fill: '#ffffff', stroke: c.pri, sw: 0.9 }); myPic(g, X, 'part', 76, 23, 58, 62, P.rect(76, 23, 58, 62)); g.rect(76, 23, 58, 62, { stroke: c.pri, sw: 0.25 }); }
         art.fleuron(g, 105, 96, 70, c.pri);
         g.text('Part ' + (words[n - 1] || n), 105, 110, { font: 'loi', size: 15, fill: c.mute, anchor: 'middle' });
-        g.text(title, 105, 130, { font: 'lo7', size: 34, fill: c.pri, anchor: 'middle', maxW: 170 });
+        g.text(title, 105, 130, { font: 'co7', size: 42, fill: c.pri, anchor: 'middle', maxW: 170 });
         g.line(70, 138, 140, 138, { stroke: c.pri, sw: 0.7 }); g.line(70, 139.2, 140, 139.2, { stroke: c.pri, sw: 0.2 });
         g.text(sub, 105, 150, { font: 'loi', size: 13, fill: c.ink, anchor: 'middle' });
         items.forEach(function (t, i) { g.text(t, 105, 170 + i * 7.5, { font: 'lo4', size: 10, fill: c.mute, anchor: 'middle' }); });
@@ -285,7 +302,7 @@
     var c = { ink: '#111111', pri: '#111111', acc: '#f4b41a', soft: '#f1f1ee', rule: '#8a8a8a', mute: '#555555', onPri: '#ffffff', grid: '#bdbdbd' };
     themes.push({
       key: 'studio', name: 'Studio', blurb: 'Bold black type with one yellow accent. Modern planner look.',
-      fonts: ['sg7', 'sg5', 'in4', 'in6'], f: { h: 'sg7', hi: 'sg5', b: 'in4', bb: 'in6' }, c: c,
+      fonts: ['sg7', 'sg5', 'ou4', 'ou6'], f: { h: 'sg7', hi: 'sg5', b: 'ou4', bb: 'ou6' }, c: c,
       r: 0, th: 'fill', lab: 'chip', rule: { sw: 0.2 }, entry: 'stack',
       header: function (g, X, title, sub) {
         var w = RBE.width(title.toUpperCase(), 'sg7', 13 * 0.3528, 0.04 * 13 * 0.3528);
@@ -293,17 +310,18 @@
         g.rect(14, 10, w + 9, 11.5, { fill: c.pri });
         g.text(title, 18.5, 18.1, { font: 'sg7', size: 13, fill: '#ffffff', upper: true, ls: 0.04, maxW: 120 });
         if (sub) {
-          var sw = RBE.width(sub.toUpperCase(), 'in6', 6.6 * 0.3528, 0.12 * 6.6 * 0.3528);
+          var sw = RBE.width(sub.toUpperCase(), 'ou6', 6.6 * 0.3528, 0.12 * 6.6 * 0.3528);
           g.rect(14 + w + 9, 10, sw + 7, 11.5, { fill: c.acc });
-          g.text(sub, 14 + w + 12.5, 17.2, { font: 'in6', size: 7, fill: c.ink, upper: true, ls: 0.12 });
+          g.text(sub, 14 + w + 12.5, 17.2, { font: 'ou6', size: 7, fill: c.ink, upper: true, ls: 0.12 });
         }
         g.text(X.yearShort, 196, 18.1, { font: 'sg7', size: 13, fill: c.ink, anchor: 'end' });
         g.line(14, 21.5, 196, 21.5, { stroke: c.pri, sw: 0.8 });
         return 30;
       },
       cover: function (g, X) {
-        art.dots(g, 112, 22, 15, 13, 6, 0.45, '#c9c9c9');
         g.rect(0, 152, 210, 145, { fill: c.pri });
+        if (X.pic.cover) myPic(g, X, 'cover', 112, 16, 84, 124, P.rect(112, 16, 84, 124));
+        else art.dots(g, 112, 22, 15, 13, 6, 0.45, '#c9c9c9');
         logoCard(g, X, 14, 16, 84, false);
         g.text('RECORD', 12.5, 149.2, { font: 'sg7', size: 66, fill: c.ink });
         g.text('BOOK', 12.5, 176.5, { font: 'sg7', size: 66, fill: '#ffffff' });
@@ -311,19 +329,21 @@
         g.text(X.yearShort.split('/')[0], 173, 147, { font: 'sg7', size: 34, fill: c.ink, anchor: 'middle' });
         g.text(X.yearShort.split('/')[1] || '', 173, 163, { font: 'sg7', size: 34, fill: c.ink, anchor: 'middle' });
         g.line(14, 192, 40, 192, { stroke: c.acc, sw: 1.4 });
-        idBlock(g, X, { x: 14, y: 209, w: 180, name: { font: 'sg5', size: 19, fill: '#ffffff' }, role: { font: 'in6', size: 7.5, fill: c.acc }, gapRole: 16, school: { font: 'in6', size: 10.5, fill: '#ffffff' }, small: { font: 'in4', size: 8.5, fill: '#bdbdbd' } });
-        g.text(X.levelLine, 14, 283, { font: 'in6', size: 7.5, fill: '#bdbdbd', upper: true, ls: 0.25 });
+        idBlock(g, X, { x: 14, y: 209, w: 180, name: { font: 'sg5', size: 19, fill: '#ffffff' }, role: { font: 'ou6', size: 7.5, fill: c.acc }, gapRole: 16, school: { font: 'ou6', size: 10.5, fill: '#ffffff' }, small: { font: 'ou4', size: 8.5, fill: '#bdbdbd' } });
+        g.text(X.levelLine, 14, 283, { font: 'ou6', size: 7.5, fill: '#bdbdbd', upper: true, ls: 0.25 });
       },
       divider: function (g, X, n, title, sub, items) {
         g.text('0' + n, 10, 150, { font: 'sg7', size: 190, fill: c.pri });
-        g.rect(150, 40, 46, 46, { fill: c.acc });
-        g.text('PART', 173, 67, { font: 'sg7', size: 15, fill: c.ink, anchor: 'middle', ls: 0.1 });
+        var q = 0;
+        if (n === 1 && X.pic.part) { q = 80; myPic(g, X, 'part', 104, 20, 92, 130, P.rect(104, 20, 92, 130)); }
+        g.rect(150, 40 + q, 46, 46, { fill: c.acc });
+        g.text('PART', 173, 67 + q, { font: 'sg7', size: 15, fill: c.ink, anchor: 'middle', ls: 0.1 });
         g.line(14, 166, 196, 166, { stroke: c.pri, sw: 1.4 });
         g.text(title, 14, 186, { font: 'sg7', size: 34, fill: c.ink, upper: true, maxW: 182 });
         g.text(sub, 14, 197, { font: 'sg5', size: 13, fill: c.mute });
         items.forEach(function (t, i) {
           g.rect(14, 211.2 + i * 8, 2.6, 2.6, { fill: c.acc });
-          g.text(t, 20, 214 + i * 8, { font: 'in6', size: 8, fill: c.ink, upper: true, ls: 0.15 });
+          g.text(t, 20, 214 + i * 8, { font: 'ou6', size: 8, fill: c.ink, upper: true, ls: 0.15 });
         });
       },
       back: function (g, X) {
@@ -360,6 +380,7 @@
       },
       cover: function (g, X) {
         bg(g);
+        if (X.pic.cover) { g.circle(105, 84, 34, { fill: c.soft }); myPic(g, X, 'cover', 74, 53, 62, 62, P.circle(105, 84, 31)); }
         art.branch(g, 4, 293, 42, 232, 14, leaf, { n: 8, s: 1.4, berries: 1 });
         art.branch(g, 204, 6, 150, 92, 22, leaf, { n: 12, s: 1.35, berries: 1 });
         logoCard(g, X, 28, 28, 86, false);
@@ -372,7 +393,8 @@
       },
       divider: function (g, X, n, title, sub, items) {
         g.rect(14, 84, 182, 110, { fill: c.soft, r: 12 });
-        art.branch(g, 20, 200, 78, 96, 18, leaf, { n: 10, s: 1.3, berries: 1 });
+        if (n === 1 && X.pic.part) { myPic(g, X, 'part', 22, 92, 72, 94, P.rrect(22, 92, 72, 94, 8)); art.branch(g, 12, 200, 50, 172, 8, leaf, { n: 7, s: 1.1, berries: 1 }); }
+        else art.branch(g, 20, 200, 78, 96, 18, leaf, { n: 10, s: 1.3, berries: 1 });
         g.text('Part ' + n, 104, 116, { font: 'jo6', size: 9, fill: c.acc, upper: true, ls: 0.35 });
         g.text(title, 103, 137, { font: 'fr6', size: 30, fill: c.pri, maxW: 88 });
         g.text(sub, 104, 148, { font: 'fri', size: 12.5, fill: c.mute, maxW: 86 });
@@ -393,12 +415,12 @@
     var c = { ink: '#000000', pri: '#000000', acc: '#000000', soft: '#ffffff', rule: '#555555', mute: '#333333', onPri: '#000000', grid: '#777777' };
     themes.push({
       key: 'ledger', name: 'Ledger', blurb: 'Pure black and white, no filled areas. Uses the least ink and photocopies well.',
-      fonts: ['pm6', 'pm4', 'in4', 'in6'], f: { h: 'pm6', hi: 'pm4', b: 'in4', bb: 'in6' }, c: c, bw: true,
+      fonts: ['bo7', 'boi', 'jo4', 'jo6'], f: { h: 'bo7', hi: 'boi', b: 'jo4', bb: 'jo6' }, c: c, bw: true,
       r: 0, th: 'box', lab: 'mono', rule: { sw: 0.2 }, entry: 'stack',
       header: function (g, X, title, sub) {
         art.ruler(g, 14, 8, 182, c.ink);
-        g.text(title, 14, 21, { font: 'pm6', size: 13.5, fill: c.ink, upper: true, ls: 0.04, maxW: 120 });
-        g.text((sub ? sub + ' / ' : '') + X.yearShort, 196, 21, { font: 'pm4', size: 7.5, fill: c.ink, anchor: 'end', upper: true, maxW: 60 });
+        g.text(title, 14, 21, { font: 'bo7', size: 15.525, fill: c.ink, upper: true, ls: 0.04, maxW: 120 });
+        g.text((sub ? sub + ' / ' : '') + X.yearShort, 196, 21, { font: 'jo4', size: 7.5, fill: c.ink, anchor: 'end', upper: true, maxW: 60 });
         g.line(14, 24.5, 196, 24.5, { stroke: c.ink, sw: 0.6 });
         return 32;
       },
@@ -406,37 +428,40 @@
         g.rect(10, 10, 190, 277, { stroke: c.ink, sw: 0.7 });
         art.ruler(g, 10, 10, 190, c.ink); art.ruler(g, 10, 287, 190, c.ink, true);
         logoCard(g, X, 59, 26, 92, false);
-        g.text('RECORD BOOK', 105, 94, { font: 'pm6', size: 31, fill: c.ink, anchor: 'middle', ls: 0.04 });
-        g.text(X.levelLine + '  /  ' + X.year, 105, 103, { font: 'pm4', size: 9, fill: c.ink, anchor: 'middle', upper: true, ls: 0.1 });
+        g.text('RECORD BOOK', 105, 94, { font: 'bo7', size: 35.65, fill: c.ink, anchor: 'middle', ls: 0.04 });
+        g.text(X.levelLine + '  /  ' + X.year, 105, 103, { font: 'jo4', size: 9, fill: c.ink, anchor: 'middle', upper: true, ls: 0.1 });
         g.line(40, 109, 170, 109, { stroke: c.ink, sw: 1.2 }); g.line(40, 111, 170, 111, { stroke: c.ink, sw: 0.25 });
         var rows = [['Teacher', X.name], ['Subject', X.subject], ['School', X.school], ['Directorate', X.dir], ['Academy', X.acad], ['School year', X.year]];
+        var pc = X.pic.cover;                        // a picture sits in the form like a passport photo
         g.rect(30, 130, 150, rows.length * 15, { stroke: c.ink, sw: 0.5 });
         g.line(72, 130, 72, 130 + rows.length * 15, { stroke: c.ink, sw: 0.25 });
         rows.forEach(function (r, i) {
           var y = 130 + i * 15;
-          if (i) g.line(30, y, 180, y, { stroke: c.ink, sw: 0.25 });
-          g.text(r[0], 34, y + 9.2, { font: 'pm6', size: 7.5, fill: c.ink, upper: true, ls: 0.08 });
-          if (r[1]) g.fit(r[1], 76, y + 9.6 - 0.4, { font: 'in6', size: 11, fill: c.ink, maxW: 100, grow: 'mid' });
+          if (i) g.line(30, y, pc && i < 4 ? 136 : 180, y, { stroke: c.ink, sw: 0.25 });
+          g.text(r[0], 34, y + 9.2, { font: 'jo6', size: 7.5, fill: c.ink, upper: true, ls: 0.08 });
+          if (r[1]) g.fit(r[1], 76, y + 9.6 - 0.4, { font: 'jo6', size: 11, fill: c.ink, maxW: pc && i < 4 ? 57 : 100, grow: 'mid' });
         });
+        if (pc) { g.line(136, 130, 136, 190, { stroke: c.ink, sw: 0.25 }); myPic(g, X, 'cover', 138.5, 132.5, 39, 55, P.rect(138.5, 132.5, 39, 55)); g.rect(138.5, 132.5, 39, 55, { stroke: c.ink, sw: 0.25 }); }
         var seed = 7, x = 68;
         while (x < 142) { seed = (seed * 73 + 11) % 97; var w = 0.3 + (seed % 4) * 0.3; g.rect(x, 243, w, 13, { fill: c.ink }); x += w + 0.5 + (seed % 3) * 0.35; }
       },
       divider: function (g, X, n, title, sub, items) {
         g.rect(10, 10, 190, 277, { stroke: c.ink, sw: 0.7 });
         art.ruler(g, 10, 10, 190, c.ink);
-        g.text('SECTION 0' + n, 24, 96, { font: 'pm4', size: 11, fill: c.ink, ls: 0.15 });
+        if (n === 1 && X.pic.part) { myPic(g, X, 'part', 112, 146, 74, 96, P.rect(112, 146, 74, 96)); g.rect(112, 146, 74, 96, { stroke: c.ink, sw: 0.5 }); }
+        g.text('SECTION 0' + n, 24, 96, { font: 'boi', size: 12.65, fill: c.ink, ls: 0.15 });
         g.line(24, 101, 186, 101, { stroke: c.ink, sw: 1.2 });
-        g.text(title, 24, 120, { font: 'pm6', size: 27, fill: c.ink, upper: true, maxW: 162 });
-        g.text(sub, 24, 130, { font: 'pm4', size: 10.5, fill: c.ink });
+        g.text(title, 24, 120, { font: 'bo7', size: 31.05, fill: c.ink, upper: true, maxW: 162 });
+        g.text(sub, 24, 130, { font: 'boi', size: 12.075, fill: c.ink });
         g.line(24, 136, 186, 136, { stroke: c.ink, sw: 0.25 });
         items.forEach(function (t, i) {
-          g.text(('0' + (i + 1)).slice(-2), 24, 150 + i * 8, { font: 'pm6', size: 8.5, fill: c.ink });
-          g.text(t, 34, 150 + i * 8, { font: 'pm4', size: 8.5, fill: c.ink, upper: true });
+          g.text(('0' + (i + 1)).slice(-2), 24, 150 + i * 8, { font: 'jo6', size: 8.5, fill: c.ink });
+          g.text(t, 34, 150 + i * 8, { font: 'jo4', size: 8.5, fill: c.ink, upper: true });
         });
       },
       back: function (g, X) {
         g.rect(10, 10, 190, 277, { stroke: c.ink, sw: 0.7 }); art.ruler(g, 10, 287, 190, c.ink, true);
-        g.text(X.year, 105, 150, { font: 'pm6', size: 14, fill: c.ink, anchor: 'middle', ls: 0.1 });
+        g.text(X.year, 105, 150, { font: 'bo7', size: 16.1, fill: c.ink, anchor: 'middle', ls: 0.1 });
       }
     });
   })();
@@ -461,7 +486,7 @@
     var c = { ink: '#1b2434', pri: '#1d4f9e', acc: '#c9772e', accT: '#a45a17', soft: '#e8f0fb', rule: '#8093b5', mute: '#55617a', onPri: '#ffffff', grid: '#b6c3da', deep: '#143a78' };
     photoTheme({
       key: 'bluecity', name: 'Blue City', blurb: 'A blue street of Chefchaouen beside a clean white title page.',
-      fonts: ['pf7', 'pfi', 'in4', 'in6'], f: { h: 'pf7', hi: 'pfi', b: 'in4', bb: 'in6' }, c: c, r: 1.2, th: 'soft', lab: 'caps', entry: 'stack',
+      fonts: ['pf7', 'pfi', 'mu4', 'mu6'], f: { h: 'pf7', hi: 'pfi', b: 'mu4', bb: 'mu6' }, c: c, r: 1.2, th: 'soft', lab: 'caps', entry: 'stack',
       header: function (g, X, title, sub) {
         g.rect(14, 13.2, 2.2, 9.4, { fill: c.pri });
         g.text(title, 19.5, 21, { font: 'pf7', size: 18, fill: c.deep, maxW: 115 });
@@ -473,23 +498,23 @@
         g.image(ph, 0, 0, 96, 297);
         g.rect(96, 0, 2.2, 297, { fill: c.acc });
         if (X.logo) g.image(X.logo, 112, 20, 84, 19, { contain: true, fx: 1 });
-        g.text(X.levelLine, 112, 112, { font: 'in6', size: 8, fill: c.accT, upper: true, ls: 0.3 });
+        g.text(X.levelLine, 112, 112, { font: 'mu6', size: 8, fill: c.accT, upper: true, ls: 0.3 });
         g.text('Record', 111, 134, { font: 'pf7', size: 50, fill: c.deep });
         g.text('Book', 111, 155, { font: 'pf7', size: 50, fill: c.pri });
         g.rect(112, 165, 30, 1.2, { fill: c.acc });
         g.text('School year ' + X.year, 112, 177, { font: 'pfi', size: 14, fill: c.mute });
-        idBlock(g, X, { x: 112, y: 236, w: 84, name: { font: 'pf7', size: 15.5, fill: c.ink }, role: { font: 'in6', size: 7, fill: c.accT }, gapRole: 12, school: { font: 'in6', size: 10, fill: c.deep }, gapSchool: 5.5, small: { font: 'in4', size: 8, fill: c.mute } });
+        idBlock(g, X, { x: 112, y: 236, w: 84, name: { font: 'pf7', size: 15.5, fill: c.ink }, role: { font: 'mu6', size: 7, fill: c.accT }, gapRole: 12, school: { font: 'mu6', size: 10, fill: c.deep }, gapSchool: 5.5, small: { font: 'mu4', size: 8, fill: c.mute } });
       },
       divider: function (g, X, n, title, sub, items, ph) {
         g.image(ph, 0, 0, 210, 118);
         g.rect(0, 118, 210, 2.2, { fill: c.acc });
-        g.text('Part ' + n, 24, 152, { font: 'in6', size: 9.5, fill: c.accT, upper: true, ls: 0.35 });
+        g.text('Part ' + n, 24, 152, { font: 'mu6', size: 9.5, fill: c.accT, upper: true, ls: 0.35 });
         g.text(title, 23, 172, { font: 'pf7', size: 38, fill: c.deep, maxW: 165 });
         g.text(sub, 24, 184, { font: 'pfi', size: 13.5, fill: c.mute });
         g.rect(24, 192, 30, 1.2, { fill: c.pri });
         items.forEach(function (t, i) {
           g.rect(24, 205.6 + i * 8, 2.2, 2.2, { fill: c.pri });
-          g.text(t, 30, 208 + i * 8, { font: 'in4', size: 9.5, fill: c.ink });
+          g.text(t, 30, 208 + i * 8, { font: 'mu4', size: 9.5, fill: c.ink });
         });
       },
       back: function (g, X, ph) {
@@ -554,7 +579,7 @@
     var c = { ink: '#1d2620', pri: '#1f3d2e', acc: '#b08a3c', accT: '#86661c', soft: '#eef1ea', rule: '#8a968c', mute: '#566259', onPri: '#f6f1e2', grid: '#bcc6bd', cream: '#f6f1e2' };
     photoTheme({
       key: 'library', name: 'Library', blurb: 'Shelves of old books on deep green with brass lines. Scholarly and quiet.',
-      fonts: ['fr6', 'fri', 'in4', 'in6'], f: { h: 'fr6', hi: 'fri', b: 'in4', bb: 'in6' }, c: c, r: 0, th: 'fill', lab: 'caps', entry: 'side',
+      fonts: ['fr6', 'fri', 'mu4', 'mu6'], f: { h: 'fr6', hi: 'fri', b: 'mu4', bb: 'mu6' }, c: c, r: 0, th: 'fill', lab: 'caps', entry: 'side',
       header: function (g, X, title, sub) {
         g.rect(0, 0, 210, 5, { fill: c.pri }); g.rect(0, 5, 210, 0.7, { fill: c.acc });
         g.text(title, 14, 21, { font: 'fr6', size: 18, fill: c.pri, maxW: 120 });
@@ -571,19 +596,19 @@
         g.text('Record Book', 105, 206, { font: 'fr6', size: 42, fill: c.cream, anchor: 'middle' });
         g.text('School year ' + X.year, 105, 218, { font: 'fri', size: 14, fill: c.acc, anchor: 'middle' });
         g.rect(95, 225, 20, 0.8, { fill: c.acc });
-        idBlock(g, X, { x: 105, y: 241, anchor: 'middle', w: 160, name: { font: 'fr6', size: 15, fill: c.cream }, gapName: 6.5, role: { font: 'in6', size: 7, fill: c.acc }, gapRole: 9.5, school: { font: 'in6', size: 9.5, fill: c.cream }, gapSchool: 5.5, small: { font: 'in4', size: 8, fill: '#b9c6bb' } });
+        idBlock(g, X, { x: 105, y: 241, anchor: 'middle', w: 160, name: { font: 'fr6', size: 15, fill: c.cream }, gapName: 6.5, role: { font: 'mu6', size: 7, fill: c.acc }, gapRole: 9.5, school: { font: 'mu6', size: 9.5, fill: c.cream }, gapSchool: 5.5, small: { font: 'mu4', size: 8, fill: '#b9c6bb' } });
       },
       divider: function (g, X, n, title, sub, items, ph) {
         g.rect(0, 0, 60, 297, { fill: c.pri }); g.rect(60, 0, 0.9, 297, { fill: c.acc });
         g.image(ph, 60.9, 0, 149.1, 130);
-        g.text('Part', 30, 150, { font: 'in6', size: 9, fill: c.acc, anchor: 'middle', upper: true, ls: 0.35 });
+        g.text('Part', 30, 150, { font: 'mu6', size: 9, fill: c.acc, anchor: 'middle', upper: true, ls: 0.35 });
         g.text(String(n), 30, 180, { font: 'fr6', size: 64, fill: c.cream, anchor: 'middle' });
         g.text(title, 74, 166, { font: 'fr6', size: 32, fill: c.pri, maxW: 122 });
         g.text(sub, 74.5, 178, { font: 'fri', size: 13, fill: c.mute, maxW: 122 });
         g.rect(74.5, 186, 26, 0.9, { fill: c.acc });
         items.forEach(function (t, i) {
           g.text(String(i + 1) + '.', 74.5, 202 + i * 8, { font: 'fri', size: 10, fill: c.accT });
-          g.text(t, 82, 202 + i * 8, { font: 'in4', size: 9.5, fill: c.ink });
+          g.text(t, 82, 202 + i * 8, { font: 'mu4', size: 9.5, fill: c.ink });
         });
       },
       back: function (g, X) {
@@ -598,14 +623,14 @@
     var c = { ink: '#1c2a2a', pri: '#1f5d5a', acc: '#d97a3c', accT: '#a85518', soft: '#e7f1ee', rule: '#7d9793', mute: '#52625f', onPri: '#ffffff', grid: '#b4c8c4' };
     photoTheme({
       key: 'valley', name: 'Valley', blurb: 'The High Atlas in spring, with a modern title block and round photos.',
-      fonts: ['sg7', 'sg5', 'in4', 'in6'], f: { h: 'sg7', hi: 'sg5', b: 'in4', bb: 'in6' }, c: c, r: 2.4, th: 'soft', lab: 'pill', entry: 'stack',
+      fonts: ['sg7', 'sg5', 'fg4', 'fg6'], f: { h: 'sg7', hi: 'sg5', b: 'fg4', bb: 'fg6' }, c: c, r: 2.4, th: 'soft', lab: 'pill', entry: 'stack',
       header: function (g, X, title, sub) {
         g.circle(18.5, 17.6, 4.5, { fill: c.pri }); g.circle(22.5, 17.6, 4.5, { fill: c.acc, op: 0.85 });
         g.text(title, 31, 20.8, { font: 'sg7', size: 16.5, fill: c.ink, maxW: 110 });
         if (sub) {
-          var sw = Math.min(RBE.width(sub.toUpperCase(), 'in6', 7 * 0.3528, 0.12 * 7 * 0.3528), 56);
+          var sw = Math.min(RBE.width(sub.toUpperCase(), 'fg6', 7 * 0.3528, 0.12 * 7 * 0.3528), 56);
           g.rect(196 - sw - 7, 13.4, sw + 7, 8, { fill: c.soft, r: 4 });
-          g.text(sub, 192.5, 19.1, { font: 'in6', size: 7, fill: c.pri, anchor: 'end', upper: true, ls: 0.12, maxW: 56 });
+          g.text(sub, 192.5, 19.1, { font: 'fg6', size: 7, fill: c.pri, anchor: 'end', upper: true, ls: 0.12, maxW: 56 });
         }
         g.line(14, 26, 196, 26, { stroke: c.grid, sw: 0.4 });
         return 33;
@@ -615,11 +640,11 @@
         g.rect(18, 138, 132, 58, { fill: '#ffffff', r: 3 });
         g.rect(18, 138, 3, 58, { fill: c.acc });
         g.text('Record Book', 29, 166, { font: 'sg7', size: 34, fill: c.ink });
-        g.text(X.levelLine, 29.5, 150, { font: 'in6', size: 7.5, fill: c.accT, upper: true, ls: 0.28 });
+        g.text(X.levelLine, 29.5, 150, { font: 'fg6', size: 7.5, fill: c.accT, upper: true, ls: 0.28 });
         g.rect(29.5, 176, 34, 9, { fill: c.pri, r: 4.5 });
-        g.text(X.year, 46.5, 182.2, { font: 'in6', size: 8.5, fill: '#ffffff', anchor: 'middle', ls: 0.06 });
+        g.text(X.year, 46.5, 182.2, { font: 'fg6', size: 8.5, fill: '#ffffff', anchor: 'middle', ls: 0.06 });
         if (X.logo) g.image(X.logo, 112, 172, 84, 19, { contain: true, fx: 1 });
-        idBlock(g, X, { x: 29, y: 226, w: 160, name: { font: 'sg7', size: 17, fill: c.ink }, role: { font: 'in6', size: 7, fill: c.accT }, gapRole: 12, school: { font: 'in6', size: 10.5, fill: c.pri }, gapSchool: 6, small: { font: 'in4', size: 8.5, fill: c.mute } });
+        idBlock(g, X, { x: 29, y: 226, w: 160, name: { font: 'sg7', size: 17, fill: c.ink }, role: { font: 'fg6', size: 7, fill: c.accT }, gapRole: 12, school: { font: 'fg6', size: 10.5, fill: c.pri }, gapSchool: 6, small: { font: 'fg4', size: 8.5, fill: c.mute } });
         g.rect(0, 291, 210, 6, { fill: c.pri });
       },
       divider: function (g, X, n, title, sub, items, ph) {
@@ -627,15 +652,15 @@
         g.image(ph, 86, 18, 120, 120, { clip: P.circle(146, 78, 60) });
         g.circle(64, 132, 15, { fill: c.acc });
         g.text(String(n), 64, 135.3, { font: 'sg7', size: 26, fill: '#ffffff', anchor: 'middle' });
-        g.text('Part ' + n, 24, 176, { font: 'in6', size: 8.5, fill: c.accT, upper: true, ls: 0.3 });
+        g.text('Part ' + n, 24, 176, { font: 'fg6', size: 8.5, fill: c.accT, upper: true, ls: 0.3 });
         g.text(title, 23.5, 194, { font: 'sg7', size: 32, fill: c.ink, maxW: 165 });
-        g.text(sub, 24, 205, { font: 'in4', size: 12, fill: c.mute });
+        g.text(sub, 24, 205, { font: 'fg4', size: 12, fill: c.mute });
         var x = 24, y = 218;
         items.forEach(function (t) {
-          var w = RBE.width(t, 'in6', 8.5 * 0.3528, 0) + 9;
+          var w = RBE.width(t, 'fg6', 8.5 * 0.3528, 0) + 9;
           if (x + w > 190) { x = 24; y += 11; }
           g.rect(x, y, w, 8, { fill: c.soft, r: 4 });
-          g.text(t, x + 4.5, y + 5.5, { font: 'in6', size: 8.5, fill: c.pri });
+          g.text(t, x + 4.5, y + 5.5, { font: 'fg6', size: 8.5, fill: c.pri });
           x += w + 3;
         });
         g.rect(0, 291, 210, 6, { fill: c.pri });
@@ -643,7 +668,7 @@
       back: function (g, X) {
         g.rect(0, 0, 210, 297, { fill: c.pri });
         g.circle(101, 140, 7, { fill: '#ffffff' }); g.circle(109, 140, 7, { fill: c.acc, op: 0.9 });
-        g.text(X.year, 105, 162, { font: 'in6', size: 9.5, fill: '#ffffff', anchor: 'middle', ls: 0.2 });
+        g.text(X.year, 105, 162, { font: 'fg6', size: 9.5, fill: '#ffffff', anchor: 'middle', ls: 0.2 });
       }
     });
   })();
