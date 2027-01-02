@@ -230,9 +230,9 @@
       field('Lessons on each page', 'p.layout', { options: layoutOptions() }) +
       stepper('Pages', 'p.daily', 0, MAXDAILY, 10, ' ') +
       '<div class="suggest" id="dailyTip"></div>' +
-      tick('Boxes for the headteacher\'s and the inspector\'s visas', 'p.visas') +
+      tick('Boxes for the inspector\'s remarks, the headmaster\'s remarks and my own notes', 'p.visas') +
       '<p class="grp">The teacher</p>' +
-      tick('Information card', 'p.info') + tick('School calendar', 'p.calendar') + tick('Holidays', 'p.holidays') + tick('Timetable and classes', 'p.timetable') + tick('Yearly plan, two semesters for each level', 'p.plan', 'The levels come from your classes in step 3.') + (S.classes.some(function (c) { return (c.level || c.book || '').trim(); }) ? '' : stepper('Levels I teach', 'p.planSets', 1, 6, 1, 'One yearly plan for each')) + tick('Classroom rules', 'p.rules') + tick('Meetings and leave', 'p.meetings') + tick('Inspector\'s visits and headteacher\'s visas', 'p.visits') +
+      tick('Information card', 'p.info') + tick('School calendar', 'p.calendar') + tick('Holidays', 'p.holidays') + tick('Timetable and classes', 'p.timetable') + tick('Yearly plan, two semesters for each level', 'p.plan', 'The levels come from your classes in step 3.') + (S.classes.some(function (c) { return (c.level || c.book || '').trim(); }) ? '' : stepper('Levels I teach', 'p.planSets', 1, 6, 1, 'One yearly plan for each')) + tick('Classroom rules', 'p.rules') + tick('Meetings and leave', 'p.meetings') + tick('Inspector\'s visits and headmaster\'s remarks', 'p.visits') +
       '<p class="grp">My classes</p>' +
       tick('Class lists', 'p.lists') + tick('Attendance registers', 'p.attendance') + stepper('Attendance sheets', 'p.attSheets', 1, 4, 1, 'For each class, each semester. One sheet holds 30 lessons.') + tick('Marks sheets', 'p.grades') + stepper('Tests each semester', 'p.tests', 2, 4, 1, '') +
       '<p class="grp">Assessment</p>' +
