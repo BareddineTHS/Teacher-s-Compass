@@ -8,10 +8,10 @@
   if (!TC || !BI || !root) return;
   var esc = TC.esc, PER = 30;
   var REGIONS = [
-    ["Casablanca-Settat", "الدار البيضاء - سطات", 16, 1944], ["Fès-Meknès", "فاس - مكناس", 9, 1549, "fes-meknes"], ["Marrakech-Safi", "مراكش - آسفي", 8, 1654],
-    ["Tanger-Tétouan-Al Hoceima", "طنجة - تطوان - الحسيمة", 8, 1324], ["Rabat-Salé-Kénitra", "الرباط - سلا - القنيطرة", 7, 1343], ["Souss-Massa", "سوس - ماسة", 6, 1040],
-    ["Oriental", "الشرق", 8, 950], ["Béni Mellal-Khénifra", "بني ملال - خنيفرة", 5, 871], ["Drâa-Tafilalet", "درعة - تافيلالت", 5, 861],
-    ["Guelmim-Oued Noun", "كلميم - واد نون", 4, 277], ["Laâyoune-Sakia El Hamra", "العيون - الساقية الحمراء", 4, 157], ["Dakhla-Oued Ed-Dahab", "الداخلة - وادي الذهب", 2, 47]];
+    ["Casablanca-Settat", "الدار البيضاء - سطات", 16, 1944, "casablanca-settat"], ["Fès-Meknès", "فاس - مكناس", 9, 1549, "fes-meknes"], ["Marrakech-Safi", "مراكش - آسفي", 8, 1654, "marrakech-safi"],
+    ["Tanger-Tétouan-Al Hoceima", "طنجة - تطوان - الحسيمة", 8, 1324, "tanger-tetouan-al-hoceima"], ["Rabat-Salé-Kénitra", "الرباط - سلا - القنيطرة", 7, 1343, "rabat-sale-kenitra"], ["Souss-Massa", "سوس - ماسة", 6, 1040, "souss-massa"],
+    ["Oriental", "الشرق", 8, 950, "oriental"], ["Béni Mellal-Khénifra", "بني ملال - خنيفرة", 5, 871, "beni-mellal-khenifra"], ["Drâa-Tafilalet", "درعة - تافيلالت", 5, 861, "draa-tafilalet"],
+    ["Guelmim-Oued Noun", "كلميم - واد نون", 4, 277, "guelmim-oued-noun"], ["Laâyoune-Sakia El Hamra", "العيون - الساقية الحمراء", 4, 157, "laayoune-sakia-el-hamra"], ["Dakhla-Oued Ed-Dahab", "الداخلة - وادي الذهب", 2, 47, "dakhla-oued-ed-dahab"]];
   var LEVELS = [["Primary", "ابتدائي", "book", "Primary School", "المؤسسات الابتدائية"], ["Middle", "إعدادي", "abc", "Middle School", "الثانويات الإعدادية"], ["High", "تأهيلي", "cap", "High School", "الثانويات التأهيلية"]];
   var st = null;
   var num = function (n) { return n.toLocaleString("en"); };
@@ -31,10 +31,17 @@
   }
   function foot() { return BI.pair('Public schools only. Something wrong or missing? <a href="#contact">Tell me</a> and I will correct it. Places and commune areas: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps.', 'المؤسسات العمومية فقط. لاحظت خطأ أو نقصا؟ <a href="#contact">أخبرني</a> لأصححه. المواقع وحدود الجماعات: مساهمو OpenStreetMap.', "sr-note"); }
 
+  /* a region opens on its directorate with the most schools (Fès-Meknès: Taounate, the one with photos) */
+  function biggest(d) {
+    var n = {}, best = 0, t = d.dirs.map(function (x) { return x[1]; }).indexOf("Taounate");
+    if (t >= 0) return t;
+    d.rows.forEach(function (x) { n[x[1]] = (n[x[1]] || 0) + 1; if (n[x[1]] > (n[best] || 0)) best = x[1]; });
+    return best;
+  }
   function open(i) {
     var r = REGIONS[i], go = function () {
       var d = window.TC_SCHOOLS[r[4]];
-      st = { r: r, d: d, level: 2, dir: d.dirs.map(function (x) { return x[1]; }).indexOf("Taounate"), com: "", q: "", page: 1 };
+      st = { r: r, d: d, level: 2, dir: biggest(d), com: "", q: "", page: 1 };
       crumbs(); frame(); list(false, true);
     };
     if (window.TC_SCHOOLS && window.TC_SCHOOLS[r[4]]) return go();
