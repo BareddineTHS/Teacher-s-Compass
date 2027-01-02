@@ -40,6 +40,7 @@ window.SITE = {
      Newest first. date: year-month-day. text: one short sentence. link (optional): where it opens, such as "#teachers".
      The first entry shows as one line on the home page; an entry is marked "New" for 14 days. Empty list = no line. */
   whatsNew: [
+    { date: "2027-01-02", text: "Leave and absence: how long, with what pay and what to hand in, in English and Arabic.", link: "#leave" },
     { date: "2027-01-02", text: "Portfolio maker: a new design, Loom, woven like a Moroccan rug, with a colour for each of your classes.", link: "portfolio/index.html" },
     { date: "2027-01-01", text: "Record book maker: ten designs, your classes and timetable inside, ready to print in A4 or A3.", link: "record-book/index.html" },
     { date: "2027-01-01", text: "Portfolio maker improved: sharper PDFs, and every cover follows your subject and school year.", link: "portfolio/index.html" },

@@ -238,13 +238,13 @@
 
   /* ---------- Breadcrumbs: where you are, on every page but the home page ---------- */
   var pageNames = { teachers: "Lessons", applicants: "Recruitment exam", crmef: "CRMEF training year", communication: "Speaking and general English",
-    improvement: "Improve your own English", forum: "Share your material", howto: "How to use the site", contact: "Contact", browse: "Browse all files", explore: "Explore" };
+    improvement: "Improve your own English", forum: "Share your material", leave: "Leave and absence", howto: "How to use the site", contact: "Contact", browse: "Browse all files", explore: "Explore" };
   var crumbExtra = {};
   function crumbsFor(id) {
     var bar = $("#crumbbar"); if (!bar) return;
     bar.hidden = id === "home" || !pageNames[id];
     if (bar.hidden) return;
-    var group = { applicants: "Become a teacher", crmef: "Become a teacher" }[id];
+    var group = { leave: "Teacher tools", applicants: "Become a teacher", crmef: "Become a teacher" }[id];
     var parts = ['<a href="#home">Home</a>'].concat(group ? ["<span>" + group + "</span>"] : [], ['<a href="#' + id + '">' + esc(pageNames[id]) + "</a>"]).concat((crumbExtra[id] || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }));
     parts[parts.length - 1] = parts[parts.length - 1].replace(/^<a [^>]*>(.*)<\/a>$/, "<span>$1</span>").replace("<span>", '<span aria-current="page">');
     $("#crumbs").innerHTML = parts.join('<span class="crumb-sep" aria-hidden="true">›</span>');
@@ -1237,7 +1237,7 @@
   function scrollToEl(sel) { setTimeout(function () { var el = $(sel); if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }, 260); }
   window.TC = {
     pager: pager, pageSlice: pageSlice, clampPage: clampPage, esc: esc, kindsOf: kindsOf, KINDS: KINDS, fileUrl: fileUrl, viewUrl: viewUrl, fileActions: fileActions, viewBtn: viewBtn,
-    extLabel: extLabel, fmtKB: fmtKB, books: S.books || [], stages: stages, goTo: goTo,
+    extLabel: extLabel, fmtKB: fmtKB, books: S.books || [], stages: stages, goTo: goTo, setCrumbs: setCrumbs,
     openBook: function (stageName, book) { goTo("teachers", function () { setStage(stageName); setBook(book); scrollToEl("#bookPanel"); }); },
     openLibFolder: function (stageName, i) { goTo("teachers", function () { setStage(stageName); libOpen(i, true); scrollToEl(".filters"); }); },
     openStage: function (stageName) { goTo("teachers", function () { setStage(stageName); }); },
