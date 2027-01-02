@@ -95,6 +95,12 @@ span.un-arrow { display: none; }
 .un-more .un-files { margin-top: .6rem; }
 .un-whole .un-no { background: var(--star); color: #2B1A14; }
 
+/* the save heart sits beside the name, never on the picture */
+.un-card.sh-host > .sh-heart { top: auto; bottom: 52px; right: 6px; width: 28px; height: 28px; }
+.un-card.sh-host > .sh-heart svg { width: 15px; height: 15px; }
+.un-card .lib-name { padding-bottom: 2.1rem; }
+@media (max-width: 700px) { .dx .un-head::after, .un-head::after { opacity: .07; } }
+
 /* previous unit, all units, next unit */
 .un-next { display: grid; grid-template-columns: 1fr auto 1fr; gap: .7rem; margin-top: .6rem; }
 .un-step-link { display: grid; gap: .1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); text-decoration: none; }
@@ -141,7 +147,7 @@ span.un-arrow { display: none; }
   .un-card .lib-name .muted { -webkit-line-clamp: 1; }
   .un-card .file-actions { grid-area: acts; border: 0; gap: .4rem; justify-content: flex-start; flex-wrap: wrap; }
   .un-card .file-actions a, .un-card .file-actions a + a { flex: none; min-height: 36px; padding: .15rem .85rem; border: 1px solid var(--line); border-radius: 999px; font-size: .84rem; }
-  .un-card.sh-host > .sh-heart { top: .5rem; right: 0; width: 32px; height: 32px; }
+  .un-card.sh-host > .sh-heart { top: .5rem; bottom: auto; right: 0; width: 32px; height: 32px; }
   .un-lv { margin-top: .25rem; width: fit-content; }
   .un-lv button { min-width: 38px; min-height: 34px; }
   .un-next { grid-template-columns: 1fr 1fr; }

@@ -46,17 +46,22 @@
     /* o: { f, step, kind, note, title, levels } */
     var f = o.f, m = main(f); if (!m) return "";
     var id = m[0], ext = m[1], shape = ext === "mp3" ? "audio" : ext === "pptx" ? "slides" : "doc";
-    var both = f.pdf && f.ppt, badge = ext === "mp3" ? "AUDIO" : both ? "PDF + POWERPOINT" : ext === "pptx" ? "POWERPOINT" : ext === "docx" ? "WORD" : "PDF";
+    var pdfCopy = false, both = f.pdf && f.ppt, badge = ext === "mp3" ? "AUDIO" : both ? "PDF + POWERPOINT" : ext === "pptx" ? "POWERPOINT" : ext === "docx" ? "WORD" : "PDF";
     var attrs = ' data-view="' + esc(id) + '" data-ext="' + ext + '" data-name="' + esc(o.title) + '" data-title="' + esc(o.title) + '"' + (both ? ' data-ppt="' + esc(dl(f.ppt)) + '"' : "");
     var href = esc(TC().viewUrl(id, ext, "view"));
     var pic = '<span class="pic pic-' + shape + '"><svg class="pic-tile" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ART[shape] + "</svg>" +
       (shape === "audio" ? "" : '<img src="https://lh3.googleusercontent.com/d/' + esc(id) + '=w400-rw" data-thumb="' + esc(id) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">') +
       '<span class="ext ext-' + (both ? "pdf" : ext) + '">' + badge + "</span></span>";
     var acts;
-    if (ext === "docx" || ext === "mp3") acts = TC().fileActions(id, ext, o.title);
+    if (ext === "docx" || ext === "mp3") {
+      acts = TC().fileActions(id, ext, o.title);
+      /* PDF and PowerPoint are the site's formats: where a PDF copy exists, the Word button is left out */
+      if (/has-two/.test(acts)) { acts = acts.replace(" has-two", "").replace(/<a\b[^>]*>Word<\/a>/, ""); badge = "PDF"; pdfCopy = true; }
+    }
     else acts = '<span class="file-actions">' + TC().viewBtn(id, ext, o.title) +
       (f.pdf ? '<a class="btn-small btn-download" href="' + esc(dl(f.pdf)) + '" download rel="noopener" aria-label="Download ' + esc(o.title) + ' as PDF">PDF</a>' : "") +
       (f.ppt ? '<a class="btn-small btn-download" href="' + esc(dl(f.ppt)) + '" download rel="noopener" aria-label="Download ' + esc(o.title) + ' as PowerPoint">' + (f.pdf ? "PowerPoint" : "Download") + "</a>" : "") + "</span>";
+    if (pdfCopy) pic = pic.replace('ext-docx">WORD', 'ext-pdf">PDF');
     return '<li class="fcard un-card un-' + o.key + '">' +
       '<a class="pic-link" href="' + href + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"' + attrs + ">" + pic + "</a>" +
       '<span class="lib-name"><b>' + (o.step ? '<i class="un-step">' + o.step + "</i>" : "") + esc(o.kind) + "</b>" + (o.note ? '<span class="muted">' + esc(o.note) + "</span>" : "") + (o.levels || "") + "</span>" + acts + "</li>";
@@ -147,7 +152,7 @@
     names.forEach(function (k, gi) {
       var g = groups[k].slice().sort(function (x, y) { return ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind); });
       html += '<article class="un-lesson un-extra" id="un-x' + gi + '"><header><span class="un-no" aria-hidden="true">+</span><div class="un-name"><small>Also in this unit</small><h2>' + esc(k) + "</h2></div>" +
-        (g.length > 1 ? '<button type="button" class="un-all" data-all aria-expanded="false">' + ICON_DL + "<span>Download the whole lesson<small>" + g.length + " files</small></span></button>" : "") + "</header>" +
+        (g.length > 1 ? '<button type="button" class="un-all" data-all aria-expanded="false">' + ICON_DL + "<span>Download all the files<small>" + g.length + " files</small></span></button>" : "") + "</header>" +
         '<div class="un-allbox" hidden></div><ul class="fcards fcards-sm un-files">' + g.map(function (f, i) {
           var kind = KIND[f.kind] || f.kind;
           return card({ f: f, key: "extra", step: i + 1, kind: kind, note: f.label !== k ? f.label.replace(" - " + k, "") : "", title: b.name + " Unit " + u + " \u00b7 " + k + " \u00b7 " + kind });
@@ -210,7 +215,7 @@
       return { href: a.getAttribute("href"), name: name.textContent.replace(/^\d+/, "").trim() };
     }).filter(Boolean);
     var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-    box.innerHTML = "<p>" + (touch ? "<b>Tap each file to download it.</b> One file for the whole lesson is on its way." : "<b>" + links.length + " files</b> download one after the other. Your browser may ask once to allow several downloads.") + "</p>" +
+    box.innerHTML = "<p>" + (touch ? "<b>Tap each file to download it.</b>" : "<b>" + links.length + " files</b> download one after the other. Your browser may ask once to allow several downloads.") + "</p>" +
       "<ol>" + links.map(function (l, i) { return '<li><a href="' + esc(l.href) + '" download rel="noopener">' + esc(l.name) + "</a></li>"; }).join("") + "</ol>" +
       (touch ? "" : '<button type="button" class="un-go" data-go>Download the ' + links.length + " files</button>");
     var go = $("[data-go]", box);
