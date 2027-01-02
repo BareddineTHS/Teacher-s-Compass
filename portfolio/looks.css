@@ -111,3 +111,7 @@
 .dn-Shapes [style*="PF Georgia"] { font-family: 'PF Outfit', Georgia, serif !important; }
 .dn-Shapes [style*="PF Arial"] { font-family: 'PF Outfit', Arial, sans-serif !important; }
 .dn-Shapes .disp.disp, .dn-Shapes .disp.disp [style*="PF Georgia"] { font-family: 'PF Bricolage Grotesque', Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; }
+.dn-Loom [style*="PF Georgia"] { font-family: 'PF Figtree', Georgia, serif !important; }
+.dn-Loom [style*="PF Arial"] { font-family: 'PF Figtree', Arial, sans-serif !important; }
+.dn-Loom .disp.disp, .dn-Loom .disp.disp [style*="PF Georgia"] { font-family: 'PF Marcellus', Georgia, serif !important; font-weight: 400 !important; font-style: normal !important; }
+.dn-Loom .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.16); }

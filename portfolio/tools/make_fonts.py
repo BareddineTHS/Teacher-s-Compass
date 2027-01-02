@@ -1,4 +1,4 @@
-"""Fonts of the ten designs. Input: a folder with the @fontsource packages (npm i @fontsource/<name>).
+"""Fonts of the eleven designs. Input: a folder with the @fontsource packages (npm i @fontsource/<name>).
 Writes fonts/<name>-<weight>-<style>.woff2 (the original web files), fonts/pdf/*.ttf (the same letters, for the PDF),
 looks.css (which design uses which font) and fonts/list.js (what pdf.js may embed).
    python3 tools/make_fonts.py <node_modules/@fontsource>
@@ -19,6 +19,7 @@ LOOKS = {
   'Horizon':   ('fraunces',           'figtree',         'figtree',         700, 1.0),
   'Journal':   ('caveat',             'nunito',          'nunito',          700, 1.24),
   'Letter':    ('bodoni-moda',        'lora',            'jost',            700, 1.04),
+  'Loom':      ('marcellus',          'figtree',         'figtree',         400, 1.16),
   'Shapes':    ('bricolage-grotesque', 'outfit',         'outfit',          700, 1.0),
 }
 STY = [(400, 'normal'), (700, 'normal'), (400, 'italic'), (700, 'italic')]
