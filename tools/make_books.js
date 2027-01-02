@@ -4,7 +4,7 @@
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const R = path.join(__dirname, "..", "assets", "js") + "/";
 const w = {}; w.window = w; vm.createContext(w);
-["content.js", "drive-data.js", "middle-data.js"].forEach(f => vm.runInContext(fs.readFileSync(R + f, "utf8"), w));
+["content.js", "drive-data.js", "middle-data.js", "ppt-data.js"].forEach(f => vm.runInContext(fs.readFileSync(R + f, "utf8"), w));
 const SKILLS = /^(grammar|functions?|reading|vocabulary|writing|listening|speaking|pronunciation|communication|culture slot|culture|project|my project|review|learner training|study skills|language|fun|song|self[- ]assessment)\b/i;
 /* "Grammar - Have Got" has a skill; "Reading and Writing - Bill Gates" has two; "Review of Units 1 and 2" has none */
 const ONE = "(?:grammar|functions?|reading|vocabulary|writing|listening|speaking|pronunciation|communication|culture slot|culture|project|my project|review|learner training|study skills|make connections)";
@@ -92,6 +92,27 @@ function build(book) {
       else M.files.push({ u: no, n: 0, kind, label: t, ppt: r[0] });
     });
   });
+  /* the one-hour PowerPoints ("PPT Realm" Drive, Units 1-2 so far): each goes into its lesson's box */
+  let pp = 0, ppHit = 0;
+  const P = (w.DRIVES || {}).ppt;
+  if (P) {
+    const pit = P.items, pk = {}; pit.forEach((r, i) => (pk[r[2]] = pk[r[2]] || []).push(i));
+    const short = book.name.replace(/ to English/, "");
+    const bf = pit.findIndex(r => r[3] === "d" && (r[1] === book.name || r[1] === short));
+    const walk = (i, no) => (pk[i] || []).forEach(k => {
+      const r = pit[k];
+      if (r[3] === "d") return walk(k, unitNo(r[1]) >= 0 ? unitNo(r[1]) : no);
+      if (!/^pptx?$/.test(r[3]) || no < 0 || !M.units[no]) return;
+      pp++;
+      const name = r[1].replace(/^lesson\s*\d+\s*[-.:]\s*/i, ""), m = skillOf(name), t = m ? name.slice(m[0].length) : name, k2 = norm(t);
+      const L = byUnit[no] || [];
+      const hit = L.find(l => l.key === k2) || L.find(l => k2.length > 8 && (l.key.includes(k2) || k2.includes(l.key)) && l.key.length > 8);
+      if (hit && !M.files.some(f => f.u === no && f.n === hit.n && f.kind === "deck")) { ppHit++; M.files.push({ u: no, n: hit.n, kind: "deck", ppt: r[0] }); }
+      else M.files.push({ u: no, n: 0, kind: "deck", label: name, ppt: r[0] });
+    });
+    if (bf >= 0) walk(bf, -1);
+    if (pp) report.push("  " + book.name + ": one-hour PowerPoints in a lesson box " + ppHit + " of " + pp);
+  }
   /* the same track filed twice (in the unit and in the book's audio folder) is listed once */
   const seenA = {}; let sameName = 0;
   M.files = M.files.filter(f => {
