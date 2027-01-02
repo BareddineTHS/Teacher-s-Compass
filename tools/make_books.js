@@ -43,7 +43,7 @@ function build(book) {
         const both = /warm/i.test(nm) && /exit/i.test(nm);
         const kind = f.mp3 ? "audio" : /lesson plan/i.test(nm) ? "plan" : /worksheet/i.test(nm) ? "worksheet" : /answer|key/i.test(nm) ? "key" : /warm/i.test(nm) ? "warmup" : /exit/i.test(nm) ? "exit" : f.ppt ? "deck" : "worksheet";
         const o = Object.assign({ u: no, n, kind }, f);
-        if (f.mp3) o.label = nm.replace(/^U\d+[-\s]*L\d+[-\s]*/i, "").replace(/-/g, " ").trim() || "Track";
+        if (f.mp3) { o.label = nm.replace(/^(U\d+[-\s]*L\d+|lesson\s*\d+)[-\s]*/i, "").replace(/-/g, " ").trim() || "Track"; o.kb = r[4]; }
         else if (both) o.label = "With the exit ticket";
         else if (kind === "warmup") { const g = nm.replace(/^.*warm-?\s*up\s*[-:]?\s*/i, "").trim(); if (g) o.label = g; }
         M.files.push(o);
@@ -82,7 +82,7 @@ function build(book) {
       if (kind === "audio") {
         if (r[3] !== "mp3") return;
         const lm = /^U\d+[-\s]*L0*(\d+)\b/i.exec(r[1]) || /^lesson\s*0*(\d+)\b/i.exec(r[1]), ln = lm && (byUnit[no] || []).some(l => l.n === +lm[1]) ? +lm[1] : 0;
-        M.files.push({ u: no, n: ln, kind, label: ln ? r[1].replace(/^(U\d+[-\s]*L\d+|lesson\s*\d+)[-\s]*/i, "").replace(/-/g, " ").trim() || "Track" : r[1].replace(/^unit\s*\d+\s*-\s*/i, ""), mp3: r[0] }); return;
+        M.files.push({ u: no, n: ln, kind, kb: r[4], label: ln ? r[1].replace(/^(U\d+[-\s]*L\d+|lesson\s*\d+)[-\s]*/i, "").replace(/-/g, " ").trim() || "Track" : r[1].replace(/^unit\s*\d+\s*-\s*/i, ""), mp3: r[0] }); return;
       }
       if (!/^pptx?$/.test(r[3])) return;
       const t = r[1].replace(/^unit\s*[\d.]+\s*-\s*/i, "").replace(/_warmup$/i, "").replace(/\s*-\s*exit ticket$/i, "").trim(), k = norm(t);
@@ -93,7 +93,38 @@ function build(book) {
     });
   });
   /* the same track filed twice (in the unit and in the book's audio folder) is listed once */
-  const seenA = {}; M.files = M.files.filter(f => { if (f.kind !== "audio") return true; const k = f.u + "|" + f.n + "|" + norm(f.label || ""); if (seenA[k]) return false; seenA[k] = 1; return true; });
+  const seenA = {}; let sameName = 0;
+  M.files = M.files.filter(f => {
+    if (f.kind !== "audio") return true;
+    const k = f.u + "|" + f.n + "|" + norm(f.label || ""), was = seenA[k];
+    if (was && (!was.kb || !f.kb || Math.abs(was.kb - f.kb) <= Math.max(2, was.kb * 0.01))) return false;   /* same name, same size: the same recording */
+    if (was) sameName++;
+    seenA[k] = f; return true;
+  });
+  if (sameName) report.push("  " + book.name + ": " + sameName + " tracks share a name but differ in size, both kept");
+  /* a lesson's tracks get a clear name: "Track 2: part A, exercise 1b, Cyndy Hicham" */
+  const nice = t => {
+    t = t.replace(/\(\d+\)$/, "").replace(/\s+/g, " ").trim();
+    if (/^0\s*unit/i.test(t)) return "Unit opening";
+    const cap = w => w.split(" ").length <= 3 ? w.replace(/\b[a-z]/g, c => c.toUpperCase()) : w[0].toUpperCase() + w.slice(1);
+    if (/^test$/i.test(t)) return "Unit test"; if (/^task$/i.test(t)) return "Unit task";
+    const m = /^([A-G])\s*(?:Ex\.?\s*)?(\d+\s*[a-d]?)?\b\s*(.*)$/.exec(t);
+    if (!m || (!m[2] && !m[3] && t.length > 1)) return cap(t);
+    const rest = (m[3] || "").replace(/^ex\.?\s*(\d+)/i, "exercise $1").trim();
+    return ["part " + m[1], m[2] ? "exercise " + m[2].replace(/\s+/g, "") : "", rest ? cap(rest) : ""].filter(Boolean).join(", ");
+  };
+  const perLesson = {};
+  M.files.filter(f => f.kind === "audio" && f.n).forEach(f => (perLesson[f.u + "|" + f.n] = perLesson[f.u + "|" + f.n] || []).push(f));
+  Object.values(perLesson).forEach(list => { list.sort((x, y) => norm(x.label).localeCompare(norm(y.label), "en", { numeric: true })); list.forEach((f, i) => { f.label = "Track " + (i + 1) + ": " + nice(f.label); f.order = i; }); });
+  M.files.forEach(f => { delete f.kb; });
+  /* titles that are questions get their question mark back (file names cannot hold one) */
+  const AUX = "(?:do|does|did|is|are|was|were|can|could|will|would|have|has|should)";
+  const isQuestion = t => !/[?.!;:,]|\s-\s|\b(and|vs)\b/i.test(t) && t.split(/\s+/).length >= 3 && (
+    new RegExp("^" + AUX + "\\s+(?:you|we|they|i|he|she|it|there|this|that|girls|boys|people)\\b", "i").test(t) ||
+    new RegExp("^(?:where|what|who|how|when|why|which)(?:'s|\\s+" + AUX + ")\\b", "i").test(t) ||
+    new RegExp("^(?:what|which|whose|how)\\s+(?!you|i|we|they|he|she)\\w+\\s+" + AUX + "\\b", "i").test(t));
+  M.lessons.forEach(l => { if (isQuestion(l.title)) l.title += "?"; });
+
   /* plain names: no "U1 - " in front, and the unit's opening track called what it is */
   M.files.forEach(f => { if (!f.label) return; f.label = f.label.replace(/^U\d+\s*-\s*/i, "").replace(/^U\d+[-\s]*L0[-\s]*\d*$/i, "Unit opening").replace(/^0[-\s]*Unit \d+.*$/i, "Unit opening"); });
   report.push(book.name + ": units " + Object.keys(M.units).length + ", lessons " + M.lessons.length + ", files " + M.files.length + ", warm-ups and exit tickets matched " + wuHit + " of " + wu + ", left unit-wide " + M.files.filter(f => f.n === 0).length);

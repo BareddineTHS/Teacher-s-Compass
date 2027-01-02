@@ -42,6 +42,8 @@
   /* ---------- one file as a card ---------- */
   function main(f) { return f.pdf ? [f.pdf, "pdf"] : f.ppt ? [f.ppt, "pptx"] : f.docx ? [f.docx, "docx"] : f.mp3 ? [f.mp3, "mp3"] : null; }
   function dl(id) { return TC().fileUrl(id, ""); }
+  /* a lesson without a skill name is known by the start of its title */
+  function short(t) { t = String(t || ""); if (t.length <= 24) return t; var cut = t.slice(0, 24); return cut.slice(0, cut.lastIndexOf(" ") > 10 ? cut.lastIndexOf(" ") : 24).replace(/[\s,;:&-]+$/, "") + "\u2026"; }
   /* own covers (assets/thumbs, listed in thumbs-data.js) come before the picture Google makes */
   var OWN = null;
   function thumb(id) { if (!OWN) { OWN = {}; (window.OWN_THUMBS || []).forEach(function (x) { OWN[x] = 1; }); } return OWN[id] ? "assets/thumbs/" + id + ".webp" : "https://lh3.googleusercontent.com/d/" + id + "=w400-rw"; }
@@ -201,7 +203,7 @@
         "</div></div>" +
       '<div class="wrap section un-body">' +
         '<div class="un-bar">' +
-          '<nav class="un-jump" aria-label="Lessons of this unit"><span>' + lessons.length + " lessons</span>" + lessons.map(function (l) { return '<button type="button" data-jump="' + l.n + '"><i>' + l.n + "</i>" + esc(l.skill || "") + "</button>"; }).join("") + "</nav>" +
+          '<nav class="un-jump" aria-label="Lessons of this unit"><span>' + lessons.length + " lessons</span>" + lessons.map(function (l) { return '<button type="button" data-jump="' + l.n + '"><i>' + l.n + "</i>" + esc(l.skill || short(l.title)) + "</button>"; }).join("") + "</nav>" +
           (slots.length > 1 ? '<div class="un-fw"><span>Way of teaching</span>' + seg("fw", slots, slot) + (note ? "<small>" + esc(note) + "</small>" : "") + "</div>" : "") +
         "</div>" +
         lessons.map(function (l) { return lessonBox(M, b, u, l); }).join("") +
