@@ -1,0 +1,117 @@
+/* Written by tools/make_fonts.py: the fonts of each design. All under the SIL Open Font License, see fonts/SOURCES.md */
+@font-face { font-family: 'PF Marcellus'; src: url(fonts/marcellus-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Nunito Sans'; src: url(fonts/nunito-sans-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Nunito Sans'; src: url(fonts/nunito-sans-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Nunito Sans'; src: url(fonts/nunito-sans-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Nunito Sans'; src: url(fonts/nunito-sans-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Josefin Sans'; src: url(fonts/josefin-sans-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Josefin Sans'; src: url(fonts/josefin-sans-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Josefin Sans'; src: url(fonts/josefin-sans-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Josefin Sans'; src: url(fonts/josefin-sans-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF El Messiri'; src: url(fonts/el-messiri-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF El Messiri'; src: url(fonts/el-messiri-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Lora'; src: url(fonts/lora-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Lora'; src: url(fonts/lora-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Lora'; src: url(fonts/lora-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Lora'; src: url(fonts/lora-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Mulish'; src: url(fonts/mulish-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Mulish'; src: url(fonts/mulish-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Mulish'; src: url(fonts/mulish-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Mulish'; src: url(fonts/mulish-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Playfair Display'; src: url(fonts/playfair-display-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Playfair Display'; src: url(fonts/playfair-display-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Playfair Display'; src: url(fonts/playfair-display-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Playfair Display'; src: url(fonts/playfair-display-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Source Serif 4'; src: url(fonts/source-serif-4-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Source Serif 4'; src: url(fonts/source-serif-4-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Source Serif 4'; src: url(fonts/source-serif-4-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Source Serif 4'; src: url(fonts/source-serif-4-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Jost'; src: url(fonts/jost-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Jost'; src: url(fonts/jost-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Jost'; src: url(fonts/jost-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Jost'; src: url(fonts/jost-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Oswald'; src: url(fonts/oswald-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Oswald'; src: url(fonts/oswald-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Dm Sans'; src: url(fonts/dm-sans-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Dm Sans'; src: url(fonts/dm-sans-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Dm Sans'; src: url(fonts/dm-sans-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Dm Sans'; src: url(fonts/dm-sans-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Cormorant Garamond'; src: url(fonts/cormorant-garamond-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Cormorant Garamond'; src: url(fonts/cormorant-garamond-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Cormorant Garamond'; src: url(fonts/cormorant-garamond-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Cormorant Garamond'; src: url(fonts/cormorant-garamond-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Newsreader'; src: url(fonts/newsreader-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Newsreader'; src: url(fonts/newsreader-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Newsreader'; src: url(fonts/newsreader-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Newsreader'; src: url(fonts/newsreader-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF League Spartan'; src: url(fonts/league-spartan-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF League Spartan'; src: url(fonts/league-spartan-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Figtree'; src: url(fonts/figtree-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Figtree'; src: url(fonts/figtree-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Figtree'; src: url(fonts/figtree-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Figtree'; src: url(fonts/figtree-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Fraunces'; src: url(fonts/fraunces-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Fraunces'; src: url(fonts/fraunces-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Fraunces'; src: url(fonts/fraunces-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Fraunces'; src: url(fonts/fraunces-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Caveat'; src: url(fonts/caveat-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Caveat'; src: url(fonts/caveat-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Nunito'; src: url(fonts/nunito-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Nunito'; src: url(fonts/nunito-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Nunito'; src: url(fonts/nunito-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Nunito'; src: url(fonts/nunito-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Bodoni Moda'; src: url(fonts/bodoni-moda-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Bodoni Moda'; src: url(fonts/bodoni-moda-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Bodoni Moda'; src: url(fonts/bodoni-moda-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Bodoni Moda'; src: url(fonts/bodoni-moda-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF Bricolage Grotesque'; src: url(fonts/bricolage-grotesque-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Bricolage Grotesque'; src: url(fonts/bricolage-grotesque-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Outfit'; src: url(fonts/outfit-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF Outfit'; src: url(fonts/outfit-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF B612 Mono'; src: url(fonts/b612-mono-400-normal.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF B612 Mono'; src: url(fonts/b612-mono-700-normal.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PF B612 Mono'; src: url(fonts/b612-mono-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'PF B612 Mono'; src: url(fonts/b612-mono-700-italic.woff2) format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+.dn-Stars [style*="PF Georgia"] { font-family: 'PF Nunito Sans', Georgia, serif !important; }
+.dn-Stars [style*="PF Arial"] { font-family: 'PF Josefin Sans', Arial, sans-serif !important; }
+.dn-Stars .disp.disp, .dn-Stars .disp.disp [style*="PF Georgia"] { font-family: 'PF Marcellus', Georgia, serif !important; font-weight: 400 !important; font-style: normal !important; }
+.dn-Stars .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.08); }
+.dn-Riad [style*="PF Georgia"] { font-family: 'PF Lora', Georgia, serif !important; }
+.dn-Riad [style*="PF Arial"] { font-family: 'PF Mulish', Arial, sans-serif !important; }
+.dn-Riad .disp.disp, .dn-Riad .disp.disp [style*="PF Georgia"] { font-family: 'PF El Messiri', Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; }
+.dn-Riad .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.06); }
+.dn-Edition [style*="PF Georgia"] { font-family: 'PF Source Serif 4', Georgia, serif !important; }
+.dn-Edition [style*="PF Arial"] { font-family: 'PF Jost', Arial, sans-serif !important; }
+.dn-Edition .disp.disp, .dn-Edition .disp.disp [style*="PF Georgia"] { font-family: 'PF Playfair Display', Georgia, serif !important; font-weight: 700 !important; }
+.dn-Edition .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.04); }
+.dn-Gallery [style*="PF Georgia"] { font-family: 'PF Dm Sans', Georgia, serif !important; }
+.dn-Gallery [style*="PF Arial"] { font-family: 'PF Dm Sans', Arial, sans-serif !important; }
+.dn-Gallery .disp.disp, .dn-Gallery .disp.disp [style*="PF Georgia"] { font-family: 'PF Oswald', Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; }
+.dn-Herbarium [style*="PF Georgia"] { font-family: 'PF Newsreader', Georgia, serif !important; }
+.dn-Herbarium [style*="PF Arial"] { font-family: 'PF Josefin Sans', Arial, sans-serif !important; }
+.dn-Herbarium .disp.disp, .dn-Herbarium .disp.disp [style*="PF Georgia"] { font-family: 'PF Cormorant Garamond', Georgia, serif !important; font-weight: 700 !important; }
+.dn-Herbarium .disp.disp { font-size: calc(var(--fs) * var(--k, 1) * 1.14); }
+.dn-Herbarium .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.14); }
+.dn-Journey [style*="PF Georgia"] { font-family: 'PF Figtree', Georgia, serif !important; }
+.dn-Journey [style*="PF Arial"] { font-family: 'PF Figtree', Arial, sans-serif !important; }
+.dn-Journey .disp.disp, .dn-Journey .disp.disp [style*="PF Georgia"] { font-family: 'PF League Spartan', Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; }
+.dn-Journey [style*="PF Courier"] { font-family: 'PF B612 Mono', 'Courier New', monospace !important; }
+.dn-Horizon [style*="PF Georgia"] { font-family: 'PF Figtree', Georgia, serif !important; }
+.dn-Horizon [style*="PF Arial"] { font-family: 'PF Figtree', Arial, sans-serif !important; }
+.dn-Horizon .disp.disp, .dn-Horizon .disp.disp [style*="PF Georgia"] { font-family: 'PF Fraunces', Georgia, serif !important; font-weight: 700 !important; }
+.dn-Journal [style*="PF Georgia"] { font-family: 'PF Nunito', Georgia, serif !important; }
+.dn-Journal [style*="PF Arial"] { font-family: 'PF Nunito', Arial, sans-serif !important; }
+.dn-Journal .disp.disp, .dn-Journal .disp.disp [style*="PF Georgia"] { font-family: 'PF Caveat', Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; }
+.dn-Journal .disp.disp { font-size: calc(var(--fs) * var(--k, 1) * 1.24); }
+.dn-Journal .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.24); }
+.dn-Letter [style*="PF Georgia"] { font-family: 'PF Lora', Georgia, serif !important; }
+.dn-Letter [style*="PF Arial"] { font-family: 'PF Jost', Arial, sans-serif !important; }
+.dn-Letter .disp.disp, .dn-Letter .disp.disp [style*="PF Georgia"] { font-family: 'PF Bodoni Moda', Georgia, serif !important; font-weight: 700 !important; }
+.dn-Letter .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.04); }
+.dn-Shapes [style*="PF Georgia"] { font-family: 'PF Outfit', Georgia, serif !important; }
+.dn-Shapes [style*="PF Arial"] { font-family: 'PF Outfit', Arial, sans-serif !important; }
+.dn-Shapes .disp.disp, .dn-Shapes .disp.disp [style*="PF Georgia"] { font-family: 'PF Bricolage Grotesque', Georgia, serif !important; font-weight: 700 !important; font-style: normal !important; }
+.dn-Loom [style*="PF Georgia"] { font-family: 'PF Figtree', Georgia, serif !important; }
+.dn-Loom [style*="PF Arial"] { font-family: 'PF Figtree', Arial, sans-serif !important; }
+.dn-Loom .disp.disp, .dn-Loom .disp.disp [style*="PF Georgia"] { font-family: 'PF Marcellus', Georgia, serif !important; font-weight: 400 !important; font-style: normal !important; }
+.dn-Loom .disp.disp.ttl { font-size: calc(var(--fs) * var(--k, 1) * 1.16); }

@@ -192,6 +192,7 @@
       });
     });
     d.pages.forEach(function (p) { for (var k in p.t) p.t[k] = neutral(p.t[k]); });
+    if (window.PF_TUNE) window.PF_TUNE(d);
     designs[d.key] = d;
   };
   /* ornaments for frames that stay without a photo (drawn in a 100 x 100 box, in the frame's own ink colour) */
@@ -199,6 +200,7 @@
     Herbarium: 'M49 96C49 70 49 50 50 22L52 22C51 50 51 70 51 96ZM50 22C42 14 44 6 50 2C56 6 58 14 50 22ZM49 46C36 44 30 36 30 28C40 28 47 34 49 46ZM51 56C64 54 70 46 70 38C60 38 53 44 51 56ZM49 70C36 68 30 60 30 52C40 52 47 58 49 70ZM51 80C64 78 70 70 70 62C60 62 53 68 51 80Z',
     Journey: 'M50 2L57 43L98 50L57 57L50 98L43 57L2 50L43 43ZM50 30L54 46L70 50L54 54L50 70L46 54L30 50L46 46Z M22 22L40 36L36 40ZM78 22L64 40L60 36ZM78 78L60 64L64 60ZM22 78L36 60L40 64Z',
     Riad: 'M50 4L63.5 17.5H82.5V36.5L96 50L82.5 63.5V82.5H63.5L50 96L36.5 82.5H17.5V63.5L4 50L17.5 36.5V17.5H36.5ZM50 30L58 42H70L64 52L70 62H58L50 74L42 62H30L36 52L30 42H42Z',
+    Loom: 'M47 5h6v6h-6ZM41 11h6v6h-6ZM53 11h6v6h-6ZM35 17h6v6h-6ZM59 17h6v6h-6ZM29 23h6v6h-6ZM47 23h6v6h-6ZM65 23h6v6h-6ZM23 29h6v6h-6ZM41 29h6v6h-6ZM53 29h6v6h-6ZM71 29h6v6h-6ZM17 35h6v6h-6ZM35 35h6v6h-6ZM59 35h6v6h-6ZM77 35h6v6h-6ZM11 41h6v6h-6ZM29 41h6v6h-6ZM47 41h6v6h-6ZM65 41h6v6h-6ZM83 41h6v6h-6ZM5 47h6v6h-6ZM23 47h6v6h-6ZM41 47h18v6h-18ZM71 47h6v6h-6ZM89 47h6v6h-6ZM11 53h6v6h-6ZM29 53h6v6h-6ZM47 53h6v6h-6ZM65 53h6v6h-6ZM83 53h6v6h-6ZM17 59h6v6h-6ZM35 59h6v6h-6ZM59 59h6v6h-6ZM77 59h6v6h-6ZM23 65h6v6h-6ZM41 65h6v6h-6ZM53 65h6v6h-6ZM71 65h6v6h-6ZM29 71h6v6h-6ZM47 71h6v6h-6ZM65 71h6v6h-6ZM35 77h6v6h-6ZM59 77h6v6h-6ZM41 83h6v6h-6ZM53 83h6v6h-6ZM47 89h6v6h-6Z',
     '': 'M50 24C40 16 24 14 8 18V80C24 76 40 78 50 86C60 78 76 76 92 80V18C76 14 60 16 50 24ZM47 30V78C38 73 26 72 14 74V23C26 21 38 23 47 30ZM53 30C62 23 74 21 86 23V74C74 72 62 73 53 78Z'
   };
   function initials() {
@@ -393,6 +395,11 @@
       var lay = nd.layouts[ns.l], list = /^(Contents|Section opener)/.test(lay.name);
       pg.sp = ni;
       pg.ln = lay.name;
+      for (var hi = 0; hi < 5; hi++) {           // class photos go along: the four frames of a photo page, or the added pictures of a page without frames
+        var fr = String(20 + hi), ad = 'h' + hi, four = lay.pics.filter(function (b) { return b.kind === 'photo' && !b.scene; }).length >= 4;
+        if (four && pg.im[ad] && pg.im[ad].k && hi < 4 && !pg.im[fr]) { pg.im[fr] = pg.im[ad]; delete pg.im[ad]; if (pg.op) delete pg.op[ad]; }
+        if ((lay.opt || []).some(function (o) { return o.id === ad; }) && pg.im[fr] && pg.im[fr].k && !pg.im[ad]) { pg.im[ad] = pg.im[fr]; delete pg.im[fr]; (pg.op = pg.op || {})[ad] = 1; }
+      }
       var has = {}; lay.text.forEach(function (b) { has[b.id] = 1; });
       var t = {}, keep = pg.x || {}, id;
       if (!same && os) {
@@ -505,7 +512,7 @@
     var out = [];
     state.pages.forEach(function (pg, i) {
       var l = D().layouts[layoutOf(pg)];
-      if (l && l.pics.some(function (b) { return dpiOf(b, shown(pg, b)) < WEAK; })) out.push(i + 1);
+      if (l && picsOf(pg, l).some(function (b) { return dpiOf(b, shown(pg, b)) < WEAK; })) out.push(i + 1);
     });
     return out;
   }
@@ -542,6 +549,16 @@
     if (g === 'triangle') return 'M' + w / 2 + ' 0L' + w + ' ' + hh + 'H0Z';
     if (g === 'hexagon') { r = (b.adj == null ? 0.25 : b.adj) * m; return 'M' + r + ' 0H' + (w - r) + 'L' + w + ' ' + hh / 2 + 'L' + (w - r) + ' ' + hh + 'H' + r + 'L0 ' + hh / 2 + 'Z'; }
     return 'M0 0H' + w + 'V' + hh + 'H0Z';
+  }
+  /* Designs made without pictures: the teacher may still add one (a button above the page). The places and what moves for
+     them are in looks.js. Nothing shows until a picture is chosen, and removing it gives the page its first form back. */
+  function optOf(pg, lay) { lay = lay || D().layouts[layoutOf(pg)]; return lay.opt || []; }
+  function optOn(pg, o) { return !!(pg.op && pg.op[o.id] && (o.kind === 'me' ? state.me : pg.im[o.id] && pg.im[o.id].k)); }
+  function picsOf(pg, lay) { lay = lay || D().layouts[layoutOf(pg)]; return lay.pics.concat(optOf(pg, lay).filter(function (o) { return optOn(pg, o); })); }
+  function addPic(pg) {
+    var o = optOf(pg).filter(function (x) { return !optOn(pg, x); })[0]; if (!o) return;
+    var on = function () { (pg.op = pg.op || {})[o.id] = 1; render(true); save(); reselect(pg, o); };
+    if (o.kind === 'me' && state.me) on(); else pick(pg, o, on);
   }
   /* which picture does this frame show? */
   function shown(pg, b) {
@@ -604,7 +621,7 @@
     var st = 'left:' + b.x + 'mm;top:' + b.y + 'mm;width:' + b.w + 'mm;height:' + b.h + 'mm;--fs:' + b.size + 'pt;--aft:' + b.aft + 'em;' +
       (b.rot ? 'transform:rotate(' + b.rot + 'deg);' : '') + (b.cols ? '--cols:' + b.cols + ';' : '') +
       (b.bullet ? "--bc:'" + b.bullet[0] + "';--bcol:" + (b.bullet[1] || 'inherit') + ';--bi:' + b.bullet[2] + 'em;' : '') + b.css;
-    var el = h('div', { 'class': 'tx' + (b.cols ? ' cols' : '') + (b.bullet ? ' bul' : '') + (b.thru ? ' thru' : ''), style: st });
+    var el = h('div', { 'class': 'tx' + (b.cols ? ' cols' : '') + (b.bullet ? ' bul' : '') + (b.thru ? ' thru' : '') + (b.id === 'title' ? ' disp ttl' : b.size >= 12.5 && /font-weight:700/.test(b.css) && /PF Georgia/.test(b.css) ? ' disp' : '') + ' b-' + b.id, style: st });
     var inn = h('div', { 'class': 'in', contenteditable: 'true', 'data-b': b.id, 'data-ph': b.prompt, spellcheck: 'true' });
     var smp = D().pages[pg.sp], st0 = smp && D().layouts[smp.l].name === pg.ln ? smp.t[b.id] : null;
     if (st0 != null && (pg.t[b.id] == null || (/data-f="role"/.test(st0) && /^<p>English Teacher<\/p><p>(High|Middle) School<\/p>$/.test(pg.t[b.id])))) pg.t[b.id] = st0;   // work saved before this line followed "Your information"
@@ -692,19 +709,34 @@
     var wn = $('.warn', sheet);
     if (wn) wn.textContent = tall && ok ? 'This table is too long for the page: take out a row, or use "Copy" above the page and continue there' : 'Too much text on this page: shorten it a little';
     sheet.classList.toggle('over', !ok || tall);
+    if (window.PF_DRAW) window.PF_DRAW(sheet);
   }
   function fitAll() { $$('.sheet').forEach(fitSheet); }
 
+  var KINDS = [[/timetable/, 'time'], [/^my classes/, 'class'], [/^class list/, 'list'], [/^training/, 'train'], [/assessment plan/, 'plan'], [/^annual planning/, 'year'], [/^contents/, 'toc'], [/^welcome/, 'hello'], [/philosophy/, 'phil'], [/reflection/, 'refl']];
+  function kindOfSheet(d, pg) {       // what this page is for, from the design's own example page
+    var ln = pg.ln; if (/^Section opener/.test(ln)) return 'open'; if (ln === 'Cover') return 'cover';
+    var smp = d.pages[pg.sp]; if (!smp || d.layouts[smp.l].name !== ln) return '';
+    var k = typeKey(d, pg.sp).toLowerCase(), i;
+    for (i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(k)) return KINDS[i][1];
+    return '';
+  }
+
   function sheetEl(pg, n) {
     var d = D(), li = layoutOf(pg), lay = d.layouts[li];
-    var sheet = h('div', { 'class': 'sheet', 'data-room': lay.room });
+    var kind = kindOfSheet(d, pg);
+    var sheet = h('div', { 'class': 'sheet dn-' + d.name + ' lv-' + d.level + (window.PF_LOOKS && window.PF_LOOKS[d.name] ? ' nl' : '') + (kind ? ' k-' + kind : ''), 'data-room': lay.room });
     var small = asset('art/' + lay.art + '-s.jpg'), full = asset('art/' + lay.art + '.jpg');
     var bg = h('img', { 'class': 'bg', src: small, alt: '', draggable: 'false', decoding: 'async',
       'data-small': small, 'data-full': full, 'data-aw': lay.aw, 'data-ah': lay.ah, 'data-ab': lay.ab, 'data-sw': lay.sw, 'data-sh': lay.sh, 'data-sb': lay.sb });
     if (n > 2) bg.setAttribute('loading', 'lazy');
     sheet.appendChild(bg);
     watchSharp(sheet);
-    lay.pics.forEach(function (b) { sheet.appendChild(picEl(pg, b)); });
+    sheet._scenes = [];
+    picsOf(pg, lay).forEach(function (b) {
+      if (b.scene && !shown(pg, b)) { sheet._scenes.push({ b: b, d: geomPath(b) }); return; }     // the design's own drawing; a photo put there before stays
+      sheet.appendChild(picEl(pg, b));
+    });
     pg.tb.forEach(function (tb, i) {
       var w = h('div', { 'class': 'tbw', 'data-i': i });
       w.innerHTML = flexTable(clean(tb));
@@ -714,7 +746,9 @@
       $$('td', w).forEach(function (td) { td.setAttribute('contenteditable', 'true'); });
       sheet.appendChild(w);
     });
-    lay.text.forEach(function (b) { sheet.appendChild(textEl(pg, b)); });
+    var moved = {};                     // words that make room for a picture the teacher added
+    picsOf(pg, lay).forEach(function (b) { for (var id in b.move || {}) moved[id] = Object.assign(moved[id] || {}, b.move[id]); });
+    lay.text.forEach(function (b) { sheet.appendChild(textEl(pg, moved[b.id] ? Object.assign({}, b, moved[b.id]) : b)); });
     if (lay.num) {
       var nb = lay.num;
       sheet.appendChild(h('div', { 'class': 'num', style: 'left:' + nb.x + 'mm;top:' + nb.y + 'mm;width:' + nb.w + 'mm;height:' + nb.h + 'mm;' + nb.css }, [String(n + 1)]));
@@ -740,6 +774,8 @@
     ]);
     var dk = kindOfPage(pg, docKinds());
     if (dk) bar.insertBefore(h('button', { type: 'button', 'class': 'many', 'data-pact': 'docs', title: 'Add many ' + dk.name.toLowerCase() + ' at once' }, ['+ Add many']), bar.children[1]);
+    var free = optOf(pg).filter(function (o) { return !optOn(pg, o); });
+    if (free.length) bar.insertBefore(h('button', { type: 'button', 'class': 'addpic', 'data-pact': 'pic', title: free[0].kind === 'me' ? 'This design has no pictures. You can add your photo here if you want one.' : 'This design has no pictures. You can add one to each part of this page if you want.' }, [free[0].kind === 'me' ? '+ Add your photo' : '+ Add a picture']), bar.children[1]);
     if (n === 0) $('[data-pact=up]', bar).disabled = true;
     if (n === state.pages.length - 1) $('[data-pact=down]', bar).disabled = true;
     var wrap = h('div', { 'class': 'sheet-wrap' }, [sheetEl(pg, n)]);
@@ -1002,7 +1038,7 @@
         else { pg.im[b.id] = { k: meta.k, w: meta.w, h: meta.h, x: 50, y: b.kind === 'doc' ? 50 : 0, z: 1, fit: b.kind === 'doc' ? 1 : 0 }   /* a new photo starts from its top: no head cut off */; rerenderPage(pg); }
         save();
         if (cb) cb();
-        var weak = b && b.kind !== 'me' ? dpiOf(b, shown(pg, b)) < WEAK : state.pages.some(function (q) { return D().layouts[layoutOf(q)].pics.some(function (x) { return x.kind === 'me' && dpiOf(x, shown(q, x)) < WEAK; }); });
+        var weak = b && b.kind !== 'me' ? dpiOf(b, shown(pg, b)) < WEAK : state.pages.some(function (q) { return picsOf(q).some(function (x) { return x.kind === 'me' && dpiOf(x, shown(q, x)) < WEAK; }); });
         if (weak) toast('This picture is small (' + meta.w + ' × ' + meta.h + ' pixels), so it will look blurred on paper. Use the original photo from your phone if you have it.');
       }).catch(function (err) { if (err && err.message === 'damaged') { say('This photo is damaged', '"' + f.name + '" was not copied completely: part of the picture is missing. Copy or download it again, then add it.'); return; } say('This file could not be opened', '"' + f.name + '": ' + (/\.(heic|heif)$/i.test(f.name) ? 'this browser cannot open HEIC photos from an iPhone. Send or save the photo as JPG first.' : b && b.kind === 'doc' ? 'choose a PDF or a picture file (JPG or PNG). Save Word and PowerPoint files as PDF first.' : 'choose a photo or a picture file (JPG or PNG).')); });
     };
@@ -1574,7 +1610,7 @@
       var go = h('button', { type: 'button', 'class': 'btn gold' }, [state ? (state.design === d.key ? 'Continue with this design' : 'Change to this design') : 'Fill it in online']);
       var use = function () { choose(d.key); };
       img.onclick = use; go.onclick = use;
-      var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [NOPH.test(d.name) ? 'No photos needed' : 'With your photos'])])];
+      var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [NOPH.test(d.name) ? 'A photo only if you want one' : 'Two photos of you'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
       var lite = window.PF_FILES && !window.PF_FILES[d.key + '/' + d.pptx];   // preview file packed without the PowerPoints
@@ -1600,7 +1636,7 @@
         var from = D().name, aside = switchDesign(d);
         var hid = 0;
         state.pages.forEach(function (pg) {
-          var ids = {}; d.layouts[layoutOf(pg, d)].pics.forEach(function (b) { ids[b.id] = 1; });
+          var ids = {}; var la = d.layouts[layoutOf(pg, d)]; la.pics.concat(la.opt || []).forEach(function (b) { ids[b.id] = 1; });
           for (var i in pg.im) if (pg.im[i] && pg.im[i].k && !ids[i]) hid++;
         });
         var note = [];
@@ -1660,6 +1696,7 @@
         });
       }
       else if (p === 'add') addDialog(pg);
+      else if (p === 'pic') addPic(pg);
       else if (p === 'docs') docsDialog(kindOfPage(pg, docKinds()));
       else if (p === 'zoom') { var sec = a.closest('.pg'); zoom(sec, !sec.classList.contains('zoomed')); }
       return;
@@ -1692,7 +1729,8 @@
       else if (c2 === 'change') pick(spg, sb, function () { reselect(spg, sb); });
       else if (c2 === 'fit') { var v = view(spg, sb); v.fit = v.fit ? 0 : 1; v.x = 50; v.y = v.fit || sb.kind === 'doc' ? 50 : 0; redrawSel(); ctx(); save(); }
       else if (c2 === 'remove') {
-        if (sb.kind === 'me') { state.me = null; drawMe(); render(true); }
+        if (sb.opt) { delete spg.op[sb.id]; delete spg.im[sb.id]; render(true); }
+        else if (sb.kind === 'me') { state.me = null; drawMe(); render(true); }
         else { spg.im[sb.id] = { off: 1 }; rerenderPage(spg); reselect(spg, sb); }
         save();
       }
@@ -1701,7 +1739,7 @@
     var ph = t.closest('.ph');
     if (ph) {
       var ppg = pgOf(ph), lay = D().layouts[layoutOf(ppg)], id = ph.getAttribute('data-b');
-      var b = lay.pics.filter(function (x) { return x.id === id; })[0];
+      var b = picsOf(ppg, lay).filter(function (x) { return x.id === id; })[0];
       var has = shown(ppg, b);
       if (!has) pick(ppg, b, function () { reselect(ppg, b); });
       else if (!sel || sel.el !== ph) setSel({ pg: ppg, b: b, el: ph });

@@ -1,0 +1,132 @@
+/* Portfolio maker · the timetable, classes and rules pages of each design: the letters. The drawing under them is in looks.js. */
+.k-time.nl td, .k-class.nl td { background: none !important; border-color: transparent !important; }
+.k-class.nl .b-12 .in { display: flex; flex-direction: column; justify-content: space-evenly; min-height: 100%; }
+.k-class.nl .b-12 p { margin: 0; }
+
+/* Stars */
+.dn-Stars .dd { font-family: 'PF Marcellus', Georgia, serif; }
+.dn-Stars .dn { font-family: 'PF Nunito Sans', sans-serif; }
+.dn-Stars .dd.dd { font-family: 'PF Marcellus', Georgia, serif; }
+.dn-Stars.k-time tr:first-child td { color: #F2C55C !important; }
+.dn-Stars.k-time td:first-child { color: #FFFFFF !important; }
+.dn-Stars.k-time td.on { font-weight: 700 !important; }
+.dn-Stars.k-time td.on div { font-weight: 400 !important; }
+.dn-Stars.k-class tr:first-child td { color: #4155EE !important; }
+.dn-Stars.k-class tr:not(:first-child) { height: calc(14mm * var(--rk, 1)) !important; }
+.dn-Stars.k-class tr:not(:first-child) td:first-child { color: #F2C55C !important; font-weight: 700 !important; }
+.dn-Stars.k-class tr:not(:first-child) td:nth-child(2) { font-weight: 700 !important; }
+.dn-Stars.k-class .b-13 .in { color: #FFFFFF; }
+.dn-Stars.k-class .b-12 .in { color: #FFFFFF; }
+.dn-Stars.k-class tr:not(:first-child) td:nth-child(2) { text-align: center !important; padding-right: 5mm !important; }
+
+/* Riad */
+.dn-Riad .dn { font-family: 'PF El Messiri', Georgia, serif; font-weight: 700; }
+.dn-Riad.k-time tr:first-child td, .dn-Riad.k-class tr:first-child td { color: #FFFFFF !important; }
+.dn-Riad.k-time td:first-child { color: #2447B8 !important; }
+.dn-Riad.k-time tr:first-child td:first-child { color: #FFFFFF !important; }
+.dn-Riad.k-time td.on { font-weight: 700 !important; padding-top: 2.4mm !important; }
+.dn-Riad.k-time td.on div { font-weight: 400 !important; }
+.dn-Riad.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Riad.k-class tr:not(:first-child) td:first-child { font-weight: 700 !important; }
+.dn-Riad.k-class tr:not(:first-child) td:nth-child(2) { font-weight: 700 !important; }
+.k-time.nl td.on div { color: inherit !important; }
+.dn-Riad.k-time td.on div { opacity: 1; }
+
+/* Horizon */
+.dn-Horizon .dn { font-family: 'PF Fraunces', Georgia, serif; font-weight: 700; }
+.dn-Horizon.k-time td:first-child { color: #25264D !important; font-weight: 700 !important; }
+.dn-Horizon.k-time tr:first-child td { color: #25264D !important; }
+.dn-Horizon.k-class tr:first-child td { color: #FFFFFF !important; }
+.dn-Horizon.k-time td.on { font-weight: 700 !important; }
+.dn-Horizon.k-time td.on div { font-weight: 400 !important; }
+.dn-Horizon.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Horizon.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Journal */
+.dn-Journal .dn { font-family: 'PF Caveat', Georgia, serif; font-weight: 700; }
+.dn-Journal.k-time td:first-child { color: #5A1A24 !important; font-weight: 700 !important; }
+.dn-Journal.k-time tr:first-child td { color: #F3E3BD !important; }
+.dn-Journal.k-class tr:first-child td { color: #F3E3BD !important; }
+.dn-Journal.k-time td.on { font-weight: 700 !important; }
+.dn-Journal.k-time td.on div { font-weight: 400 !important; }
+.dn-Journal.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Journal.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Letter */
+.dn-Letter .dn { font-family: 'PF Bodoni Moda', Georgia, serif; font-weight: 700; }
+.dn-Letter.k-time td:first-child { color: #16130F !important; font-weight: 700 !important; }
+.dn-Letter.k-time tr:first-child td { color: #16130F !important; }
+.dn-Letter.k-class tr:first-child td { color: #16130F !important; }
+.dn-Letter.k-time td.on { font-weight: 700 !important; }
+.dn-Letter.k-time td.on div { font-weight: 400 !important; }
+.dn-Letter.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Letter.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Shapes */
+.dn-Shapes .dn { font-family: 'PF Bricolage Grotesque', Georgia, serif; font-weight: 700; }
+.dn-Shapes.k-time td:first-child { color: #1D1D1B !important; font-weight: 700 !important; }
+.dn-Shapes.k-time tr:first-child td { color: #FFFFFF !important; }
+.dn-Shapes.k-class tr:first-child td { color: #FFFFFF !important; }
+.dn-Shapes.k-time td.on { font-weight: 700 !important; }
+.dn-Shapes.k-time td.on div { font-weight: 400 !important; }
+.dn-Shapes.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Shapes.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Gallery */
+.dn-Gallery .dn { font-family: 'PF Oswald', Georgia, serif; font-weight: 700; }
+.dn-Gallery.k-time td:first-child { color: #141414 !important; font-weight: 700 !important; }
+.dn-Gallery.k-time tr:first-child td { color: #FFFFFF !important; }
+.dn-Gallery.k-class tr:first-child td { color: #FFFFFF !important; }
+.dn-Gallery.k-time td.on { font-weight: 700 !important; }
+.dn-Gallery.k-time td.on div { font-weight: 400 !important; }
+.dn-Gallery.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Gallery.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Herbarium */
+.dn-Herbarium .dn { font-family: 'PF Cormorant Garamond', Georgia, serif; font-weight: 700; }
+.dn-Herbarium.k-time td:first-child { color: #22382B !important; font-weight: 700 !important; }
+.dn-Herbarium.k-time tr:first-child td { color: #FFFFFF !important; }
+.dn-Herbarium.k-class tr:first-child td { color: #FFFFFF !important; }
+.dn-Herbarium.k-time td.on { font-weight: 700 !important; }
+.dn-Herbarium.k-time td.on div { font-weight: 400 !important; }
+.dn-Herbarium.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Herbarium.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Edition */
+.dn-Edition .dn { font-family: 'PF Playfair Display', Georgia, serif; font-weight: 700; }
+.dn-Edition.k-time td:first-child { color: #BC2C1C !important; font-weight: 700 !important; }
+.dn-Edition.k-time tr:first-child td { color: #FFFFFF !important; }
+.dn-Edition.k-class tr:first-child td { color: #FFFFFF !important; }
+.dn-Edition.k-time td.on { font-weight: 700 !important; }
+.dn-Edition.k-time td.on div { font-weight: 400 !important; }
+.dn-Edition.k-class tr:not(:first-child) { height: calc(10.9mm * var(--rk, 1)) !important; }
+.dn-Edition.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+/* Journey */
+.dn-Journey .dn { font-family: 'PF League Spartan', Georgia, serif; font-weight: 700; }
+.dn-Journey.k-time td:first-child { color: #E3A72F !important; font-weight: 700 !important; }
+.dn-Journey.k-time tr:first-child td { color: #E3A72F !important; }
+.dn-Journey.k-class tr:first-child td { color: #E3A72F !important; }
+.dn-Journey.k-time td.on { font-weight: 700 !important; }
+.dn-Journey.k-time td.on div { font-weight: 400 !important; }
+.dn-Journey.k-class tr:not(:first-child) { height: calc(10.4mm * var(--rk, 1)) !important; }
+.dn-Journey.k-class tr:not(:first-child) td:nth-child(-n+2) { font-weight: 700 !important; }
+
+.dn-Journal.k-class .b-12 .in { font-family: 'PF Caveat', cursive; font-weight: 700; line-height: 1.05; }
+.dn-Journal.k-class .b-13 .in { color: #5A1A24; }
+.dn-Letter.k-class .b-13 .in, .dn-Letter.k-class .b-12 .in, .dn-Shapes.k-class .b-13 .in, .dn-Shapes.k-class .b-12 .in { color: #FFFFFF; }
+.dn-Letter.k-class tr:not(:first-child) td:first-child { font-family: 'PF Bodoni Moda', Georgia, serif !important; font-size: calc(19pt * var(--tk, 1)) !important; line-height: 1 !important; }
+.dn-Letter.k-class tr:not(:first-child) td:nth-child(2), .dn-Edition.k-class tr:not(:first-child) td:nth-child(2), .dn-Journey.k-class tr:not(:first-child) td:nth-child(2) { text-align: center !important; padding-right: 5.6mm !important; }
+.dn-Edition.k-class tr:not(:first-child) td:first-child { font-family: 'PF Playfair Display', Georgia, serif !important; font-style: italic !important; font-size: calc(17pt * var(--tk, 1)) !important; line-height: 1 !important; }
+
+/* Loom */
+.dn-Loom .dn { font-family: 'PF Figtree', sans-serif; font-weight: 700; }
+.dn-Loom .dd.dd { font-family: 'PF Marcellus', Georgia, serif; font-weight: 400; }
+.dn-Loom.k-time tr:first-child td, .dn-Loom.k-class tr:first-child td { color: #F8EBD6 !important; text-transform: none !important; letter-spacing: 0 !important; font-size: calc(10pt * var(--tk, 1)) !important; }
+.dn-Loom.k-time td:first-child { color: #5B1F22 !important; font-weight: 700 !important; }
+.dn-Loom.k-time tr:first-child td:first-child { color: #F8EBD6 !important; }
+.dn-Loom.k-time td.on { font-weight: 700 !important; }
+.dn-Loom.k-time td.on div { font-weight: 400 !important; }
+.dn-Loom.k-class tr:not(:first-child) { height: calc(13.4mm * var(--rk, 1)) !important; }
+.dn-Loom.k-class tr:not(:first-child) td:first-child { font-weight: 700 !important; }
+.dn-Loom.k-class tr:not(:first-child) td:nth-child(2) { font-family: 'PF Marcellus', Georgia, serif !important; font-weight: 400 !important; font-size: calc(16pt * var(--tk, 1)) !important; line-height: 1 !important; }
