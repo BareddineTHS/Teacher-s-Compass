@@ -281,4 +281,4 @@ h1, h2 { font-family: var(--display); margin: 0; }
 @media (prefers-reduced-motion: reduce) { .strip button { transition: none; } .pg.hello .sheet-wrap { animation-timing-function: steps(1); } }
 .hero #resume { display: block; margin: 4px auto 0; }
 .modal-box .btn { white-space: normal; }
-@media (max-width: 380px) { .pg-bar { font-size: .78rem; } .pg-bar button { min-width: 32px; padding: 4px 6px; } }
+@media (max-width: 380px) { .pg-bar { font-size: .78rem; } .pg-bar button { flex: none; min-width: 30px; padding: 4px 6px; } .pg-bar .nm { min-width: 0; } }
