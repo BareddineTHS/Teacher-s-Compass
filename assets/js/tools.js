@@ -10,7 +10,10 @@
     { key: "portfolio", menu: "Portfolio", href: "portfolio/index.html", title: "Make your teaching portfolio",
       text: "Pick one of ten designs, fill it in, download the PDF or the PowerPoint.", button: "Open the portfolio maker",
       pics: ["portfolio/designs/riad-hs/thumb.jpg", "portfolio/designs/journey-hs/thumb.jpg", "portfolio/designs/edition-hs/thumb.jpg"],
-      pointers: { applicants: "Preparing your file? Make your teaching portfolio here.", crmef: "Your training portfolio: pick a design, fill it in, download it." } }
+      pointers: { applicants: "Preparing your file? Make your teaching portfolio here.", crmef: "Your training portfolio: pick a design, fill it in, download it." } },
+    { key: "recordbook", menu: "Record book", href: "record-book/index.html", title: "Make your record book",
+      text: "Pick one of ten designs, add your classes and timetable, download the PDF in A4 or A3.", button: "Open the record book maker",
+      pics: ["record-book/thumbs/zellige.jpg", "record-book/thumbs/bluecity.jpg", "record-book/thumbs/atlas.jpg"] }
   ];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function start() {
