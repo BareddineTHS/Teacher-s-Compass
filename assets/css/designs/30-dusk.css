@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Teacher's Compass, "Dusk": night mode as a library with the lamps on.
+   The page is a warm wine-plum, never black. Each level is a step lighter than the one
+   under it: page, card, raised. Files and covers lie on a lit tray, so a white page
+   does not glare and a dark cover does not disappear. Day mode is not touched: every
+   rule starts from data-theme="dark". Loaded last; remove the <link> to undo.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --paper: #33272E; --surface: #45373F; --raised: #53434C;
+  --ink: #F7EEDF; --muted: #D5C5B6; --line: #64505B;
+  --teal: #F0CB80; --saffron: #DDB565; --saffron-soft: #55414A; --star: #DDB565;
+  --blue: #B8CBE8; --green: #AFD3A6; --plum: #E2B8D5; --amber: #EBC086; --ok: #AFD3A6;
+  --warn-bg: #4F4127; --warn-ink: #F8DFA2;
+  --band-teachers: #5E2231; --band-applicants: #2F405F; --band-crmef: #34503A; --band-neutral: #40313A;
+  --band-communication: #57304A; --band-improvement: #664526; --on-band-muted: #E3D3BC;
+  /* the lit trays: sand for the tools, mist for "Become a teacher", mauve for "More English" */
+  --tray: radial-gradient(85% 120% at 50% 0, #E3D3B5 0, #CDB993 58%, #B69F79 100%);
+  --tray-blue: radial-gradient(85% 120% at 50% 0, #CBD6E3 0, #A6B6CB 58%, #8799B3 100%);
+  --tray-plum: radial-gradient(85% 120% at 50% 0, #E2D0DD 0, #C5A9BE 58%, #A98AA2 100%);
+  --lift: 0 1px 0 rgba(255,240,220,.07) inset, 0 10px 26px -12px rgba(18,8,14,.55);
+}
+
+/* ---------- header and banner: wine and dusk, the night sky stays inside the compass ---------- */
+:root[data-theme="dark"] .site-header { background-color: #3F2F37; }
+:root[data-theme="dark"] .banner { background:
+  radial-gradient(46% 90% at 79% 42%, rgba(236,196,120,.20), transparent 68%),
+  linear-gradient(165deg, #6C2536 0%, #532235 48%, #43293B 100%); }
+:root[data-theme="dark"] .banner-pattern { opacity: .1; }
+:root[data-theme="dark"] .banner .lede { color: #EBDCC8; }
+:root[data-theme="dark"] .vy-dial::before { background: radial-gradient(closest-side, rgba(246,214,150,.30), rgba(246,214,150,.09) 58%, transparent 74%); }
+:root[data-theme="dark"] .tc-mode { background: #27335A; }
+
+/* ---------- the textbook card: the brightest of the dark surfaces ---------- */
+:root[data-theme="dark"].dx .dx-find .wrap > .dx-card { background-color: #4A3B44; box-shadow: 0 1px 0 rgba(255,240,220,.08) inset, 0 22px 44px -20px rgba(18,8,14,.7); }
+:root[data-theme="dark"].dx .dx-school { background: #33272E; border-color: #715A66; }
+:root[data-theme="dark"] .dx-books .book, :root[data-theme="dark"] .shelf-row .book { box-shadow: inset 6px 0 0 rgba(0,0,0,.25), 0 0 0 1px rgba(255,243,224,.18), 0 8px 16px -8px rgba(18,8,14,.6); }
+:root[data-theme="dark"].dx .dx-card::before { background: linear-gradient(90deg, #B8485A 0 33.4%, #DDB565 33.4% 66.7%, #6F9A66 66.7%); }
+:root[data-theme="dark"] .vy-office-row a { color: #2A1E24; }
+:root[data-theme="dark"] .wn-tag { background: #AFD3A6; color: #1F2F1C; }
+
+/* ---------- tiles: a card, with the files on a lit tray ---------- */
+:root[data-theme="dark"] .hm-tile { background: var(--surface); border: 1px solid #59474F; border-radius: 10px; box-shadow: var(--lift); padding-bottom: 1.1rem; transition: background-color .2s, border-color .2s; }
+:root[data-theme="dark"] .hm-tile:hover, :root[data-theme="dark"] .hm-tile:focus-visible { background: var(--raised); border-color: #8A7159; }
+:root[data-theme="dark"] .hm-tile > b, :root[data-theme="dark"] .hm-tile > span:last-child { padding-inline: 1rem; }
+:root[data-theme="dark"] .hm-pics { height: 148px; margin-bottom: .75rem; padding-top: 16px; background: var(--tray); border-radius: 9px 9px 0 0; }
+:root[data-theme="dark"] .hm-cols .hm-pics { height: 142px; }
+:root[data-theme="dark"] .hm-blue { background: var(--tray-blue); }
+:root[data-theme="dark"] .hm-plum { background: var(--tray-plum); }
+:root[data-theme="dark"] .hm-pics img { border-color: rgba(60,38,44,.22); box-shadow: 0 5px 14px rgba(52,30,38,.34); filter: brightness(.96); }
+
+:root[data-theme="dark"] .hm-tile b { font-size: 1.12rem; }
+:root[data-theme="dark"] .hm-cols > section { display: grid; grid-template-rows: auto 1fr; }
+
+/* ---------- file previews on the other pages: the same tray ---------- */
+:root[data-theme="dark"] .fcard .pic { background: var(--tray); }
+:root[data-theme="dark"] .fcard .pic img { filter: brightness(.96); }
+
+/* ---------- footer: the same wine as the banner ---------- */
+:root[data-theme="dark"] .site-footer { background: radial-gradient(80% 70% at 50% 100%, rgba(126,44,64,.42), transparent 70%), linear-gradient(180deg, #4C2131 0%, #3F2030 50%, #38242F 100%); }
+:root[data-theme="dark"] .vy-soc { background: #35202A; border-color: rgba(221,181,101,.5); }
+:root[data-theme="dark"] .vy-soc:hover, :root[data-theme="dark"] .vy-soc:focus-visible { background: #4B2C39; }
+:root[data-theme="dark"] .vy-foot-links a { color: #EBDCC8; }
+:root[data-theme="dark"] .vy-foot-links a:hover { color: #F0CB80; }
+:root[data-theme="dark"] .footer-legal { color: #D0BBA6; }
+
+@media (max-width: 700px) {
+  :root[data-theme="dark"] .hm-tiles, :root[data-theme="dark"] .hm-pair { gap: .7rem; }
+  :root[data-theme="dark"] .hm-tile { padding: 0; column-gap: 0; grid-template-columns: 112px 1fr; align-content: stretch; grid-template-rows: auto auto; overflow: hidden; }
+  :root[data-theme="dark"] .hm-tile > b { padding: .8rem .9rem 0; font-size: 1.05rem; }
+  :root[data-theme="dark"] .hm-tile > span:last-child { padding: .1rem .9rem .85rem; }
+  :root[data-theme="dark"] .hm-pics, :root[data-theme="dark"] .hm-cols .hm-pics { height: auto; min-height: 92px; margin: 0; padding-top: 12px; border-radius: 0; }
+  :root[data-theme="dark"] .hm-pics img, :root[data-theme="dark"] .hm-cols .hm-pics img { width: 54px; height: 76px; }
+  :root[data-theme="dark"] .hm-pics.hm-wide img { width: 88px; height: 64px; }
+  :root[data-theme="dark"] .hm-pics.hm-wide img + img { margin-left: -72px; }
+}
