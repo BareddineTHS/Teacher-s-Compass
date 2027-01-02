@@ -92,6 +92,25 @@ function build(book) {
       else M.files.push({ u: no, n: 0, kind, label: t, ppt: r[0] });
     });
   });
+  /* One-hour PowerPoints whose file name differs from the lesson's name, matched by hand (2 Jan 2027) from what
+     each one teaches: unit -> start of the deck's name -> lesson number(s). A deck for two lessons lists both. */
+  const BY_HAND = {
+    "Insight into English": {
+      1: { "Reading - Getting to Know": [1], "Reading - Many Stereotypes": [2], "Functions - Asking for, Giving": [3], "Vocabulary - Values": [4], "Writing - A Persuasive": [5], "Culture - Proverbs": [6], "Make Connections - Material": [7], "Grammar - Past Perfect": [8], "Vocabulary - Phrasal Verbs": [9] },
+      2: { "Reading - They Are Not Only": [1], "Functions - Expressing Wishes": [2], "Grammar - Conditional Type Three": [3], "Learner Training - Using Dictionaries": [5], "Writing - An Advertisement": [6], "Make Connections - What Is Philosophy": [7], "Grammar - Future Perfect": [8], "Review - Review and Evaluation": [10] } },
+    "Ticket to English 2": {
+      1: { "Vocabulary - Qualities of Youth": [1], "Reading - Young and Gifted": [2], "Listening & Speaking - Agreeing": [3], "Writing - Describing a Gifted": [5] },
+      2: { "Study Skills & Culture - Studying Vocabulary": [6] } },
+    "Gateway to English 1": {
+      1: { "Writing - Punctuation": [5], "Culture & Learner Training - World Heritage": [6], "Project Work - A Heritage": [7] },
+      2: { "Culture & Learner Training - Education in England": [6] } },
+    "Al Massar": {
+      1: { "Welcome to New Language - Dialogue One": [3], "Welcome to New Language - Dialogue Two": [4], "Function in English and Other Cultures": [10] },
+      2: { "Welcome to New Language - Dialogue One": [3], "Welcome to New Language - Dialogue Two": [4], "Reading and Writing - The King of Microsoft": [9] } },
+    "Visa to the World": {
+      1: { "Listening - Welcome to London": [6], "Listening - Maria's Aunt Amal": [12], "Listening - Guess Who": [18] },
+      2: { "Listening - Silvio": [6], "Listening - Sonia": [12], "Listening - Mary's Friday": [19], "Review - Units 1 and 2": [22] } }
+  };
   /* the one-hour PowerPoints ("PPT Realm" Drive, Units 1-2 so far): each goes into its lesson's box */
   let pp = 0, ppHit = 0;
   const P = (w.DRIVES || {}).ppt;
@@ -108,7 +127,12 @@ function build(book) {
       const L = byUnit[no] || [];
       const hit = L.find(l => l.key === k2) || L.find(l => k2.length > 8 && (l.key.includes(k2) || k2.includes(l.key)) && l.key.length > 8);
       if (hit && !M.files.some(f => f.u === no && f.n === hit.n && f.kind === "deck")) { ppHit++; M.files.push({ u: no, n: hit.n, kind: "deck", ppt: r[0] }); }
-      else M.files.push({ u: no, n: 0, kind: "deck", label: name, ppt: r[0] });
+      else {
+        const hand = ((BY_HAND[book.name] || {})[no] || {}), key = Object.keys(hand).find(k => name.toLowerCase().startsWith(k.toLowerCase()));
+        const to = key ? hand[key].filter(n => L.some(l => l.n === n) && !M.files.some(f => f.u === no && f.n === n && f.kind === "deck")) : [];
+        if (to.length) { ppHit++; to.forEach(n => M.files.push({ u: no, n, kind: "deck", ppt: r[0] })); }
+        else M.files.push({ u: no, n: 0, kind: "deck", label: name, ppt: r[0] });
+      }
     });
     if (bf >= 0) walk(bf, -1);
     if (pp) report.push("  " + book.name + ": one-hour PowerPoints in a lesson box " + ppHit + " of " + pp);
