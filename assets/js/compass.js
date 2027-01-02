@@ -3,7 +3,10 @@
    - tap, Enter or Space: day and night, as before (same saved choice, key tc-theme)
    - drag or flick the needle: it turns with the finger and swings back to north
    - with a mouse, the needle follows the pointer
-   - four hidden surprises: a full turn, pointing south, holding for the colours, the North Star at night
+   - eight hidden surprises: a full turn, pointing south, holding for the colours, the North Star at night,
+     a hard flick (lucky number), a turn backwards (a five-minute classroom idea), east and west (travel),
+     seven turns at night (the Plough)
+   - on Android phones the needle sways when the phone is tilted
    No library, no canvas, no timers running while nothing moves. Everything honours "reduce motion". */
 (function () {
   "use strict";
@@ -29,13 +32,13 @@
 
   /* ---------- small helpers: toast, sparkles, secrets ---------- */
   var toastTimer;
-  function toast(text, small) {
+  function toast(text, small, ms) {
     var t = document.getElementById("vyToast");
     if (!t) { t = document.createElement("div"); t.id = "vyToast"; t.className = "vy-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
     t.textContent = text;
     if (small) { var s = document.createElement("small"); s.className = "tc-toast-small"; s.textContent = small; t.appendChild(s); }
     t.classList.add("on");
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, small ? 3600 : 2200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, ms || (small ? 3600 : 2200));
   }
   function sparkle(el, n) {
     if (calm() || !el) return;
@@ -48,17 +51,42 @@
     }
     document.body.appendChild(box); setTimeout(function () { box.remove(); }, 1300);
   }
-  var SECRETS = ["turn", "south", "colour", "star"];
-  function found(name, line, el) {
-    var have = (get(EKEY) || "").split(",").filter(function (x) { return SECRETS.indexOf(x) > -1; });
+  var SECRETS = ["turn", "south", "colour", "star", "lucky", "rewind", "travel", "plough"];
+  function haveSecrets() { return (get(EKEY) || "").split(",").filter(function (x) { return SECRETS.indexOf(x) > -1; }); }
+  function medal() { root.classList.toggle("tc-navigator", haveSecrets().length === SECRETS.length); }
+  medal();
+  function found(name, line, el, ms) {
+    var have = haveSecrets();
     var isNew = have.indexOf(name) < 0;
     if (isNew) { have.push(name); set(EKEY, have.join(",")); }
     var all = have.length === SECRETS.length;
-    toast(line, isNew ? (all ? "All four secrets found. You know this compass well." : "Secret " + have.length + " of " + SECRETS.length + " found") : "");
+    toast(line, isNew ? (all ? "All eight secrets found. The star at the centre is gold now: you are a navigator." : "Secret " + have.length + " of " + SECRETS.length + " found") : "", ms);
+    if (isNew) medal();
     sparkle(el, isNew && all ? 18 : 10);
   }
   var NOTES = ["North found. Fair winds for your next lesson.", "Every good lesson starts with a direction.", "A full turn, and still pointing the right way.", "Lost in a unit? Start from the objective."];
   var noteAt = 0;
+  /* short activities that need no preparation, shown when the needle is turned backwards */
+  var IDEAS = ["Two truths and a lie: three sentences about yourself, the class finds the lie.",
+    "Word chain: say a word, the next student starts with its last letter.",
+    "Hot seat: one student faces the class, the others explain the word on the board.",
+    "Odd one out: four words on the board, pairs say which one does not belong and why.",
+    "Board race: two teams, one topic, one minute to write as many words as they can.",
+    "Running dictation: a sentence on the wall, one student reads it, the partner writes it.",
+    "Word tennis: two students, one topic, a word each in turn. No repeats, no pauses.",
+    "Exit question: nobody leaves before answering one question about today's lesson.",
+    "Three things: name three things you find in a kitchen. Ten seconds. Change the place.",
+    "Mime it: one student acts a verb from the lesson, the class makes the sentence."];
+  var ideaAt = Math.floor(Math.random() * IDEAS.length);
+
+  /* travel: a small link that appears when the needle is left on east or west */
+  var goTimer;
+  function travel(label, href, click) {
+    var g = document.getElementById("tcGo");
+    if (!g) { g = document.createElement("a"); g.id = "tcGo"; g.className = "tc-go"; document.body.appendChild(g); g.addEventListener("click", function (e) { if (g._click) { var t = document.querySelector(g._click); if (t) { e.preventDefault(); t.click(); } } g.classList.remove("on"); g.hidden = true; }); }
+    g.textContent = label; g.href = href; g._click = click || ""; g.hidden = false; void g.offsetWidth; g.classList.add("on");
+    clearTimeout(goTimer); goTimer = setTimeout(function () { g.classList.remove("on"); g.hidden = true; }, 7000);
+  }
 
   /* ---------- day and night (same behaviour and same saved key as voyage.js) ---------- */
   function isDark() { return root.getAttribute("data-theme") === "dark"; }
@@ -100,6 +128,7 @@
         o.addEventListener("click", function () { applyAccent(a[0]); set(AKEY, a[0]); mark(); lab.textContent = a[1]; });
         bar.appendChild(o);
       });
+      var cnt = document.createElement("small"); cnt.className = "tc-colours-n"; bar.appendChild(cnt);
       var x = document.createElement("button"); x.type = "button"; x.className = "tc-colours-x"; x.setAttribute("aria-label", "Close the colours"); x.textContent = "\u00d7";
       x.addEventListener("click", function () { closeColours(true); }); bar.appendChild(x);
       bar.addEventListener("keydown", function (e) {
@@ -110,7 +139,7 @@
       });
       document.body.appendChild(bar);
     }
-    bar._opener = opener; mark(); bar.hidden = false; void bar.offsetWidth; bar.classList.add("on");
+    bar._opener = opener; mark(); bar.querySelector(".tc-colours-n").textContent = haveSecrets().length + " of " + SECRETS.length + " secrets"; bar.hidden = false; void bar.offsetWidth; bar.classList.add("on");
   }
   function mark() { var cur = root.getAttribute("data-accent") || "gold"; [].forEach.call(bar.querySelectorAll("[role=radio]"), function (o) { var on = o.getAttribute("data-accent-pick") === cur; o.setAttribute("aria-checked", on ? "true" : "false"); o.tabIndex = on ? 0 : -1; }); }
   function closeColours(back) { if (!bar || bar.hidden) return; bar.classList.remove("on"); bar.hidden = true; if (back && bar._opener) bar._opener.focus(); }
@@ -150,6 +179,7 @@
         '<ellipse cx="115" cy="113" rx="7" ry="3.4" fill="#fff" opacity=".55" transform="rotate(-25 115 113)"/></svg>' +
       '<button type="button" class="tc-btn" aria-label="Compass. Switch between day mode and night mode" aria-pressed="false"></button>' +
       '<span class="tc-mode" aria-hidden="true"><svg class="tc-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8"/></g></svg><svg class="tc-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z"/></svg></span>' +
+      '<svg class="tc-plough" viewBox="-4 -4 40 92" aria-hidden="true" focusable="false"><path d="M18 82 L6 62 L9 49 L14 32 L30 28 L32 2 L10 0 L14 32"/>' + [[18, 82], [6, 62], [9, 49], [14, 32], [30, 28], [32, 2], [10, 0]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.4"/>'; }).join("") + '</svg>' +
       '<button type="button" class="tc-polaris" aria-label="The North Star"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill="currentColor" d="M0-11 C.8-3 3-.8 11 0 C3 .8 .8 3 0 11 C-.8 3 -3 .8 -11 0 C-3-.8 -.8-3 0-11Z"/></svg></button>';
     el.classList.add("tc-ready");
     return { rose: el.querySelector(".tc-rose"), btn: el.querySelector(".tc-btn"), polaris: el.querySelector(".tc-polaris"), sheen: el.querySelector(".tc-sheen") };
@@ -157,20 +187,44 @@
 
   function live(el) {
     var p = build(el), rose = p.rose, btn = p.btn;
-    var hovering = false, th = 0, om = 0, target = 0, raf = 0, last = 0, drag = null, turned = 0, eggDone = false, freeSpin = false, skipClick = false, holdTimer = 0, kbdTimer = 0, visible = true;
+    var lucky = 0, holdAt = 0, tilt = 0, hovering = false, th = 0, om = 0, target = 0, raf = 0, last = 0, drag = null, turned = 0, eggDone = false, freeSpin = false, skipClick = false, holdTimer = 0, kbdTimer = 0, visible = true;
     function draw() { rose.style.transform = "rotate(" + th.toFixed(2) + "deg)"; }
     function norm() { var k = Math.round(th / 360) * 360; th -= k; }
     function step(now) {
       var dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
-      if (freeSpin) { om -= om * 1.5 * dt; th += om * dt; count(om * dt); if (Math.abs(om) < 420) { freeSpin = false; norm(); } }
+      if (freeSpin) { om -= om * 1.5 * dt; th += om * dt; count(om * dt); if (Math.abs(om) < 420) { freeSpin = false; norm(); if (lucky === -1) pick(); } }
       else { var a = -62 * shortest(th - target) - 6.5 * om; om += a * dt; th += om * dt; }
       draw();
-      if (!freeSpin && Math.abs(shortest(th - target)) < 0.08 && Math.abs(om) < 0.8) { th = target; draw(); raf = 0; rose.style.willChange = ""; return; }
+      if (!freeSpin && Math.abs(shortest(th - target)) < 0.08 && Math.abs(om) < 0.8) { th = target; draw(); raf = 0; rose.style.willChange = ""; if (lucky > 0) said(); return; }
       raf = requestAnimationFrame(step);
     }
     function shortest(d) { if (!hovering) return d; return ((d + 180) % 360 + 360) % 360 - 180; }
     function run() { if (calm()) { th = target; om = 0; freeSpin = false; draw(); return; } if (!raf) { last = performance.now(); rose.style.willChange = "transform"; raf = requestAnimationFrame(step); } }
-    function count(d) { turned += d; if (!eggDone && Math.abs(turned) >= 360) { eggDone = true; found("turn", NOTES[noteAt++ % NOTES.length], el); } }
+    function count(d) {
+      var before = Math.floor(Math.abs(turned) / 360); turned += d;
+      if (Math.floor(Math.abs(turned) / 360) > before) plough();
+      if (eggDone || freeSpin || lucky || Math.abs(turned) < 360) return;
+      eggDone = true;
+      if (turned > 0) found("turn", NOTES[noteAt++ % NOTES.length], el);
+      else found("rewind", "Five-minute idea. " + IDEAS[ideaAt++ % IDEAS.length], el, 9000);
+    }
+    /* at night every full turn lights one star of the Plough; seven make the whole figure */
+    var ploughEl = el.querySelector(".tc-plough");
+    function showPlough() { var n = Math.min(7, +get("tc-plough") || 0); [].forEach.call(ploughEl.querySelectorAll("circle"), function (c, i) { c.classList.toggle("lit", i < n); }); ploughEl.classList.toggle("whole", n >= 7); }
+    function plough() {
+      if (!isDark()) return; var n = +get("tc-plough") || 0; if (n >= 7) return;
+      set("tc-plough", String(++n)); showPlough();
+      if (n === 7) setTimeout(function () { found("plough", "Seven stars: the Plough. In the real sky, its last two stars point to the North Star.", el, 6000); }, 900);
+    }
+    showPlough();
+    /* a hard flick: the needle stops on a number from 1 to 40, for choosing a student */
+    function pick() { lucky = 1 + Math.floor(Math.random() * 40); target = lucky * 9; if (target > 180) target -= 360; }
+    function said() {
+      var n = lucky; lucky = 0; holdAt = performance.now() + 2600;
+      found("lucky", "The needle picked number " + n + ". Their turn to answer.", el, 5000);
+      setTimeout(function () { if (!drag && !hovering) { target = 0; run(); } }, 2600);
+    }
+    function spinLucky() { if (calm()) { lucky = 1 + Math.floor(Math.random() * 40); said(); return; } lucky = -1; eggDone = true; freeSpin = true; om = 1500 + Math.random() * 900; run(); }
     function angleAt(e) { var r = el.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI; }
     function sheen() { if (calm()) return; p.sheen.classList.remove("go"); void p.sheen.getBoundingClientRect(); p.sheen.classList.add("go"); }
 
@@ -179,7 +233,7 @@
 
     btn.addEventListener("pointerdown", function (e) {
       if (e.button) return;
-      hovering = false; norm(); drag = { a: angleAt(e), x: e.clientX, y: e.clientY, moved: false, t: performance.now(), va: 0 };
+      hovering = false; lucky = 0; norm(); drag = { a: angleAt(e), x: e.clientX, y: e.clientY, moved: false, t: performance.now(), va: 0 };
       turned = 0; eggDone = false; freeSpin = false; skipClick = false;
       try { btn.setPointerCapture(e.pointerId); } catch (err) {}
       clearTimeout(holdTimer);
@@ -205,9 +259,15 @@
         found("south", "A compass that points south? Only on exam day.", el);
         om = (rest < 180 ? 1 : -1) * 240; norm(); setTimeout(run, calm() ? 0 : 700); return;
       }
+      var side = Math.abs(rest - 90) < 22 ? "e" : Math.abs(rest - 270) < 22 ? "w" : "";
+      if (Math.abs(d.va) < 300 && side) { east(side); om = 0; norm(); setTimeout(run, calm() ? 0 : 900); return; }
       om = Math.max(-2600, Math.min(2600, d.va));
-      if (Math.abs(om) > 520 && !calm()) freeSpin = true; else norm();
+      if (Math.abs(om) > 900 && !calm()) { freeSpin = true; lucky = -1; } else if (Math.abs(om) > 520 && !calm()) freeSpin = true; else norm();
       run();
+    }
+    function east(side) {
+      if (side === "e") { found("travel", "East, where the day begins: the lessons.", el); travel("Go to the lessons \u2192", "#teachers"); }
+      else { found("travel", "West, where the day ends: plan your week.", el); travel("Open My week \u2192", "#home", "[data-my-week]"); }
     }
     btn.addEventListener("pointerup", release); btn.addEventListener("pointercancel", release);
     var hoverFine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -224,6 +284,7 @@
     btn.addEventListener("keydown", function (e) {
       var k = e.key;
       if (k === "c" || k === "C") { e.preventDefault(); found("colour", "Hidden colours. Pick the one you like.", el); openColours(btn); setTimeout(function () { var f = bar.querySelector('[aria-checked="true"]'); if (f) f.focus(); }, 30); return; }
+      if (k === "r" || k === "R") { e.preventDefault(); turned = 0; spinLucky(); return; }
       var d = (k === "ArrowRight" || k === "ArrowDown") ? 30 : (k === "ArrowLeft" || k === "ArrowUp") ? -30 : 0;
       if (!d) return; e.preventDefault();
       if (!kbd) { turned = 0; eggDone = false; }
@@ -232,7 +293,8 @@
       kbdTimer = setTimeout(function () {
         var rest = ((kbd % 360) + 360) % 360; kbd = 0;
         if (rest === 180) found("south", "A compass that points south? Only on exam day.", el);
-        setTimeout(function () { th = ((th % 360) + 540) % 360 - 180; target = 0; run(); }, rest === 180 && !calm() ? 700 : 0);
+        if (rest === 90) east("e"); if (rest === 270) east("w");
+        setTimeout(function () { th = ((th % 360) + 540) % 360 - 180; target = 0; run(); }, rest % 90 === 0 && rest && !calm() ? 800 : 0);
       }, 1300);
     });
 
@@ -246,7 +308,16 @@
 
     /* now and then the needle trembles, like a real one. Only while it is on screen. */
     if (window.IntersectionObserver) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(el);
-    setInterval(function () { if (visible && !document.hidden && !drag && !raf && !calm() && !kbd && target === 0) { om = 46; run(); } }, 11000);
+    /* Android phones: the needle leans a little when the phone is tilted. An iPhone sends nothing until a page asks for permission; we never ask, so there the needle simply stays still. */
+    if (window.DeviceOrientationEvent && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+      window.addEventListener("deviceorientation", function (e) {
+        if (e.gamma == null || calm() || !visible || drag || kbd || lucky || freeSpin || performance.now() < holdAt) return;
+        var t = Math.max(-24, Math.min(24, e.gamma * 0.55));
+        if (Math.abs(t - tilt) < 1.5) return;
+        tilt = t; target = t; run();
+      });
+    }
+    setInterval(function () { if (visible && !document.hidden && !drag && !raf && !calm() && !kbd && !lucky && Math.abs(target - tilt) < 0.01) { om = 46; run(); } }, 11000);
   }
 
   function start() {

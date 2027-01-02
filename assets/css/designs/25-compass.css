@@ -100,3 +100,24 @@ body:has(.tc-colours.on) .vy-toast { bottom: 196px; }
 @media (prefers-reduced-motion: reduce) {
   .tc-face, .tc-nglow, .tc-mode, .tc-mode svg, .tc-colours { transition: none; }
 }
+
+/* ---------- more secrets (January 2027): the Plough, travel link, colours counter, gold star ---------- */
+.vy-toast { width: max-content; }
+/* the Plough stands in the sky beside the North Star and points at it; seen only at night, star by star */
+.tc-plough { position: absolute; left: 84%; top: -4%; height: 32%; width: auto; aspect-ratio: 40 / 92; display: none; fill: #FFF4D2; pointer-events: none; overflow: visible; }
+:root[data-theme="dark"] .tc-plough { display: block; }
+.tc-plough path { fill: none; stroke: #FFF4D2; stroke-width: 1; }
+@media (max-width: 700px) { .tc-plough { left: 62%; top: 109%; height: 60px; } }
+.tc-plough circle { opacity: 0; transition: opacity .8s ease; }
+.tc-plough circle.lit { opacity: 1; }
+.tc-plough path { opacity: 0; transition: opacity 1.2s ease .3s; }
+.tc-plough.whole path { opacity: .55; }
+.tc-navigator .tc-hubstar { fill: url(#tcGl); }
+.tc-go { position: fixed; left: 50%; bottom: 132px; z-index: 301; transform: translate(-50%, 12px); opacity: 0; padding: .7rem 1.25rem; border-radius: 999px; background: var(--star); color: #2B1A14; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 12px 30px rgba(0,0,0,.4); transition: opacity .22s ease, transform .22s ease; }
+.tc-go[hidden] { display: none; }
+.tc-go.on { opacity: 1; transform: translate(-50%, 0); }
+.tc-go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+body:has(.tc-go.on) .vy-toast { bottom: 196px; }
+.tc-colours-n { font-size: .74rem; color: #E0CDAE; white-space: nowrap; }
+@media (max-width: 430px) { .tc-colours { gap: .4rem; padding-left: .8rem; } .tc-colours [role="radio"] { width: 30px; height: 30px; } .tc-colours-n { display: none; } .tc-colours b { min-width: 0; font-size: .8rem; } }
+@media (prefers-reduced-motion: reduce) { .tc-plough circle, .tc-plough path, .tc-go { transition: none; } }
