@@ -1,0 +1,57 @@
+/* Teacher's Compass: the site's menu on the exam page and the two makers. See assets/js/sitebar.js. */
+.tcb { --tcb-brown: #3D2A22; --tcb-cream: #F8EBD2; --tcb-soft: #F1E5CC; --tcb-gold: #D4AF5A; font-family: Lato, "Segoe UI", system-ui, sans-serif; }
+.tcb a { text-decoration: none; }
+.tcb-nav a, .tcb-group-btn { font: 700 .95rem/1.6 Lato, "Segoe UI", system-ui, sans-serif; color: var(--tcb-soft); }
+.tcb-group-btn { border: 0; background: none; cursor: pointer; }
+.tcb-btn { display: inline-flex; align-items: center; gap: .4rem; font: 700 .95rem Lato, "Segoe UI", system-ui, sans-serif; color: var(--tcb-cream); background: transparent; border: 1px solid rgba(248, 235, 210, .4); padding: .42rem .75rem; border-radius: 6px; cursor: pointer; }
+.tcb-btn:hover, .tcb-btn[aria-expanded="true"] { background: rgba(248, 235, 210, .12); }
+
+/* ----- the list that drops down (phones everywhere, and the makers on every screen) ----- */
+.tcb-nav { display: none; }
+.tcb-nav.open { display: flex; flex-direction: column; position: absolute; z-index: 90; left: 0; right: 0; top: 100%; max-height: calc(100vh - 60px); overflow: auto; padding: .4rem .8rem 1rem; background: var(--tcb-brown); border-bottom: 3px double var(--tcb-gold); box-shadow: 0 18px 30px rgba(0, 0, 0, .35); }
+.tcb-nav a { display: block; padding: .45rem .7rem; border-radius: 6px; }
+.tcb-nav a:hover { background: rgba(248, 235, 210, .12); color: var(--tcb-cream); }
+.tcb-nav a[aria-current="page"] { color: var(--tcb-gold); box-shadow: inset 3px 0 0 var(--tcb-gold); border-radius: 0; }
+.tcb-group { display: contents; }
+.tcb-group-btn { display: block; width: 100%; margin-top: .5rem; padding: .7rem .7rem .15rem; border-top: 1px solid rgba(248, 235, 210, .16); text-align: left; font-size: .82rem; color: var(--tcb-gold); pointer-events: none; }
+.tcb-list { display: contents; }
+
+/* ----- the whole header (exam page) ----- */
+.tcb-full { position: sticky; top: 0; z-index: 50; background: var(--tcb-brown); color: var(--tcb-cream); border-bottom: 3px double var(--tcb-gold); }
+.tcb-row { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 64px; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.tcb-brand { display: flex; align-items: center; gap: .6rem; margin-right: auto; color: var(--tcb-cream); font: 500 1.25rem "Libre Baskerville", Georgia, serif; letter-spacing: -.01em; white-space: nowrap; }
+.tcb-brand svg { width: 42px; height: 42px; flex: none; color: var(--tcb-cream); }
+.tcb-brand b { font-weight: 800; }
+@media (min-width: 1101px) {
+  .tcb-full .tcb-btn, .tcb-full .tcb-home { display: none; }
+  .tcb-full .tcb-nav { display: flex; align-items: center; gap: .3rem; position: static; padding: 0; overflow: visible; box-shadow: none; border: 0; background: none; flex-direction: row; max-height: none; }
+  .tcb-full .tcb-nav a, .tcb-full .tcb-group-btn { padding: .55rem .6rem; white-space: nowrap; }
+  .tcb-full .tcb-nav > a[aria-current="page"], .tcb-full .tcb-has > .tcb-group-btn { color: var(--tcb-gold); box-shadow: inset 0 -2px 0 var(--tcb-gold); border-radius: 0; }
+  .tcb-full .tcb-group { display: block; position: relative; }
+  .tcb-full .tcb-group-btn { display: inline-flex; align-items: center; gap: .3rem; width: auto; margin: 0; border: 0; border-radius: 6px; font-size: .95rem; color: var(--tcb-cream); pointer-events: auto; }
+  .tcb-full .tcb-group-btn::after { content: ""; width: 7px; height: 7px; margin-left: .15rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+  .tcb-full .tcb-group-btn:hover, .tcb-full .tcb-group.open .tcb-group-btn { background: rgba(248, 235, 210, .1); }
+  .tcb-full .tcb-list { display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 240px; padding: .4rem; border-radius: 10px; border: 1px solid rgba(248, 235, 210, .3); background: var(--tcb-brown); box-shadow: 0 14px 30px rgba(0, 0, 0, .35); z-index: 60; }
+  .tcb-full .tcb-group.open .tcb-list { display: grid; }
+  .tcb-full .tcb-list a { padding: .6rem .8rem; }
+  .tcb-full .tcb-list a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--tcb-gold); }
+  .tcb-full .tcb-search { margin-left: .4rem; padding: .4rem .9rem !important; border: 1px solid rgba(248, 235, 210, .3); background: rgba(248, 235, 210, .08); color: var(--tcb-cream); }
+}
+@media (max-width: 1100px) { .tcb-row { min-height: 44px; } .tcb-brand { font-size: 1.08rem; } .tcb-brand svg { width: 36px; height: 36px; } }
+
+/* the page's own bar becomes a quiet second line under the site header */
+.tcb-on-full header.bar.tcb-sub { position: static; background: #FFFBF1; color: #2B1A14; border-bottom: 1px solid #E3D6BC; padding: 4px max(16px, calc((100vw - 1088px) / 2)); }
+.tcb-on-full header.bar.tcb-sub .brand { color: #7A1F2B; pointer-events: none; }
+.tcb-on-full header.bar.tcb-sub .brand svg, .tcb-on-full header.bar.tcb-sub .brand small { display: none; }
+.tcb-on-full header.bar.tcb-sub .brand b { color: #2B1A14; }
+.tcb-on-full header.bar.tcb-sub .jump a { color: #7A1F2B; }
+.tcb-on-full header.bar.tcb-sub .jump a:hover { background: rgba(122, 31, 43, .08); }
+
+/* ----- one Menu button in a maker's own bar ----- */
+.tcb-on-mini header.bar { position: sticky; }
+.tcb-on-mini header.bar .brand { margin-right: 0; }
+.tcb-mini { margin-right: auto; }
+.tcb-mini .tcb-btn { padding: .34rem .6rem; font-size: .88rem; }
+.tcb-mini .tcb-nav.open { left: 0; right: auto; width: min(320px, 100vw); border-right: 1px solid rgba(248, 235, 210, .25); border-radius: 0 0 10px 0; }
+@media (max-width: 760px) { .tcb-mini .tcb-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tcb-mini .tcb-btn { padding: .4rem .5rem; } }
+@media print { .tcb, .tcb-btn { display: none !important; } }

@@ -58,7 +58,7 @@ window.SITE = {
      taken from "contact" above. Empty title = no note. */
   officeHelp: {
     title: "No PowerPoint or Word?",
-    text: "Write to me on WhatsApp or Instagram and I will help you. The files also open for free in PowerPoint and Word for the web with a Microsoft account, or in Google Slides and Google Docs."
+    text: "The files open for free in Google Slides and Google Docs. Still stuck? Write to me and I will help you."
   },
 
   /* ---- Donations ----
