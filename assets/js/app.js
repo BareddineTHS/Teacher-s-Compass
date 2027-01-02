@@ -435,7 +435,8 @@
         partTile("All materials", parts.folder, b.folder) +
         partTile("Student's Book", parts.studentsBook, b.studentsBook) +
         partTile("Teacher's Book", parts.teachersBook, b.teachersBook) +
-        partTile("Workbook", parts.workbook, b.workbook) +
+        /* some books have no workbook at all (Insight, Al Massar): no empty tile for them */
+        (parts.workbook >= 0 || directLink(b.workbook).kind !== "none" ? partTile("Workbook", parts.workbook, b.workbook) : "") +
         partTile("Official audio", parts.audio, b.audio) +
         partTile("Annual planning", parts.annualPlanning, b.annualPlanning) +
       "</div>";
