@@ -8,7 +8,7 @@
       pics: ["exam/thumbs/practice-passive-voice.webp", "exam/thumbs/2023-sciences-normal.webp", "exam/thumbs/practice-writing-article.webp"],
       books: { level: "2BAC", badge: "Exam", text: "National exam: past papers, keys and practice" } },
     { key: "portfolio", menu: "Portfolio", href: "portfolio/index.html", title: "Make your teaching portfolio",
-      text: "Pick one of ten designs, fill it in, download the PDF or the PowerPoint.", button: "Open the portfolio maker",
+      text: "Pick one of eleven designs, fill it in, download the PDF or the PowerPoint.", button: "Open the portfolio maker",
       pics: ["portfolio/designs/riad-hs/thumb.jpg", "portfolio/designs/journey-hs/thumb.jpg", "portfolio/designs/edition-hs/thumb.jpg"],
       pointers: { applicants: "Preparing your file? Make your teaching portfolio here.", crmef: "Your training portfolio: pick a design, fill it in, download it." } },
     { key: "recordbook", menu: "Record book", href: "record-book/index.html", title: "Make your record book",
