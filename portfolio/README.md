@@ -23,7 +23,7 @@ The machine that runs the exporter needs LibreOffice, poppler and the fonts abov
 
 ## The PowerPoint files
 
-They belong in the GitHub release with the tag `portfolio-powerpoints`, not in the website: 22 files with Loom (20 of them are there now, the two Loom files go up when Loom goes live), of
+They belong in the GitHub release with the tag `portfolio-powerpoints`, not in the website: 22 files, of
 11 to 22 MB would fill a third of GitHub Pages' 1 GB. `pptxUrl` in `app.js` makes the links.
 File names there: every space, bracket or dash becomes one hyphen, for example
 `Portfolio template - Edition (High school).pptx` is `Portfolio-template-Edition-High-school.pptx`.

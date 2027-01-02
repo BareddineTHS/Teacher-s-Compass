@@ -1596,7 +1596,6 @@
   }
   var galLv = '';
   var NOPH = /^(Letter|Shapes|Journal|Horizon|Stars)$/;       // designs made for teachers who add no photos
-  var NOFILE = /^(Loom)$/;       // designs whose PowerPoint is not on the GitHub release yet: no button. Take the name out once both files are there.
   function showGallery() {
     $('#gallery').hidden = false; $('#editor').hidden = true; $('#tools').hidden = true; $('#ctx').hidden = true;
     $('#resume').hidden = !state;
@@ -1617,7 +1616,6 @@
       var kids = [img, h('div', {}, [h('h2', {}, [d.name]), h('span', { 'class': 'lv' }, [NOPH.test(d.name) ? 'A photo only if you want one' : 'Two photos of you'])])];
       if (state && state.design === d.key) kids.push(h('span', { 'class': 'now' }, ['✓ Your portfolio uses this design']));
       kids.push(go);
-      if (NOFILE.test(d.name)) d.pptx = '';
       var lite = window.PF_FILES && !window.PF_FILES[d.key + '/' + d.pptx];   // preview file packed without the PowerPoints
       if (d.pptx && lite) {
         var pb = h('button', { type: 'button', 'class': 'btn line' }, ['Download the PowerPoint']);
