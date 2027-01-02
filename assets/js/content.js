@@ -87,7 +87,7 @@ window.SITE = {
   formsEmail: "badreddine.ousfouri19@gmail.com",
   /* Teacher uploads: the web app address of the Google script that saves them in a private
      Drive folder. While it is empty the form says that sharing opens soon and sends nothing. */
-  forumScript: "",
+  forumScript: "https://script.google.com/macros/s/AKfycbyfiF0pdddUnhQ7SJ-UasS9PARN_QjZYJXJUBnRB3ZKX0l-FXymJyv8z49sHrooHHIT/exec",
 
   /* ---- Comments (htmlcommentbox.com) ----
      Anyone can comment. To delete one: sign in at htmlcommentbox.com with the
