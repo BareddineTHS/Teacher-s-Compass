@@ -42,6 +42,9 @@
   /* ---------- one file as a card ---------- */
   function main(f) { return f.pdf ? [f.pdf, "pdf"] : f.ppt ? [f.ppt, "pptx"] : f.docx ? [f.docx, "docx"] : f.mp3 ? [f.mp3, "mp3"] : null; }
   function dl(id) { return TC().fileUrl(id, ""); }
+  /* own covers (assets/thumbs, listed in thumbs-data.js) come before the picture Google makes */
+  var OWN = null;
+  function thumb(id) { if (!OWN) { OWN = {}; (window.OWN_THUMBS || []).forEach(function (x) { OWN[x] = 1; }); } return OWN[id] ? "assets/thumbs/" + id + ".webp" : "https://lh3.googleusercontent.com/d/" + id + "=w400-rw"; }
   function card(o) {
     /* o: { f, step, kind, note, title, levels } */
     var f = o.f, m = main(f); if (!m) return "";
@@ -50,7 +53,7 @@
     var attrs = ' data-view="' + esc(id) + '" data-ext="' + ext + '" data-name="' + esc(o.title) + '" data-title="' + esc(o.title) + '"' + (both ? ' data-ppt="' + esc(dl(f.ppt)) + '"' : "");
     var href = esc(TC().viewUrl(id, ext, "view"));
     var pic = '<span class="pic pic-' + shape + '"><svg class="pic-tile" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ART[shape] + "</svg>" +
-      (shape === "audio" ? "" : '<img src="https://lh3.googleusercontent.com/d/' + esc(id) + '=w400-rw" data-thumb="' + esc(id) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">') +
+      (shape === "audio" ? "" : '<img src="' + esc(thumb(id)) + '" data-thumb="' + esc(id) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">') +
       '<span class="ext ext-' + (both ? "pdf" : ext) + '">' + badge + "</span></span>";
     var acts;
     if (ext === "docx" || ext === "mp3") {
