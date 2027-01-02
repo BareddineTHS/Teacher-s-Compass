@@ -8,6 +8,8 @@
 <meta name="description" content="Make your own teacher's record book online: pick a design, type your name, your school and your classes, then download it as a PDF in A4 or A3. Nothing leaves your device.">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="../assets/maker/guide.css">
+<script>/* day or night, the same choice as on the website */try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tc-theme')==='dark'?'dark':'light')}catch(e){}</script>
 </head>
 <body>
 
@@ -18,9 +20,12 @@
   </a>
   <nav class="tools" id="tools" hidden>
     <button type="button" class="btn ghost" data-act="designs">Designs</button>
-    <button type="button" class="btn gold" data-act="pdf">Download PDF</button>
+    <button type="button" class="btn gold" data-act="pdf"><span class="w">Download </span>PDF</button>
     <button type="button" class="btn ghost more" data-act="more" aria-haspopup="true">My work <span aria-hidden="true">▾</span></button>
   </nav>
+  <button type="button" class="mode" id="mode" role="switch" aria-checked="false" aria-label="Night mode">
+    <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8L13 13M13 3l-1.2 1.2M4.2 11.8L3 13"/></svg>
+    <svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.2 1.8a6.4 6.4 0 1 0 8 8A5.4 5.4 0 0 1 6.2 1.8z"/></svg><i></i></button>
   <div class="menu pdf" id="pdfMenu" hidden>
     <span class="menu-h">Paper size</span>
     <div class="seg"><button type="button" data-size="a4" class="on"><b>A4</b> · normal</button><button type="button" data-size="a3"><b>A3</b> · large</button></div>
@@ -37,6 +42,8 @@
     <button type="button" data-act="reset" class="danger">Start again from empty</button>
   </div>
 </header>
+
+<nav class="trail" id="trail" aria-label="Your steps" hidden></nav>
 
 <!-- choose a design -->
 <main class="gallery" id="gallery" hidden>
@@ -59,11 +66,13 @@
 <p class="cut" id="cutTop" role="status" hidden></p>
     <div id="sheets"></div>
   </section>
+  <aside class="left" id="left" aria-label="What is left" hidden></aside>
 </main>
+<div class="nextbar" id="nextbar" hidden></div>
 <nav class="tabs" id="tabs" hidden>
   <button type="button" data-tab="panel" class="on">Fill in</button>
   <button type="button" data-tab="preview">See my pages</button>
-  <button type="button" data-act="pdf" class="dl">Download</button>
+  <button type="button" class="dl" id="tabNext" data-gn>Next ›</button>
 </nav>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="modal-box" id="modalBox"></div></div>
@@ -74,6 +83,7 @@
 <script src="engine.js"></script>
 <script src="themes.js"></script>
 <script src="book.js"></script>
+<script src="../assets/maker/guide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

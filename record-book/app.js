@@ -100,6 +100,7 @@
     clearTimeout(renderT); renderT = setTimeout(renderPreview, 220);
     if (structure) renderPanel();
     else sums();
+    if (guide) guide.soon();
   }
   window.addEventListener('pagehide', function () { if (saveT) saveNow(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && saveT) saveNow(); });
@@ -141,6 +142,7 @@
   function showGallery() {
     $('gallery').hidden = false; $('editor').hidden = true; $('tabs').hidden = true; $('tools').hidden = true; closeMenus();
     $('resume').hidden = !S.started;
+    if (guide) guide.update();
     $('cards').innerHTML = RB.themes.map(function (t, i) {
       return '<article class="card" style="animation-delay:' + (i * 50) + 'ms"><button type="button" class="cov" data-pick="' + t.key + '" aria-label="Use the ' + t.name + ' design">' + coverSvg(t.key, true) + '</button>' +
         '<span class="tag">' + (t.photo ? 'With photographs' : t.bw ? 'Black and white, picture optional' : 'Picture optional') + '</span><h2>' + t.name + '</h2><p>' + h(t.blurb) + '</p>' +
@@ -151,11 +153,13 @@
   function showEditor() {
     $('gallery').hidden = true; $('editor').hidden = false; $('tabs').hidden = false; $('tools').hidden = false;
     renderPanel(); renderPreview(); window.scrollTo(0, 0);
+    if (guide) guide.update();
     ensurePhotos(S.theme, ['part'], false).then(function (got) { if (got) renderPreview(); }, function () {});
   }
 
   /* ------------------------------------------------------------ the form */
   var openSteps = { you: true };
+  var AFTER = { design: ['you', 'you and your school'], you: ['classes', 'my classes'], classes: ['tt', 'timetable'], tt: ['pages', 'pages'], pages: ['get', 'download'] };
   function field(label, key, o) {
     o = o || {};
     var v = key.split('.').reduce(function (a, k) { return a[k]; }, S);
@@ -172,7 +176,7 @@
     return '<div class="num-row"><span>' + label + (small ? '<small data-small="' + key + '">' + small + '</small>' : '') + '</span><span class="stepper"><button type="button" data-step="' + key + '" data-d="' + (-inc) + '" data-min="' + min + '" data-max="' + max + '" aria-label="Fewer">−</button><output data-out="' + key + '">' + v + '</output><button type="button" data-step="' + key + '" data-d="' + inc + '" data-min="' + min + '" data-max="' + max + '" aria-label="More">+</button></span></div>';
   }
   function step(id, n, title, body) {
-    return '<details class="step" data-step-id="' + id + '"' + (openSteps[id] ? ' open' : '') + '><summary><span class="num">' + n + '</span>' + title + '<span class="sum" data-sum="' + id + '"></span></summary><div class="body">' + body + '</div></details>';
+    return '<details class="step" data-step-id="' + id + '"' + (openSteps[id] ? ' open' : '') + '><summary><span class="num" data-num="' + id + '"></span>' + title + '<span class="sum" data-sum="' + id + '"></span></summary><div class="body">' + body + (AFTER[id] ? '<button type="button" class="btn gold step-next" data-act="open-' + AFTER[id][0] + '">Next: ' + AFTER[id][1] + ' ›</button>' : '') + '</div></details>';
   }
   function classCard(c, i) {
     return '<div class="cls" data-cls="' + c.id + '"><div class="cls-head"><b>Class ' + (i + 1) + '</b><button type="button" class="link" data-del="' + c.id + '">Remove</button></div>' +
@@ -183,7 +187,7 @@
       '<div class="clean" data-clean="' + c.id + '" hidden><b>The names as they will be printed</b><ol></ol></div></div>';
   }
   function ttGrid() {
-    if (!S.classes.length) return '<p class="hint">Add your classes in step 3 first. Then tap the hours here to place each class. Or leave the timetable empty and fill it in by hand after printing.</p>';
+    if (!S.classes.length) return '<p class="hint">Add your classes first, under “My classes and students”. Then tap the hours here to place each class. Or leave the timetable empty and fill it in by hand after printing.</p>';
     var slots = RB.SLOTS[S.slots] || RB.SLOTS.b, names = {}, o = '<table class="grid-tt"><tr><th></th>' + RB.DAYS.map(function (d) { return '<th>' + d.slice(0, 3) + '</th>'; }).join('') + '</tr>';
     S.classes.forEach(function (c) { names[c.id] = c.name || 'Class'; });
     for (var s = 0; s < 8; s++) {
@@ -208,7 +212,7 @@
       field('School', 't.school', { ph: 'Ibn Khaldoun High School' }) +
       field('Provincial directorate', 't.dir', { ph: 'Provincial Directorate of …' }) +
       field('Regional academy', 't.acad', { ph: 'Regional Academy of …' }) +
-      '<div class="row2">' + field('School year', 'year', { options: years }) + field('Ministry logo', 'logo', { options: [['fr', 'Arabic and French'], ['am', 'Arabic and Amazigh'], ['none', 'No logo']] }) + '</div>' +
+      '<div class="row2 logo">' + field('School year', 'year', { options: years }) + field('Ministry logo', 'logo', { options: [['fr', 'Arabic and French'], ['am', 'Arabic and Amazigh'], ['none', 'No logo']] }) + '</div>' +
       '<p class="grp">For the information card</p>' +
       '<div class="row2">' + field('Town or commune', 't.city') + field('Professional number (PPR)', 't.ppr') + '</div>' +
       '<div class="row2">' + field('Date of recruitment', 't.recruit') + field('Grade and step', 't.grade') + '</div>' +
@@ -226,9 +230,9 @@
       field('Lessons on each page', 'p.layout', { options: layoutOptions() }) +
       stepper('Pages', 'p.daily', 0, MAXDAILY, 10, ' ') +
       '<div class="suggest" id="dailyTip"></div>' +
-      tick('Boxes for the headteacher\'s and the inspector\'s visas', 'p.visas') +
+      tick('Boxes for the inspector\'s remarks, the headmaster\'s remarks and my own notes', 'p.visas') +
       '<p class="grp">The teacher</p>' +
-      tick('Information card', 'p.info') + tick('School calendar', 'p.calendar') + tick('Holidays', 'p.holidays') + tick('Timetable and classes', 'p.timetable') + tick('Yearly plan, two semesters for each level', 'p.plan', 'The levels come from your classes in step 3.') + (S.classes.some(function (c) { return (c.level || c.book || '').trim(); }) ? '' : stepper('Levels I teach', 'p.planSets', 1, 6, 1, 'One yearly plan for each')) + tick('Classroom rules', 'p.rules') + tick('Meetings and leave', 'p.meetings') + tick('Inspector\'s visits and headteacher\'s visas', 'p.visits') +
+      tick('Information card', 'p.info') + tick('School calendar', 'p.calendar') + tick('Holidays', 'p.holidays') + tick('Timetable and classes', 'p.timetable') + tick('Yearly plan, two semesters for each level', 'p.plan', 'The levels come from your classes in step 3.') + (S.classes.some(function (c) { return (c.level || c.book || '').trim(); }) ? '' : stepper('Levels I teach', 'p.planSets', 1, 6, 1, 'One yearly plan for each')) + tick('Classroom rules', 'p.rules') + tick('Meetings and leave', 'p.meetings') + tick('Inspector\'s visits and headmaster\'s remarks', 'p.visits') +
       '<p class="grp">My classes</p>' +
       tick('Class lists', 'p.lists') + tick('Attendance registers', 'p.attendance') + stepper('Attendance sheets', 'p.attSheets', 1, 4, 1, 'For each class, each semester. One sheet holds 30 lessons.') + tick('Marks sheets', 'p.grades') + stepper('Tests each semester', 'p.tests', 2, 4, 1, '') +
       '<p class="grp">Assessment</p>' +
@@ -283,6 +287,8 @@
   function sums() {
     function set(id, t) { var e = document.querySelector('[data-sum="' + id + '"]'); if (e) e.textContent = t; }
     set('design', theme().name);
+    var D = done();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-num]'), function (e) { var k = e.dataset.num, ok = k === 'design' || (k === 'classes' ? D.classes && D.lists : D[k]); e.className = 'num ' + (ok ? 'done' : 'open'); e.textContent = ok ? '✓' : k === 'get' ? '↓' : ''; });
     set('you', [S.t.title, S.t.name].filter(Boolean).join(' '));
     var ns = totalStudents();
     set('classes', S.classes.length ? S.classes.length + (S.classes.length === 1 ? ' class' : ' classes') + (ns ? ', ' + ns + ' students' : '') : 'None yet');
@@ -362,7 +368,7 @@
     openSteps[id] = e.target.open;
     if (!e.target.open || !JUMP[id] || !built || innerWidth <= 860 || !userToggled) return;
     for (var i = 0; i < built.sheets.length; i++) if (JUMP[id].test(built.sheets[i].label)) {
-      var el = $('sheets').children[i]; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 76, behavior: 'smooth' });
+      var el = $('sheets').children[i]; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (innerWidth >= 1200 ? 134 : 76), behavior: 'smooth' });
       break;
     }
   }, true);
@@ -446,7 +452,7 @@
         return saveFile(name, blob).then(function () { return blob; });
       }).then(function (blob) {
         $('pdfNote').textContent = 'Done: ' + b.pages.length + ' pages, ' + (blob.size / 1048576 < 0.1 ? Math.round(blob.size / 1024) + ' KB' : (blob.size / 1048576).toFixed(1) + ' MB') + '. Look in your downloads.';
-        toast('Your record book is in your downloads.');
+        toast('Your record book is in your downloads.'); guide.got();
       }).catch(function (e) {
         $('pdfNote').textContent = e && e.code ? (e.code === 'declined' ? 'Not saved: you closed the save box.' : 'The file could not be saved from this view. Open the page in your browser and try again.') : 'The PDF could not be made on this device. Try another browser, such as Chrome.';
         console.error(e);
@@ -481,6 +487,7 @@
       Array.prototype.forEach.call(pm.querySelectorAll('[data-size]'), function (b) { b.classList.toggle('on', b.dataset.size === S.size); });
       var bb = RB.build(view()); cutNote(bb.cuts); $('pdfCount').textContent = '· ' + bb.pages.length + ' pages';
     }
+    else if (/^open-/.test(a)) openStep(a.slice(5), true);
     else if (a === 'pdf-go') download();
     else if (a === 'add-class') { S.classes.push({ id: 'c' + (S.nextId++), name: '', level: '', book: '', students: '' }); S.started = true; openSteps.classes = true; changed(true); var last = document.querySelector('.cls:last-of-type input'); if (last) last.focus(); }
     else if (a === 'photo') { picFor = ''; $('filePhoto').click(); }
@@ -496,7 +503,7 @@
     else if (a === 'reset') {
       closeMenus();
       ask('Start again from empty?', 'This removes everything you typed here, your classes and your student lists, from this device. It cannot be undone.', 'Remove everything', function () {
-        clearTimeout(saveT); saveT = null; S = defaults(); delete RBE.images.photo;
+        clearTimeout(saveT); saveT = null; S = defaults(); delete RBE.images.photo; guide.reset();
         try { localStorage.removeItem('tc-recordbook-lite'); } catch (e) { /* */ }
         DB.clear().then(function () { if (chan) chan.postMessage('saved'); showGallery(); });
       });
@@ -570,11 +577,59 @@
     });
   });
 
+  /* ------------------------------------------------------------ the path and the "what is left" list (../assets/maker/guide.js)
+     What is done is read from the record book itself, never stored. */
+  function done() {
+    var cl = S.classes, v = view();
+    return {
+      you: !!(S.t.name.trim() && S.t.school.trim()),
+      classes: cl.length > 0 && cl.every(function (c) { return String(c.name || '').trim(); }),
+      lists: cl.length > 0 && cl.every(function (c) { return RB.students(c).length > 0; }),
+      tt: Object.keys(v.tt).length > 0
+    };
+  }
+  function showTab(name) {
+    $('editor').dataset.tab = name;
+    Array.prototype.forEach.call($('tabs').querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.dataset.tab === name); });
+  }
+  function openStep(id, alone, find) {
+    if ($('editor').hidden) showEditor();
+    showTab('panel');
+    var d = document.querySelector('[data-step-id="' + id + '"]'); if (!d) return;
+    if (alone) Array.prototype.forEach.call(document.querySelectorAll('details.step'), function (x) { if (x !== d) x.open = false; });
+    d.open = true;
+    requestAnimationFrame(function () {
+      var p = $('panel');
+      if (innerWidth > 860) p.scrollTop += d.getBoundingClientRect().top - p.getBoundingClientRect().top - 6;
+      else window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 64);
+      var f = find && find(d); if (f) f.focus();
+      var s = built && built.sheets.findIndex(function (q) { return JUMP[id] && JUMP[id].test(q.label); });
+      if (innerWidth > 860 && s >= 0 && $('sheets').children[s]) $('sheets').children[s].scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+  function firstEmpty(sel) { return function (d) { return Array.prototype.filter.call(d.querySelectorAll(sel), function (x) { return !x.value.trim(); })[0]; }; }
+  function goClasses() { if (S.classes.length) openStep('classes', true, firstEmpty('.cls input')); else { openStep('classes', true); act('add-class'); } }
+  var guide = window.MakerGuide({
+    key: 'rb', nextBtn: $('tabNext'),
+    ready: function () { return !$('editor').hidden; },
+    steps: [{ label: 'Design', go: showGallery }, { label: 'You and your school', go: function () { openStep('you', true); } }, { label: 'Classes and timetable', go: function () { openStep(done().classes && done().lists ? 'tt' : 'classes', true); } }, { label: 'Download', go: function () { if ($('pdfMenu').hidden) act('pdf'); } }],
+    tasks: function () {
+      var d = done();
+      return [
+        { id: 'design', step: 1, label: 'Choose a design', next: 'Designs', done: true, go: showGallery },
+        { id: 'you', step: 2, label: 'Add your name and school', next: 'My name', done: d.you, go: function () { openStep('you', true, firstEmpty('[data-k="t.name"], [data-k="t.school"]')); } },
+        { id: 'classes', step: 3, label: 'Add your classes', next: S.classes.length ? 'My classes' : 'Add a class', done: d.classes, go: goClasses },
+        { id: 'lists', step: 3, label: 'Paste your student lists', next: 'My students', done: d.lists, go: function () { if (S.classes.length) openStep('classes', true, firstEmpty('.cls textarea')); else goClasses(); } },
+        { id: 'tt', step: 3, label: 'Set your timetable', next: 'My timetable', done: d.tt, go: function () { openStep('tt', true); } }
+      ];
+    }
+  });
+
   /* ------------------------------------------------------------ start */
   function afterLoad() {
     delete RBE.images.photo;
     return Promise.all([S.photo ? RBE.addImage('photo', S.photo).catch(function () { S.photo = ''; }) : 0].concat(['cover', 'part'].map(function (w) { return S.pics[w] ? loadPic(w).catch(function () { S.pics[w] = ''; }) : 0; }))).then(function () {
-      if (!$('editor').hidden) { renderPanel(); renderPreview(); }
+      if (!$('editor').hidden) { renderPanel(); renderPreview(); if (guide) guide.update(); }
     });
   }
   $('editor').dataset.tab = 'panel';

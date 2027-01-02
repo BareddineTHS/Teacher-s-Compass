@@ -117,6 +117,7 @@
     var now = Date.now();
     if (!saveT) firstDirty = now;
     if (state) state.ts = now;
+    if (guide) { guide.soon(); stripSoon(); }
     clearTimeout(saveT);
     saveT = setTimeout(saveNow, Math.max(0, Math.min(500, firstDirty + 1500 - now)));
     if (!asked) { asked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
@@ -200,6 +201,7 @@
     Herbarium: 'M49 96C49 70 49 50 50 22L52 22C51 50 51 70 51 96ZM50 22C42 14 44 6 50 2C56 6 58 14 50 22ZM49 46C36 44 30 36 30 28C40 28 47 34 49 46ZM51 56C64 54 70 46 70 38C60 38 53 44 51 56ZM49 70C36 68 30 60 30 52C40 52 47 58 49 70ZM51 80C64 78 70 70 70 62C60 62 53 68 51 80Z',
     Journey: 'M50 2L57 43L98 50L57 57L50 98L43 57L2 50L43 43ZM50 30L54 46L70 50L54 54L50 70L46 54L30 50L46 46Z M22 22L40 36L36 40ZM78 22L64 40L60 36ZM78 78L60 64L64 60ZM22 78L36 60L40 64Z',
     Riad: 'M50 4L63.5 17.5H82.5V36.5L96 50L82.5 63.5V82.5H63.5L50 96L36.5 82.5H17.5V63.5L4 50L17.5 36.5V17.5H36.5ZM50 30L58 42H70L64 52L70 62H58L50 74L42 62H30L36 52L30 42H42Z',
+    Loom: 'M47 5h6v6h-6ZM41 11h6v6h-6ZM53 11h6v6h-6ZM35 17h6v6h-6ZM59 17h6v6h-6ZM29 23h6v6h-6ZM47 23h6v6h-6ZM65 23h6v6h-6ZM23 29h6v6h-6ZM41 29h6v6h-6ZM53 29h6v6h-6ZM71 29h6v6h-6ZM17 35h6v6h-6ZM35 35h6v6h-6ZM59 35h6v6h-6ZM77 35h6v6h-6ZM11 41h6v6h-6ZM29 41h6v6h-6ZM47 41h6v6h-6ZM65 41h6v6h-6ZM83 41h6v6h-6ZM5 47h6v6h-6ZM23 47h6v6h-6ZM41 47h18v6h-18ZM71 47h6v6h-6ZM89 47h6v6h-6ZM11 53h6v6h-6ZM29 53h6v6h-6ZM47 53h6v6h-6ZM65 53h6v6h-6ZM83 53h6v6h-6ZM17 59h6v6h-6ZM35 59h6v6h-6ZM59 59h6v6h-6ZM77 59h6v6h-6ZM23 65h6v6h-6ZM41 65h6v6h-6ZM53 65h6v6h-6ZM71 65h6v6h-6ZM29 71h6v6h-6ZM47 71h6v6h-6ZM65 71h6v6h-6ZM35 77h6v6h-6ZM59 77h6v6h-6ZM41 83h6v6h-6ZM53 83h6v6h-6ZM47 89h6v6h-6Z',
     '': 'M50 24C40 16 24 14 8 18V80C24 76 40 78 50 86C60 78 76 76 92 80V18C76 14 60 16 50 24ZM47 30V78C38 73 26 72 14 74V23C26 21 38 23 47 30ZM53 30C62 23 74 21 86 23V74C74 72 62 73 53 78Z'
   };
   function initials() {
@@ -710,7 +712,7 @@
     sheet.classList.toggle('over', !ok || tall);
     if (window.PF_DRAW) window.PF_DRAW(sheet);
   }
-  function fitAll() { $$('.sheet').forEach(fitSheet); }
+  function fitAll() { $$('#pages .sheet').forEach(fitSheet); }
 
   var KINDS = [[/timetable/, 'time'], [/^my classes/, 'class'], [/^class list/, 'list'], [/^training/, 'train'], [/assessment plan/, 'plan'], [/^annual planning/, 'year'], [/^contents/, 'toc'], [/^welcome/, 'hello'], [/philosophy/, 'phil'], [/reflection/, 'refl']];
   function kindOfSheet(d, pg) {       // what this page is for, from the design's own example page
@@ -866,6 +868,7 @@
     setSel(null);
     fitSoon();
     if (keepScroll) window.scrollTo(0, y);
+    if (guide) { guide.update(); stripSoon(); }
   }
   function rerenderPage(pg) {
     var i = state.pages.indexOf(pg), old = $('.pg[data-id="' + pg.id + '"]');
@@ -880,7 +883,7 @@
   }
   function pgOf(node) { var s = node.closest('.pg'); if (!s) return null; var id = s.getAttribute('data-id'); return state.pages.filter(function (p) { return p.id === id; })[0]; }
   function scale() {
-    var w = Math.min(document.documentElement.clientWidth - 16, 900);
+    var full = document.documentElement.clientWidth, w = Math.min(wide() ? Math.min(full, 1500) - 454 : full - 16, 900);      // beside the pages: the strip and the list
     document.documentElement.style.setProperty('--s', Math.min(1.1, w / (210 * PX_MM)).toFixed(4));
     sharpenSeen();
   }
@@ -1117,7 +1120,7 @@
           var again = null;
           var save = function () {
             return download(blob, fileName() + ' (' + size + ').pdf').then(function () {
-              line.textContent = 'Done. Your PDF is in your downloads.';
+              line.textContent = 'Done. Your PDF is in your downloads.'; guide.got();
               if (again) again.hidden = true;
             }, function (e) {
               var c = e && e.code;
@@ -1596,6 +1599,7 @@
   function showGallery() {
     $('#gallery').hidden = false; $('#editor').hidden = true; $('#tools').hidden = true; $('#ctx').hidden = true;
     $('#resume').hidden = !state;
+    if (guide) guide.update();
     drawCards('');
     window.scrollTo(0, 0);
   }
@@ -1673,7 +1677,7 @@
         $('#menu').hidden = true;
         ask('Start again from empty?', 'Everything you typed and every photo you added is removed from this device. This cannot be undone.', 'Yes, remove everything', function () {
           clearTimeout(saveT); saveT = 0;
-          state = null; urls = {};
+          state = null; urls = {}; guide.reset();
           DB.clear().then(function () { if (chan) chan.postMessage({ t: 'reset', id: TAB }); showGallery(); });
         });
       }
@@ -1814,12 +1818,12 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { if (!$('#modal')._stay) $('#modal').hidden = true; drawer(false); setSel(null); }
   });
-  window.addEventListener('resize', scale);
+  window.addEventListener('resize', function () { scale(); stripSoon(); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', sharpenSeen);
   window.addEventListener('beforeprint', function () { fitAll(); });
   // a font that arrives after the page was drawn changes the width of the text: fit again
   var fontT = 0;
-  try { document.fonts.addEventListener('loadingdone', function () { clearTimeout(fontT); fontT = setTimeout(fitAll, 80); }); } catch (x) {}
+  try { document.fonts.addEventListener('loadingdone', function () { clearTimeout(fontT); fontT = setTimeout(function () { fitAll(); thumbKeys = {}; stripSoon(); }, 80); }); } catch (x) {}
   // leaving the page with unsaved typing: keep the text at once (the browser may stop a slower save), then save properly
   function leaving() {
     if (!saveT || !state) return;
@@ -1828,6 +1832,86 @@
   }
   window.addEventListener('pagehide', leaving);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leaving(); });
+
+  /* ------------------------------------------------------------------ the path, and the strip of small pages
+     Tasks are read from the portfolio itself, never stored: what is done is what is really on the pages.
+     A page the teacher deleted takes its task with it. */
+  function wide() { return window.innerWidth >= 1200; }
+  function still() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function pageOfKind(k) { return state.pages.filter(function (pg) { return kindOfSheet(D(), pg) === k; })[0]; }
+  function goPage(pg) {
+    var el = pg && $('#pages .pg[data-id="' + pg.id + '"]'); if (!el) return;
+    el.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+    el.classList.remove('hello'); void el.offsetWidth; el.classList.add('hello');
+    setTimeout(function () { el.classList.remove('hello'); }, 1400);
+  }
+  function docOf(pg) { return picsOf(pg).filter(function (b) { return b.kind === 'doc'; }); }
+  function example(pg) { return untouched(pg) || docOf(pg).some(function (b) { return !shown(pg, b); }); }
+  function tasks() {
+    var out = [{ id: 'design', step: 1, label: 'Choose a design', next: 'Designs', done: true, go: showGallery }];
+    out.push({ id: 'info', step: 2, label: 'Add your name and school', next: 'My information', done: !!((state.info.name || '').trim() && (state.info.school || '').trim()), go: function () {
+      drawer(true); var i = $$('#infoForm input').filter(function (x) { return !x.value; })[0]; if (i) i.focus(); } });
+    if (!NOPH.test(D().name)) out.push({ id: 'photo', step: 2, label: 'Add your photo', next: 'Choose my photo', done: !!state.me, go: function () { if (state.me) drawer(true); else pick(null, null); } });
+    [['hello', 'Write your welcome page', 'Write it'], ['time', 'Fill in your timetable', 'My timetable']].forEach(function (k) {
+      var pg = pageOfKind(k[0]);
+      if (pg) out.push({ id: k[0], step: 3, label: k[1], next: k[2], done: !untouched(pg), go: function () { goPage(pg); } });
+    });
+    var dp = state.pages.filter(function (pg) { return docOf(pg).length; });
+    if (dp.length) out.push({ id: 'docs', step: 3, label: 'Add a lesson plan, worksheet or test', next: 'Add documents', done: dp.some(function (pg) { return docOf(pg).some(function (b) { return !!shown(pg, b); }); }), go: function () { docsDialog(); } });
+    return out;
+  }
+  function firstExample() { return state.pages.filter(example)[0] || state.pages[0]; }
+  var guide = window.MakerGuide({
+    key: 'pf', tasks: tasks,
+    ready: function () { return !!state && !$('#editor').hidden; },
+    steps: [{ label: 'Design', go: showGallery }, { label: 'Your information', go: function () { drawer(true); } }, { label: 'Your pages', go: function () { goPage(firstExample()); } }, { label: 'Download', go: function () { pdfMenu(true); } }],
+    note: function () { return wide() && state.pages.some(example) ? '<i></i>A dot marks a page that still shows the example.' : ''; },
+    after: function () { var t = $('#tip').children[1]; if (t) t.hidden = NOPH.test(D().name); }
+  });
+
+  var thumbKeys = {}, stripT = 0;
+  function stripSoon() { clearTimeout(stripT); stripT = setTimeout(strip, 500); }
+  function strip() {
+    var box = $('#strip');
+    if (!state || $('#editor').hidden || !wide()) { box.textContent = ''; thumbKeys = {}; return; }
+    var have = {}, common = JSON.stringify([state.design, state.info, state.me]);
+    $$('button', box).forEach(function (b) { have[b.getAttribute('data-id')] = b; });
+    state.pages.forEach(function (pg, i) {
+      var b = have[pg.id], src = $('#pages .pg[data-id="' + pg.id + '"] .sheet'); delete have[pg.id];
+      if (!src) return;
+      if (!b) { b = h('button', { type: 'button', 'data-id': pg.id }, [h('span', { 'class': 'tnail' }), h('b')]); b.onclick = function () { goPage(pgById(b.getAttribute('data-id'))); }; thumbKeys[pg.id] = ''; }
+      if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null);
+      var key = common + i + JSON.stringify(pg);
+      if (thumbKeys[pg.id] !== key) {
+        thumbKeys[pg.id] = key;
+        var c = src.cloneNode(true), im = $('.bg', c);
+        if (im) im.src = im.getAttribute('data-small');
+        $$('[contenteditable]', c).forEach(function (x) { x.removeAttribute('contenteditable'); });
+        $$('[tabindex]', c).forEach(function (x) { x.removeAttribute('tabindex'); });
+        c.setAttribute('aria-hidden', 'true'); c.inert = true;
+        b.firstChild.textContent = ''; b.firstChild.appendChild(c);
+      }
+      var ex = example(pg), name = pageTitle(pg);
+      b.lastChild.textContent = i + 1; b.classList.toggle('ex', ex);
+      b.title = name + (ex ? ' (still the example)' : ''); b.setAttribute('aria-label', 'Page ' + (i + 1) + ', ' + b.title);
+    });
+    for (var id in have) { have[id].remove(); delete thumbKeys[id]; }
+    here();
+  }
+  function pgById(id) { return state.pages.filter(function (p) { return p.id === id; })[0]; }
+  var hereT = 0;
+  function here() {
+    hereT = 0;
+    if (!wide() || !$('#strip').firstChild) return;
+    var mid = window.innerHeight * .45, on = null;
+    $$('#pages .pg').some(function (s) { on = s; return s.getBoundingClientRect().bottom > mid; });
+    $$('#strip button').forEach(function (b) {
+      var is = !!on && b.getAttribute('data-id') === on.getAttribute('data-id');
+      if (is && !b.classList.contains('on')) { var box = $('#strip'), y = b.offsetTop - box.offsetTop; if (y < box.scrollTop + 20 || y > box.scrollTop + box.clientHeight - 140) box.scrollTop = y - box.clientHeight / 2 + 60; }
+      b.classList.toggle('on', is);
+    });
+  }
+  window.addEventListener('scroll', function () { if (!hereT) hereT = requestAnimationFrame(here); }, { passive: true });
 
   /* ------------------------------------------------------------------ start */
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) {}

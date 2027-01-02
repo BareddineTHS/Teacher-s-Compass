@@ -652,6 +652,56 @@
     })
   };
 
+  /* Loom: everything is woven. Free hours are bare threads on the loom, a lesson is a piece of cloth in the colour of its class */
+  var LO = { k: '#5B1F22', p: '#F8F2E6', wool: '#F0E5D0', warp: '#D3BE97', yarn: '#A5392B' };
+  function cloth(p, x, y, w, h, f, seed) {
+    var q = rnd(seed * 97 + 11), s = 0.75, n = Math.max(1, Math.round(h / s)), d = '', l = '', i; s = h / n;
+    p.rect(x + 0.35, y + 0.55, w, h, 0, '#46231A', { opacity: 0.16 }); p.rect(x, y, w, h, 0, f);
+    for (i = 0; i < n * w / 26; i++) { var a = q() * (w - 3), lw = 2 + q() * 7, r = Math.floor(q() * n); p.rect(x + a, y + r * s, Math.min(lw, w - a), s, 0, q() > 0.5 ? '#FFFFFF' : '#1E0A08', { opacity: 0.07 }); }
+    for (i = 1; i < n; i++) d += 'M' + r2(x) + ' ' + r2(y + i * s) + 'h' + r2(w);
+    for (i = 0; i < n; i++) l += 'M' + r2(x + (i % 2 ? 0.5 : 0)) + ' ' + r2(y + (i + 0.45) * s) + 'h' + r2(w - (i % 2 ? 0.5 : 0));
+    p.path(l, 'none', { stroke: '#FFFFFF', 'stroke-width': 0.2, 'stroke-dasharray': '0.62 0.38', opacity: 0.16 });
+    if (d) p.path(d, 'none', { stroke: '#1E0A08', 'stroke-width': 0.17, opacity: 0.3 });
+  }
+  function tassels(p, x, y, w, len, seed) {
+    var q = rnd(seed * 31 + 7), n = Math.max(2, Math.round(w / 3.6)), st = w / n, d = '', i, j, ks = [];
+    for (i = 0; i < n; i++) { var c = x + st * (i + 0.5), ky = y + len * 0.34; ks.push([c, ky]); for (j = -2; j <= 2; j++) d += 'M' + r2(c + j * st * 0.19) + ' ' + r2(y) + 'Q' + r2(c + j * st * 0.19) + ' ' + r2(y + len * 0.2) + ' ' + r2(c) + ' ' + r2(ky) + 'Q' + r2(c + j * 0.35) + ' ' + r2(y + len * 0.6) + ' ' + r2(c + j * 0.5 + (q() - 0.5) * 0.4) + ' ' + r2(y + len * (0.86 + q() * 0.14)); }
+    p.path(d, 'none', { stroke: '#B79F74', 'stroke-width': 0.6, 'stroke-linecap': 'round' }); p.path(d, 'none', { stroke: '#EFE2C8', 'stroke-width': 0.4, 'stroke-linecap': 'round' });
+    ks.forEach(function (k) { p.add('ellipse', { cx: k[0], cy: k[1], rx: 0.75, ry: 0.6, fill: '#EBDDC0', stroke: '#B79F74', 'stroke-width': 0.15 }); });
+  }
+  function yarn(p, x1, x2, y, c, w) { var d = 'M' + r2(x1) + ' ' + r2(y), n = Math.max(1, Math.round((x2 - x1) / 1.5)), s = (x2 - x1) / n; for (var i = 0; i < n; i++) d += 'q' + r2(s / 2) + ' ' + (i % 2 ? 0.5 : -0.5) + ' ' + r2(s) + ' 0'; p.path(d, 'none', { stroke: c, 'stroke-width': w || 0.6, 'stroke-linecap': 'round' }); }
+  function stepped(p, x, y, r, f) {                 // a diamond with the steps of the weave; r = number of steps
+    var s = r / 4, d = '', i; for (i = 0; i <= 4; i++) { var hw = (4 - i + 0.5) * s; d += 'M' + r2(x - hw) + ' ' + r2(y - (i + 0.5) * s) + 'h' + r2(hw * 2) + 'v' + r2((2 * i + 1) * s) + 'h' + r2(-hw * 2) + 'z'; } p.path(d, f);
+  }
+  LOOK.Loom = {
+    pal: [['#A5392B', '#FFFFFF'], ['#2B3A5F', '#FFFFFF'], ['#DD9C36', '#3A1712'], ['#2C5C4B', '#FFFFFF'], ['#DB9482', '#3A1712'], ['#7A5068', '#FFFFFF'], ['#9DB0A0', '#22160F']],
+    tune: place('Table and list', [28, 159, 154, 14], [46, 176, 138, 76], 14),
+    time: week({
+      panel: function (p, W) {
+        var x0 = W.left, x1 = W.right, a = '', b = '', x, y1 = W.foot;
+        for (x = x0 + 0.75; x < x1; x += 1.5) { a += 'M' + r2(x) + ' ' + r2(W.top) + 'V' + r2(y1 + 1); b += 'M' + r2(x - 0.1) + ' ' + r2(W.top) + 'V' + r2(y1 + 1); }
+        p.path(a, 'none', { stroke: LO.warp, 'stroke-width': 0.42 }); p.path(b, 'none', { stroke: '#F0E4CB', 'stroke-width': 0.16 });
+        p.rect(W.box.x, W.box.y, W.box.w, W.hb.h, 1.6, LO.k); p.rect(W.left - 2, y1 + 0.4, x1 - W.left + 2, 2.6, 1.3, LO.k);
+        W.rows.slice(2).forEach(function (r) { var c = p.box(r[0]); p.line(W.box.x + 3, c.y, W.left - 3, c.y, '#DCC9A6', 0.25); });
+      },
+      lunch: function (p, x, y, w, h) { var c = y + h / 2; p.rect(x, y + 1, w, h - 2, 0, LO.p); [LO.yarn, '#DD9C36', '#2C5C4B'].forEach(function (f, i) { yarn(p, x - 1, x + w + 1, c - 1.5 + i * 1.5, f, 0.7); }); },
+      card: function (p, c, me, i) { cloth(p, c.x + 0.7, c.y + 0.6, c.w - 1.4, c.h - 1.2, c.col[0], i + 1); },
+      key: function (p, q, x, y, w, i) {
+        var n = Math.min(q.n, 8), s = Math.min(4.4, (w - 6) / n), x0 = x + w / 2 - s * (n - 1) / 2;
+        cloth(p, x + 1.5, y, w - 3, 5.5, q.col[0], i + 40); tassels(p, x + 1.5, y + 5.5, w - 3, 4.6, i + 3);
+        p.word(q.nm, x + w / 2, y + 14, w - 3, 14, 'color:' + LO.k, 1); for (var k = 0; k < n; k++) stepped(p, x0 + s * k, y + 20, 1.5, q.col[0]);
+      }, gap: 8, end: 277
+    }),
+    classes: rowsOf({
+      head: function (p, tb, hr) { p.rect(tb.x, hr.y, tb.w, hr.h, 1.6, LO.k); },
+      row: function (p, r, col, i) { var h = Math.min(7.6, r.h - 5); yarn(p, r.c.x, r.x + r.w, r.y + r.h, col[0], 0.55); cloth(p, r.x, r.cy - h / 2 - 0.8, r.c.x - r.x - 2, h, col[0], i + 60); tassels(p, r.x, r.cy + h / 2 - 0.8, r.c.x - r.x - 2, 3, i + 9); return [col[1], LO.k]; }
+    }),
+    rules: listOf({
+      between: function (p, L, y, i) { yarn(p, 48, 180, y, ['#A5392B', '#2B3A5F', '#DD9C36', '#2C5C4B', '#DB9482'][i % 5], 0.45); },
+      mark: function (p, x, y, i) { var c = [['#A5392B', '#FFFFFF'], ['#2B3A5F', '#FFFFFF'], ['#DD9C36', '#3A1712'], ['#2C5C4B', '#FFFFFF'], ['#DB9482', '#3A1712']][i % 5]; stepped(p, 36, y, 6.2, c[0]); p.word(String(i + 1), 36, y, 10, 13, 'color:' + c[1]); }
+    })
+  };
+
   /* ---------------------------------------------------------------- hooks */
   window.PF_LOOKS = LOOK;
   /* places for a picture in the designs without pictures: the teacher on the cover and the CV, the class on the highlights page */
