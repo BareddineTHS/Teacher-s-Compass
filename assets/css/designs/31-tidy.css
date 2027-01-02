@@ -28,3 +28,6 @@
 
 /* ---------- Back to top: where it could lie on a file (phones, narrow windows) it shows only while scrolling up ---------- */
 @media (max-width: 1260px) { .cl.cl-down .rf-top.on { opacity: 0; transform: translateY(10px); pointer-events: none; } }
+
+/* the back-to-top button steps aside while a form button or field is under it */
+.rf-top.td-aside { opacity: 0 !important; pointer-events: none !important; }

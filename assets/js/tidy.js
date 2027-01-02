@@ -33,6 +33,27 @@
     if (box && note && note.parentNode !== box) box.insertBefore(note, drive || null);
   }
 
-  function start() { support(); help(); openByAddress(); }
+  /* The round "back to the top" button never sits on a form's button or field: it steps aside while one is under it */
+  function clearOfForms() {
+    var busy = false;
+    function check() {
+      busy = false;
+      var t = $(".rf-top"); if (!t) return;
+      var r = t.getBoundingClientRect(), hit = false;
+      if (r.width) {
+        var els = document.querySelectorAll("form button, form input, form select, form textarea, form label, form [type=submit]");
+        for (var i = 0; i < els.length && !hit; i++) {
+          var e = els[i].getBoundingClientRect();
+          if (e.width && e.bottom > r.top - 6 && e.top < r.bottom + 6 && e.right > r.left - 6 && e.left < r.right + 6) hit = true;
+        }
+      }
+      t.classList.toggle("td-aside", hit);
+    }
+    function soon() { if (!busy) { busy = true; requestAnimationFrame(check); } }
+    window.addEventListener("scroll", soon, { passive: true }); window.addEventListener("resize", soon); window.addEventListener("hashchange", function () { setTimeout(check, 400); });
+    document.addEventListener("focusin", soon); setTimeout(check, 800);
+  }
+
+  function start() { support(); help(); openByAddress(); clearOfForms(); }
   if (document.readyState === "complete") setTimeout(start, 0); else window.addEventListener("load", function () { setTimeout(start, 0); });
 })();
