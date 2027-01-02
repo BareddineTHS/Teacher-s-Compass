@@ -23,7 +23,7 @@
 .desk svg { position: absolute; right: -90px; bottom: -110px; width: 430px; height: 430px; color: var(--rose); opacity: .14; }
 .needle { transform-origin: 100px 100px; transform: rotate(var(--turn, 0deg)); transition: transform 1.1s cubic-bezier(.3,1.3,.5,1); }
 .sheet-wrap, .sheet .pg { box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 16px 34px -12px var(--pshadow); }
-.pg:first-child > .sheet-wrap { box-shadow: 0 1px 2px rgba(0,0,0,.12), 5px 5px 0 -1px #fff, 5px 5px 0 0 #D9CBB2, 9px 9px 0 -1px #FBF8F1, 9px 9px 0 0 #D9CBB2, 0 26px 40px -10px var(--pshadow); }
+@media (min-width: 761px) { .pg:first-child > .sheet-wrap { box-shadow: 0 1px 2px rgba(0,0,0,.12), 5px 5px 0 -1px #fff, 5px 5px 0 0 #D9CBB2, 9px 9px 0 -1px #FBF8F1, 9px 9px 0 0 #D9CBB2, 0 26px 40px -10px var(--pshadow); } }   /* paper edges: on a phone the screen would cut them */
 
 /* ---------- the switch */
 .mode { flex: none; width: 62px; height: 32px; padding: 0; border-radius: 20px; border: 1px solid rgba(212,175,90,.65); background: rgba(0,0,0,.18); position: relative; color: var(--gold); }
