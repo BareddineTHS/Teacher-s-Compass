@@ -28,7 +28,7 @@
 :root {
   --paper: #F6F0E4; --surface: #FFFCF6; --ink: #2B1A14; --muted: #6A5246; --line: #E2D4BE;
   --wine: #7A1F2B; --brown: #3D2A22; --gold: #D4AF5A; --cream: #F8EBD2;
-  --display: Georgia, 'Times New Roman', serif; --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --display: 'PF Playfair Display', Georgia, 'Times New Roman', serif; --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --s: 1;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -247,3 +247,9 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .sheet .tx [data-f="email"], .sheet .tbw [data-f="email"] { display: inline-block; white-space: nowrap; max-width: none; vertical-align: baseline; }
 .sheet .tx [data-f="email"].two { white-space: normal; overflow-wrap: normal; word-break: keep-all; }
 .warn { max-width: 120mm; text-align: right; }
+
+/* ---------- what a design draws under the words (looks.js) */
+.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dn { position: absolute; text-align: center; line-height: 1.2; pointer-events: none; white-space: nowrap; }
+.pg-bar .addpic { border-style: dashed; color: var(--wine); font-weight: 700; }
+@media (max-width: 700px) { .pg-bar:has(.many), .pg-bar:has(.addpic) { flex-wrap: wrap; } .pg-bar:has(.many) .nm, .pg-bar:has(.addpic) .nm { flex: 1 0 100%; } }

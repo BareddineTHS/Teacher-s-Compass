@@ -38,7 +38,7 @@
 
   function defaults() {
     return {
-      v: 1, savedAt: 0, started: false, theme: 'atlas', year: '2026/2027', logo: 'fr', photo: '', slots: 'b', duplex: false, size: 'a4', quote: '', rulesText: '',
+      v: 1, savedAt: 0, started: false, theme: 'atlas', year: '2026/2027', logo: 'fr', photo: '', pics: { cover: '', part: '', coverAt: 't', partAt: 't' }, slots: 'b', duplex: false, size: 'a4', quote: '', rulesText: '',
       t: { title: '', name: '', subject: 'English', level: 'hs', school: '', dir: '', acad: '', city: '', ppr: '', recruit: '', grade: '', phone: '', email: '' },
       classes: [], tt: {}, nextId: 1,
       p: { quote: true, info: true, calendar: true, holidays: true, timetable: true, plan: true, rules: true, meetings: true, visits: true, lists: true, attendance: true, grades: true, tests: 3, testPlan: true, reports: 4, daily: 180, layout: 'b4', visas: true, planSets: 1, pageNums: false, reflect: true, notes: 4, dividers: true, back: true, attSheets: 1, blankClasses: 4 }
@@ -51,6 +51,10 @@
     if (!raw || typeof raw !== 'object') return d;
     ['theme', 'year', 'logo', 'slots', 'size', 'quote', 'rulesText'].forEach(function (k) { if (typeof raw[k] === 'string') d[k] = raw[k]; });
     if (typeof raw.photo === 'string' && /^data:image\/jpeg;base64,/.test(raw.photo)) d.photo = raw.photo;
+    if (raw.pics && typeof raw.pics === 'object') ['cover', 'part'].forEach(function (w) {
+      if (typeof raw.pics[w] === 'string' && /^data:image\/jpeg;base64,/.test(raw.pics[w])) d.pics[w] = raw.pics[w];
+      if (/^[tmb]$/.test(raw.pics[w + 'At'])) d.pics[w + 'At'] = raw.pics[w + 'At'];
+    });
     d.started = !!raw.started; d.duplex = !!raw.duplex;
     if (raw.t && typeof raw.t === 'object') for (k in d.t) if (typeof raw.t[k] === 'string') d.t[k] = raw.t[k];
     if (raw.p && typeof raw.p === 'object') for (k in d.p) if (typeof raw.p[k] === typeof d.p[k] && (typeof d.p[k] !== 'number' || isFinite(raw.p[k]))) d.p[k] = raw.p[k];
@@ -88,7 +92,7 @@
     return lastSave;
   }
   function quickCopy() {
-    try { var lite = JSON.parse(JSON.stringify(S)); lite.photo = ''; localStorage.setItem('tc-recordbook-lite', JSON.stringify(lite)); } catch (e) { /* private mode, or full */ }
+    try { var lite = JSON.parse(JSON.stringify(S)); lite.photo = ''; lite.pics.cover = lite.pics.part = ''; localStorage.setItem('tc-recordbook-lite', JSON.stringify(lite)); } catch (e) { /* private mode, or full */ }
   }
   function changed(structure) {
     S.savedAt = Date.now(); quickCopy();
@@ -139,7 +143,7 @@
     $('resume').hidden = !S.started;
     $('cards').innerHTML = RB.themes.map(function (t, i) {
       return '<article class="card" style="animation-delay:' + (i * 50) + 'ms"><button type="button" class="cov" data-pick="' + t.key + '" aria-label="Use the ' + t.name + ' design">' + coverSvg(t.key, true) + '</button>' +
-        '<span class="tag">' + (t.bw ? 'Black and white' : t.photo ? 'With a photo' : 'Colour') + '</span><h2>' + t.name + '</h2><p>' + h(t.blurb) + '</p>' +
+        '<span class="tag">' + (t.photo ? 'With photographs' : t.bw ? 'Black and white, picture optional' : 'Picture optional') + '</span><h2>' + t.name + '</h2><p>' + h(t.blurb) + '</p>' +
         '<button type="button" class="btn line" data-pick="' + t.key + '">' + (S.started && S.theme === t.key ? 'Continue with this design' : 'Use this design') + '</button></article>';
     }).join('');
     window.scrollTo(0, 0);
@@ -196,7 +200,7 @@
     Array.prototype.forEach.call(p.querySelectorAll('details.step'), function (d) { openSteps[d.dataset.stepId] = d.open; });
     var years = [['2026/2027', '2026 / 2027'], ['2027/2028', '2027 / 2028'], ['2025/2026', '2025 / 2026']];
     var html = '<datalist id="books">' + BOOKS.map(function (b) { return '<option value="' + b + '">'; }).join('') + '</datalist>';
-    html += step('design', 1, 'Design', '<div class="minis">' + RB.themes.map(function (t) { return '<button type="button" class="mini' + (t.key === S.theme ? ' on' : '') + '" data-theme="' + t.key + '">' + coverSvg(t.key, false) + '<span>' + t.name + '</span></button>'; }).join('') + '</div><p class="hint" id="themeBlurb"></p>');
+    html += step('design', 1, 'Design', '<div class="minis">' + RB.themes.map(function (t) { return '<button type="button" class="mini' + (t.key === S.theme ? ' on' : '') + '" data-theme="' + t.key + '">' + coverSvg(t.key, false) + '<span>' + t.name + '</span></button>'; }).join('') + '</div><p class="hint" id="themeBlurb"></p><div id="pics">' + picRows() + '</div>');
     html += step('you', 2, 'You and your school',
       '<p class="hint">Everything here is optional. What you leave empty becomes a line to fill in by hand.</p>' +
       '<div class="row3">' + field('Title', 't.title', { options: [['', 'None'], ['Mr', 'Mr'], ['Ms', 'Ms'], ['Mrs', 'Mrs']] }) + field('Full name', 't.name', { ac: 'name' }) + '</div>' +
@@ -243,6 +247,26 @@
     p.innerHTML = html;
     p.scrollTop = scroll;
     sums();
+  }
+  /* pictures in the designs without photographs: none unless the teacher adds one, two at most */
+  var PICS = [['cover', 'On the cover'], ['part', 'On the first title page']];
+  function picRows() {
+    if (theme().photo) return '<p class="hint">This design already has its own photographs.</p>';
+    return '<p class="grp">Pictures, only if you want them</p>' + PICS.map(function (q) {
+      var w = q[0], src = S.pics[w];
+      return '<div class="photo-row"><div class="pic"' + (src ? ' style="background-image:url(' + src + ')"' : '') + '></div><div><b>' + q[1] + '</b><br><button type="button" class="btn line" data-act="pic-' + w + '">' + (src ? 'Change' : '+ Add a picture') + '</button> ' +
+        (src ? '<button type="button" class="link" data-act="picdel-' + w + '">Remove</button>' + field('If it is cut, keep', 'pics.' + w + 'At', { options: [['t', 'the top'], ['m', 'the middle'], ['b', 'the bottom']] }) : '') + '</div></div>';
+    }).join('') + '<p class="hint">You, your school or your classroom. The page makes room for it. Without a picture, the design stays as it is.</p>';
+  }
+  /* the sharp copy goes in the PDF, a light one on the screen */
+  function loadPic(w) {
+    return RBE.addImage('pic-' + w, S.pics[w]).then(function (im) {
+      return new Promise(function (res) {
+        var el = new Image();
+        el.onload = function () { var k = Math.min(1, 800 / Math.max(im.w, im.h)), cv = document.createElement('canvas'); cv.width = Math.round(im.w * k); cv.height = Math.round(im.h * k); cv.getContext('2d').drawImage(el, 0, 0, cv.width, cv.height); im.url = cv.toDataURL('image/jpeg', 0.85); res(); };
+        el.onerror = res; el.src = im.url;
+      });
+    });
   }
   /* hours taught each week: from the timetable when it is filled, else the usual full timetable of the cycle */
   function hoursWeek() {
@@ -299,7 +323,7 @@
     S.started = true;
     if (/^classes\.\d+\.name$/.test(k)) { var box = $('ttBox'); if (box) box.innerHTML = ttGrid(); }
     if (k === 'slots') $('ttBox').innerHTML = ttGrid();
-    if (k === 'year' || k === 'logo' || k.indexOf('t.') === 0) refreshMinis();
+    if (k === 'year' || k === 'logo' || k.indexOf('t.') === 0 || k.indexOf('pics.') === 0) refreshMinis();
     changed(false);
   });
   var miniT = null;
@@ -351,6 +375,7 @@
     if (fromGallery) showEditor();
     else {
       Array.prototype.forEach.call(document.querySelectorAll('.mini'), function (m) { m.classList.toggle('on', m.dataset.theme === key); });
+      if ($('pics')) $('pics').innerHTML = picRows();
       ensurePhotos(key, ['part'], false).then(function (got) { if (got) renderPreview(); }, function () {});
     }
     changed(false);
@@ -458,7 +483,9 @@
     }
     else if (a === 'pdf-go') download();
     else if (a === 'add-class') { S.classes.push({ id: 'c' + (S.nextId++), name: '', level: '', book: '', students: '' }); S.started = true; openSteps.classes = true; changed(true); var last = document.querySelector('.cls:last-of-type input'); if (last) last.focus(); }
-    else if (a === 'photo') $('filePhoto').click();
+    else if (a === 'photo') { picFor = ''; $('filePhoto').click(); }
+    else if (/^pic-/.test(a)) { picFor = a.slice(4); $('filePhoto').click(); }
+    else if (/^picdel-/.test(a)) { var w = a.slice(7), was2 = S.pics[w]; S.pics[w] = ''; changed(true); toast('Picture removed.', 'Undo', function () { S.pics[w] = was2; changed(true); }); }
     else if (a === 'photo-del') { var old = S.photo; S.photo = ''; delete RBE.images.photo; changed(true); toast('Photo removed.', 'Undo', function () { S.photo = old; RBE.addImage('photo', old).then(function () { changed(true); }); }); }
     else if (a === 'backup') {
       closeMenus();
@@ -513,17 +540,19 @@
       return true;
     } catch (e) { return false; }
   }
+  var picFor = '';                         // which picture the file box was opened for: '' = the photo on the information card
   $('filePhoto').addEventListener('change', function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
     var url = URL.createObjectURL(f), im = new Image();
     im.onload = function () {
       cutOff(f).then(function (cut) {
       if (cut && halfEmpty(im)) { URL.revokeObjectURL(url); toast('This photo was not copied completely: part of it is missing. Copy or download it again, then add it.'); return; }
-      if (Math.min(im.naturalWidth / 1.5, im.naturalHeight / 1.95) < 100) toast('This photo is small (' + im.naturalWidth + ' × ' + im.naturalHeight + ' pixels), so it will look blurred on paper. Use the original photo if you have it.', 'OK', function () {});
-      var k = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+      if (Math.min(im.naturalWidth / (picFor ? 3.3 : 1.5), im.naturalHeight / (picFor ? 3.3 : 1.95)) < 100) toast('This photo is small (' + im.naturalWidth + ' × ' + im.naturalHeight + ' pixels), so it will look blurred on paper. Use the original photo if you have it.', 'OK', function () {});
+      var to = picFor, k = Math.min(1, (to ? 2000 : 1000) / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
       cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
       var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(url);
+      if (to) { S.pics[to] = cv.toDataURL('image/jpeg', 0.9); S.started = true; loadPic(to).then(function () { changed(true); }); return; }
       S.photo = cv.toDataURL('image/jpeg', 0.88); S.started = true;
       RBE.addImage('photo', S.photo).then(function () { changed(true); });
       });
@@ -544,7 +573,7 @@
   /* ------------------------------------------------------------ start */
   function afterLoad() {
     delete RBE.images.photo;
-    return (S.photo ? RBE.addImage('photo', S.photo).catch(function () { S.photo = ''; }) : Promise.resolve()).then(function () {
+    return Promise.all([S.photo ? RBE.addImage('photo', S.photo).catch(function () { S.photo = ''; }) : 0].concat(['cover', 'part'].map(function (w) { return S.pics[w] ? loadPic(w).catch(function () { S.pics[w] = ''; }) : 0; }))).then(function () {
       if (!$('editor').hidden) { renderPanel(); renderPreview(); }
     });
   }
@@ -560,7 +589,7 @@
     var st = r[3], lite = null;
     try { lite = JSON.parse(localStorage.getItem('tc-recordbook-lite')); } catch (e) { lite = null; }
     /* the quick copy is written at once, the database a moment later: after a fast reload the quick copy can be the newer one */
-    if (lite && (!st || (+lite.savedAt || 0) > (+st.savedAt || 0))) { if (st && st.photo) lite.photo = st.photo; st = lite; saveT = setTimeout(saveNow, 50); }
+    if (lite && (!st || (+lite.savedAt || 0) > (+st.savedAt || 0))) { if (st && st.photo) lite.photo = st.photo; if (st && st.pics) { lite.pics = lite.pics || {}; lite.pics.cover = st.pics.cover; lite.pics.part = st.pics.part; } st = lite; saveT = setTimeout(saveNow, 50); }
     if (st) S = tidy(st);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     return afterLoad();

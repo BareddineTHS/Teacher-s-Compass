@@ -2,7 +2,7 @@
 :root {
   --paper: #F6F0E4; --surface: #FFFCF6; --ink: #2B1A14; --muted: #6A5246; --line: #E2D4BE;
   --wine: #7A1F2B; --brown: #3D2A22; --gold: #D4AF5A; --cream: #F8EBD2;
-  --display: Georgia, 'Times New Roman', serif; --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --display: 'rb-pf7', Georgia, 'Times New Roman', serif; --body: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -123,7 +123,7 @@ details.step > .body { padding: 2px 2px 18px; animation: rise .22s ease-out; }
 .stepper button:hover { background: var(--paper); }
 .stepper output { min-width: 44px; text-align: center; font-weight: 700; }
 .photo-row { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
-.photo-row .pic { width: 56px; height: 68px; border: 1px dashed var(--line); background: var(--paper) center/cover; border-radius: 3px; flex: none; }
+.photo-row .pic { width: 56px; height: 68px; border: 1px dashed var(--line); background: var(--paper) top/cover; border-radius: 3px; flex: none; }
 
 /* ---------- phone */
 .tabs { display: none; }
